@@ -1,0 +1,1 @@
+export const SESSION_COOKIE = "northstar_session";
