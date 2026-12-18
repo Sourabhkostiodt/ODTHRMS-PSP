@@ -60,3 +60,7 @@ Error shape:
 - shadcn/ui primitives (Button, Input, Label, Avatar, Separator, Badge)
 - Route Handlers for REST APIs
 - SQLite database at `data/hrms.sqlite` (created and seeded on first server start)
+
+## Vercel deployment
+
+Vercel uses a temporary SQLite file under `/tmp` so serverless API routes can start. Temporary files can be discarded between instances or deployments, so this is suitable for a demo only. Use a persistent hosted database before storing real HR or payroll data.

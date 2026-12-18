@@ -13,7 +13,9 @@ type SqliteDb = {
   prepare: (sql: string) => Statement;
 };
 
-export const DATABASE_PATH = path.join(process.cwd(), "data", "hrms.sqlite");
+export const DATABASE_PATH = process.env.VERCEL
+  ? path.join("/tmp", "hrms.sqlite")
+  : path.join(process.cwd(), "data", "hrms.sqlite");
 
 let db: SqliteDb | null = null;
 
