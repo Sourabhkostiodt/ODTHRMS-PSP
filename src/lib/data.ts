@@ -1,159 +1,982 @@
+import { isAdminRole, primaryRole } from "@/lib/roles";
 import type {
+  AttendanceDay,
+  AttendanceRequest,
   AttendanceSummary,
   AuthUser,
+  CompanyProfile,
+  Compensation,
   Employee,
+  EmployeeRecord,
+  Holiday,
   LeaveBalance,
   LeaveRequest,
-  Payslip,
+  LeaveType,
+  UserRole,
 } from "@/lib/types";
 
-export const DEMO_PASSWORD = "password";
+import { DEMO_PASSWORD } from "@/lib/constants";
+import { DEFAULT_COMPANY_ID } from "@/lib/companies";
+import { ODT_LOGIN, ODT_PEOPLE, type OdtPerson } from "@/lib/odt-people";
+import type { RoleId } from "@/lib/permissions/catalog";
+import {
+  formatPhone,
+  isValidMobile,
+  phonesMatch,
+  seedPhoneFromSerial,
+} from "@/lib/phone";
 
-export const demoAccounts: AuthUser[] = [
+export { DEMO_PASSWORD };
+export const DEMO_AS_OF = "2026-03-18";
+
+export const COMPANY: CompanyProfile = {
+  legalName: "Orange Data Tech Pvt. Ltd.",
+  address: "4th Floor, Brilliant Sapphire, Vijay Nagar, Indore 452010",
+  cin: "U72900MP2019PTC048210",
+  tan: "BPLOxxx21F",
+};
+
+function account(
+  id: string,
+  person: {
+    email: string;
+    name: string;
+    employeeId: string;
+    roles: readonly string[];
+    companyId?: string;
+    phone?: string;
+  },
+): AuthUser {
+  const roles = [...person.roles] as UserRole[];
+  return {
+    id,
+    email: person.email,
+    name: person.name,
+    phone: person.phone ?? "",
+    employeeId: person.employeeId,
+    companyId: person.companyId ?? DEFAULT_COMPANY_ID,
+    roles,
+    role: primaryRole(roles as RoleId[]) as UserRole,
+  };
+}
+
+export let demoAccounts: AuthUser[] = [
+  account("user-super", ODT_LOGIN.superAdmin),
+  account("user-company", ODT_LOGIN.companyAdmin),
+  account("user-hr", ODT_LOGIN.hrHead),
+  account("user-hr-mgr", ODT_LOGIN.hrManager),
+  account("user-hr-exec", ODT_LOGIN.hrExecutive),
+  account("user-recruiter", ODT_LOGIN.recruiter),
+  account("user-payroll", ODT_LOGIN.payrollAdmin),
+  account("user-payroll-appr", ODT_LOGIN.payrollApprover),
+  account("user-finance", ODT_LOGIN.financeManager),
+  account("user-dept", ODT_LOGIN.departmentHead),
+  account("user-mgr", ODT_LOGIN.manager),
+  account("user-lead", ODT_LOGIN.teamLead),
+  account("user-emp", ODT_LOGIN.employee),
+  account("user-it", ODT_LOGIN.itAdmin),
+  account("user-compliance", ODT_LOGIN.complianceOfficer),
+  account("user-auditor", ODT_LOGIN.auditor),
+  account("user-swapmil", ODT_LOGIN.swapmilKushwah),
+  account("user-shashank", ODT_LOGIN.shashankChoker),
+  account("user-np-hr", {
+    email: "kavya.deshmukh@northpeak.demo",
+    name: "Kavya Deshmukh",
+    employeeId: "emp-np-001",
+    roles: ["hr_head"],
+    companyId: "co-northpeak",
+  }),
+  account("user-np-emp", {
+    email: "arjun.patil@northpeak.demo",
+    name: "Arjun Patil",
+    employeeId: "emp-np-002",
+    roles: ["employee"],
+    companyId: "co-northpeak",
+  }),
+  account("user-bw-admin", {
+    email: "meera.iyer@brightwave.demo",
+    name: "Meera Iyer",
+    employeeId: "emp-bw-001",
+    roles: ["company_admin"],
+    companyId: "co-brightwave",
+  }),
+  account("user-bw-emp", {
+    email: "rohan.shetty@brightwave.demo",
+    name: "Rohan Shetty",
+    employeeId: "emp-bw-002",
+    roles: ["employee"],
+    companyId: "co-brightwave",
+  }),
+];
+
+type Seed = {
+  id: string;
+  code: string;
+  companyId?: string;
+  first: string;
+  last: string;
+  email: string;
+  phone: string;
+  department: string;
+  designation: string;
+  location: string;
+  joinDate: string;
+  status: Employee["status"];
+  managerId: string | null;
+  initials: string;
+  grade: string;
+  workMode?: Employee["workMode"];
+  shift?: string;
+  costCenter: string;
+  dob: string;
+  gender: string;
+  blood: string;
+  marital: string;
+  address: string;
+  emergency: Employee["emergencyContact"];
+  pan: string;
+  uan: string;
+  aadhaar: string;
+  pf: string;
+  bank: Employee["bank"];
+  basic: number;
+  hra: number;
+  special: number;
+  tds: number;
+  notice?: number;
+  probationEnd?: string | null;
+};
+
+function pay(
+  basic: number,
+  hra: number,
+  special: number,
+  tds: number,
+): Compensation {
+  const monthlyGross = basic + hra + special;
+  const monthlyPf = Math.round(basic * 0.12);
+  const monthlyPt = 200;
+  const monthlyEmployerPf = monthlyPf;
+  const monthlyGratuity = Math.round(basic * 0.0481);
+  const monthlyNet = monthlyGross - monthlyPf - monthlyPt - tds;
+  const annualCtc = (monthlyGross + monthlyEmployerPf + monthlyGratuity) * 12;
+  return {
+    annualCtc,
+    monthlyGross,
+    basic,
+    hra,
+    specialAllowance: special,
+    monthlyTds: tds,
+    monthlyPf,
+    monthlyPt,
+    monthlyEmployerPf,
+    monthlyGratuity,
+    monthlyNet,
+  };
+}
+
+function hire(seed: Seed): Employee {
+  const displayName = `${seed.first} ${seed.last}`.trim();
+  const personalEmail = seed.email.replace("@", ".personal@");
+  const marriageDate =
+    seed.marital === "Married"
+      ? `${Number(seed.dob.slice(0, 4)) + 26}-12-09`
+      : null;
+
+  return {
+    id: seed.id,
+    employeeCode: seed.code,
+    companyId: seed.companyId ?? DEFAULT_COMPANY_ID,
+    firstName: seed.first,
+    middleName: "",
+    lastName: seed.last,
+    displayName,
+    email: seed.email,
+    personalEmail,
+    phone: seed.phone,
+    workPhone: "",
+    residencePhone: "",
+    department: seed.department,
+    designation: seed.designation,
+    location: seed.location,
+    joinDate: seed.joinDate,
+    status: seed.status,
+    managerId: seed.managerId,
+    avatarInitials: seed.initials,
+    employmentType: "Full-time",
+    workMode: seed.workMode ?? "Hybrid",
+    grade: seed.grade,
+    shift: seed.shift ?? "General · 09:30–18:30 IST",
+    costCenter: seed.costCenter,
+    dateOfBirth: seed.dob,
+    officialDateOfBirth: seed.dob,
+    gender: seed.gender,
+    bloodGroup: seed.blood,
+    maritalStatus: seed.marital,
+    marriageDate,
+    nationality: "India",
+    physicallyHandicapped: false,
+    address: seed.address,
+    permanentAddress: seed.address,
+    professionalSummary: "",
+    experience: [],
+    education: [],
+    relations: [],
+    emergencyContact: seed.emergency,
+    localEmergencyContact: { name: "", relation: "", phone: "" },
+    identityDocs: [
+      {
+        id: `${seed.id}-aadhaar`,
+        category: "photo_id",
+        type: "Aadhaar Card",
+        status: "pending",
+        numberMasked: seed.aadhaar,
+        nameOnDoc: displayName,
+      },
+      {
+        id: `${seed.id}-pan-id`,
+        category: "photo_id",
+        type: "PAN Card",
+        status: "verified",
+        numberMasked: seed.pan,
+        nameOnDoc: displayName,
+        dateOfBirth: seed.dob,
+        fatherName: seed.emergency.name.includes(" ")
+          ? seed.emergency.name
+          : undefined,
+      },
+      {
+        id: `${seed.id}-aadhaar-addr`,
+        category: "address_proof",
+        type: "Aadhaar Card",
+        status: "pending",
+        numberMasked: seed.aadhaar,
+      },
+      {
+        id: `${seed.id}-pan-pay`,
+        category: "payroll",
+        type: "PAN Card",
+        status: "verified",
+        numberMasked: seed.pan,
+        nameOnDoc: displayName,
+        dateOfBirth: seed.dob,
+      },
+    ],
+    pan: seed.pan,
+    uan: seed.uan,
+    aadhaarMasked: seed.aadhaar,
+    pfNumber: seed.pf,
+    bank: seed.bank,
+    compensation: pay(seed.basic, seed.hra, seed.special, seed.tds),
+    noticePeriodDays: seed.notice ?? 60,
+    probationEnd: seed.probationEnd ?? null,
+    documents: [
+      {
+        id: `${seed.id}-offer`,
+        name: "Offer letter",
+        category: "Employment",
+        updatedAt: seed.joinDate,
+      },
+      {
+        id: `${seed.id}-appointment`,
+        name: "Appointment letter",
+        category: "Employment",
+        updatedAt: seed.joinDate,
+      },
+      {
+        id: `${seed.id}-pan`,
+        name: "PAN card",
+        category: "Identity",
+        updatedAt: seed.joinDate,
+      },
+      {
+        id: `${seed.id}-cheque`,
+        name: "Cancelled cheque",
+        category: "Payroll",
+        updatedAt: seed.joinDate,
+      },
+      {
+        id: `${seed.id}-form16`,
+        name: "Form 16 · FY 2024-25",
+        category: "Tax",
+        updatedAt: "2025-06-15",
+      },
+    ],
+  };
+}
+
+function seedFromOdt(person: OdtPerson, index: number): Seed {
+  const serial = Number(person.code.replace(/\D/g, "")) || 1000 + index;
+  const firstInitial = person.first[0] ?? "X";
+  const lastInitial = person.last.split(" ").pop()?.[0] ?? "X";
+  const payBand =
+    person.grade === "L6"
+      ? { basic: 95000, hra: 47500, special: 42500, tds: 14000 }
+      : person.grade === "L5"
+        ? { basic: 72000, hra: 36000, special: 34000, tds: 9000 }
+        : person.grade === "L4"
+          ? { basic: 52000, hra: 26000, special: 24000, tds: 4800 }
+          : person.grade === "L1"
+            ? { basic: 18000, hra: 9000, special: 8000, tds: 400 }
+            : { basic: 38000, hra: 19000, special: 18000, tds: 2800 };
+
+  return {
+    id: person.id,
+    code: person.code,
+    first: person.first,
+    last: person.last,
+    email: person.email,
+    phone: seedPhoneFromSerial(serial),
+    department: person.department,
+    designation: person.designation,
+    location: person.location,
+    joinDate: person.joinDate,
+    status: person.status,
+    managerId: person.managerId,
+    initials: `${firstInitial}${lastInitial}`.toUpperCase(),
+    grade: person.grade,
+    workMode: person.workMode,
+    costCenter:
+      person.department === "Software Engineering"
+        ? "CC-SWE"
+        : person.department === "IT & Infrastructure"
+          ? "CC-IT"
+          : "CC-DE",
+    dob: `${1988 + (serial % 12)}-${String((serial % 12) + 1).padStart(2, "0")}-${String((serial % 27) + 1).padStart(2, "0")}`,
+    gender: person.gender,
+    blood: ["O+", "B+", "A+", "AB+", "O-"][serial % 5],
+    marital: serial % 3 === 0 ? "Married" : "Single",
+    address: `Flat ${100 + (serial % 80)}, Scheme No. ${54 + (serial % 20)}, Vijay Nagar, Indore 452010`,
+    emergency: {
+      name: "Emergency contact",
+      relation: "Family",
+      phone: "+91 98000 11223",
+    },
+    pan: `XXXXX${String(serial).slice(-4)}X`,
+    uan: `100${String(880000000 + serial).slice(-9)}`,
+    aadhaar: `XXXX XXXX ${String(1000 + (serial % 9000)).slice(-4)}`,
+    pf: `MP/IND/0048211/${String(serial).padStart(7, "0")}`,
+    bank: {
+      name: "HDFC Bank",
+      accountMasked: `XXXX XX${String(serial).slice(-4)}`,
+      ifsc: "HDFC0002401",
+    },
+    basic: payBand.basic,
+    hra: payBand.hra,
+    special: payBand.special,
+    tds: payBand.tds,
+    notice: person.grade === "L6" || person.grade === "L5" ? 90 : 60,
+    probationEnd: person.status === "probation" ? "2026-12-31" : null,
+    companyId: DEFAULT_COMPANY_ID,
+  };
+}
+
+const tenantSeeds: Seed[] = [
   {
-    id: "user-admin",
-    email: "admin@company.com",
-    name: "Asha Menon",
-    role: "admin",
-    employeeId: "emp-001",
+    id: "emp-np-001",
+    code: "NP-1001",
+    companyId: "co-northpeak",
+    first: "Kavya",
+    last: "Deshmukh",
+    email: "kavya.deshmukh@northpeak.demo",
+    phone: "+91 98700 11001",
+    department: "People Ops",
+    designation: "HR Head",
+    location: "Pune",
+    joinDate: "2024-02-12",
+    status: "active",
+    managerId: null,
+    initials: "KD",
+    grade: "L5",
+    workMode: "Office",
+    costCenter: "NP-HR",
+    dob: "1990-04-12",
+    gender: "Female",
+    blood: "B+",
+    marital: "Married",
+    address: "Baner, Pune",
+    emergency: { name: "Family", relation: "Spouse", phone: "+91 98700 11000" },
+    pan: "XXXXX1001X",
+    uan: "100880001001",
+    aadhaar: "XXXX XXXX 1001",
+    pf: "MH/PUN/1001/0001001",
+    bank: { name: "ICICI Bank", accountMasked: "XXXX XX1001", ifsc: "ICIC0001001" },
+    basic: 60000,
+    hra: 30000,
+    special: 25000,
+    tds: 7000,
   },
   {
-    id: "user-mgr",
-    email: "rahul@company.com",
-    name: "Rahul Iyer",
-    role: "manager",
-    employeeId: "emp-002",
+    id: "emp-np-002",
+    code: "NP-1002",
+    companyId: "co-northpeak",
+    first: "Arjun",
+    last: "Patil",
+    email: "arjun.patil@northpeak.demo",
+    phone: "+91 98700 11002",
+    department: "Engineering",
+    designation: "Software Engineer",
+    location: "Pune",
+    joinDate: "2024-06-01",
+    status: "active",
+    managerId: "emp-np-001",
+    initials: "AP",
+    grade: "L3",
+    workMode: "Hybrid",
+    costCenter: "NP-ENG",
+    dob: "1996-08-20",
+    gender: "Male",
+    blood: "O+",
+    marital: "Single",
+    address: "Hinjewadi, Pune",
+    emergency: { name: "Family", relation: "Parent", phone: "+91 98700 11003" },
+    pan: "XXXXX1002X",
+    uan: "100880001002",
+    aadhaar: "XXXX XXXX 1002",
+    pf: "MH/PUN/1001/0001002",
+    bank: { name: "HDFC Bank", accountMasked: "XXXX XX1002", ifsc: "HDFC0001002" },
+    basic: 35000,
+    hra: 17500,
+    special: 15000,
+    tds: 2500,
   },
   {
-    id: "user-emp",
-    email: "priya@company.com",
-    name: "Priya Nair",
-    role: "employee",
-    employeeId: "emp-003",
+    id: "emp-bw-001",
+    code: "BW-2001",
+    companyId: "co-brightwave",
+    first: "Meera",
+    last: "Iyer",
+    email: "meera.iyer@brightwave.demo",
+    phone: "+91 98800 22001",
+    department: "Operations",
+    designation: "Company Admin",
+    location: "Bengaluru",
+    joinDate: "2025-11-03",
+    status: "active",
+    managerId: null,
+    initials: "MI",
+    grade: "L5",
+    workMode: "Office",
+    costCenter: "BW-OPS",
+    dob: "1989-11-02",
+    gender: "Female",
+    blood: "A+",
+    marital: "Married",
+    address: "Indiranagar, Bengaluru",
+    emergency: { name: "Family", relation: "Spouse", phone: "+91 98800 22000" },
+    pan: "XXXXX2001X",
+    uan: "100880002001",
+    aadhaar: "XXXX XXXX 2001",
+    pf: "KA/BNG/2001/0002001",
+    bank: { name: "Axis Bank", accountMasked: "XXXX XX2001", ifsc: "UTIB0002001" },
+    basic: 55000,
+    hra: 27500,
+    special: 22000,
+    tds: 6000,
+  },
+  {
+    id: "emp-bw-002",
+    code: "BW-2002",
+    companyId: "co-brightwave",
+    first: "Rohan",
+    last: "Shetty",
+    email: "rohan.shetty@brightwave.demo",
+    phone: "+91 98800 22002",
+    department: "Product",
+    designation: "Employee",
+    location: "Bengaluru",
+    joinDate: "2025-12-01",
+    status: "probation",
+    managerId: "emp-bw-001",
+    initials: "RS",
+    grade: "L2",
+    workMode: "Office",
+    costCenter: "BW-PROD",
+    dob: "1998-03-14",
+    gender: "Male",
+    blood: "B+",
+    marital: "Single",
+    address: "Koramangala, Bengaluru",
+    emergency: { name: "Family", relation: "Parent", phone: "+91 98800 22003" },
+    pan: "XXXXX2002X",
+    uan: "100880002002",
+    aadhaar: "XXXX XXXX 2002",
+    pf: "KA/BNG/2001/0002002",
+    bank: { name: "SBI", accountMasked: "XXXX XX2002", ifsc: "SBIN0002002" },
+    basic: 28000,
+    hra: 14000,
+    special: 12000,
+    tds: 1200,
   },
 ];
 
-export const employees: Employee[] = [
-  {
-    id: "emp-001",
-    employeeCode: "NS-1001",
-    firstName: "Asha",
-    lastName: "Menon",
-    email: "admin@company.com",
-    phone: "+91 98765 41001",
-    department: "People Operations",
-    designation: "HR Director",
-    location: "Bengaluru",
-    joinDate: "2019-03-12",
-    status: "active",
-    managerId: null,
-    avatarInitials: "AM",
-  },
-  {
-    id: "emp-002",
-    employeeCode: "NS-1042",
-    firstName: "Rahul",
-    lastName: "Iyer",
-    email: "rahul@company.com",
-    phone: "+91 98765 41042",
-    department: "Engineering",
-    designation: "Engineering Manager",
-    location: "Bengaluru",
-    joinDate: "2020-07-01",
-    status: "active",
-    managerId: "emp-001",
-    avatarInitials: "RI",
-  },
-  {
-    id: "emp-003",
-    employeeCode: "NS-1188",
-    firstName: "Priya",
-    lastName: "Nair",
-    email: "priya@company.com",
-    phone: "+91 98765 41188",
-    department: "Engineering",
-    designation: "Senior Software Engineer",
-    location: "Hyderabad",
-    joinDate: "2021-11-15",
-    status: "active",
-    managerId: "emp-002",
-    avatarInitials: "PN",
-  },
-  {
-    id: "emp-004",
-    employeeCode: "NS-1203",
-    firstName: "Dev",
-    lastName: "Kapoor",
-    email: "dev@company.com",
-    phone: "+91 98765 41203",
-    department: "Product",
-    designation: "Product Designer",
-    location: "Mumbai",
-    joinDate: "2022-04-04",
-    status: "on_leave",
-    managerId: "emp-001",
-    avatarInitials: "DK",
-  },
-  {
-    id: "emp-005",
-    employeeCode: "NS-1310",
-    firstName: "Meera",
-    lastName: "Shah",
-    email: "meera@company.com",
-    phone: "+91 98765 41310",
-    department: "Finance",
-    designation: "Payroll Analyst",
-    location: "Pune",
-    joinDate: "2023-01-09",
-    status: "active",
-    managerId: "emp-001",
-    avatarInitials: "MS",
-  },
-  {
-    id: "emp-006",
-    employeeCode: "NS-1422",
-    firstName: "Arjun",
-    lastName: "Desai",
-    email: "arjun@company.com",
-    phone: "+91 98765 41422",
-    department: "Sales",
-    designation: "Account Executive",
-    location: "Delhi",
-    joinDate: "2024-06-17",
+const roster: Seed[] = [...ODT_PEOPLE.map(seedFromOdt), ...tenantSeeds];
+
+export const employees: Employee[] = roster.map(hire);
+
+export function addEmployee(input: {
+  firstName: string;
+  lastName: string;
+  designation: string;
+  department: string;
+  managerId: string | null;
+  location?: string;
+}) {
+  const first = input.firstName.trim();
+  const last = input.lastName.trim();
+  const serial = 1700 + employees.length;
+  const id = `emp-n${serial}`;
+  const slug = `${first}.${last}`.toLowerCase().replace(/[^a-z.]+/g, "");
+  let email = `${slug || "teammate"}@orangedatatech.com`;
+  if (employees.some((person) => person.email === email)) {
+    email = `${slug || "teammate"}.${serial}@orangedatatech.com`;
+  }
+  const manager = input.managerId ? findEmployee(input.managerId) : null;
+  const employee = hire({
+    id,
+    code: `ODT-${serial}`,
+    companyId: manager?.companyId ?? DEFAULT_COMPANY_ID,
+    first,
+    last,
+    email,
+    phone: "+91 98000 01000",
+    department: input.department.trim(),
+    designation: input.designation.trim(),
+    location: input.location?.trim() || manager?.location || "Indore",
+    joinDate: DEMO_AS_OF,
     status: "probation",
-    managerId: "emp-001",
-    avatarInitials: "AD",
-  },
-  {
-    id: "emp-007",
-    employeeCode: "NS-1455",
-    firstName: "Sana",
-    lastName: "Qureshi",
-    email: "sana@company.com",
-    phone: "+91 98765 41455",
-    department: "Engineering",
-    designation: "QA Engineer",
-    location: "Bengaluru",
-    joinDate: "2023-09-25",
-    status: "active",
-    managerId: "emp-002",
-    avatarInitials: "SQ",
-  },
-  {
-    id: "emp-008",
-    employeeCode: "NS-1501",
-    firstName: "Nikhil",
-    lastName: "Rao",
-    email: "nikhil@company.com",
-    phone: "+91 98765 41501",
-    department: "Customer Success",
-    designation: "CS Manager",
-    location: "Chennai",
-    joinDate: "2021-02-08",
-    status: "active",
-    managerId: "emp-001",
-    avatarInitials: "NR",
-  },
+    managerId: input.managerId,
+    initials: `${first[0] ?? "N"}${last[0] ?? ""}`.toUpperCase(),
+    grade: "L3",
+    costCenter: "CC-NEW",
+    dob: "1998-01-15",
+    gender: "—",
+    blood: "—",
+    marital: "—",
+    address: "Added from the org chart",
+    emergency: { name: "—", relation: "—", phone: "—" },
+    pan: "Pending",
+    uan: "Pending",
+    aadhaar: "Pending",
+    pf: "Pending",
+    bank: { name: "Pending", accountMasked: "••••", ifsc: "—" },
+    basic: 30000,
+    hra: 15000,
+    special: 15000,
+    tds: 1000,
+    notice: 30,
+    probationEnd: "2026-09-18",
+  });
+  employees.push(employee);
+  return employee;
+}
+
+export function assignManager(employeeId: string, managerId: string | null) {
+  const employee = findEmployee(employeeId);
+  if (!employee) return { ok: false as const, message: "That person is no longer on the chart." };
+  if (managerId === employeeId) {
+    return { ok: false as const, message: "A person cannot report to themselves." };
+  }
+  if (managerId && !findEmployee(managerId)) {
+    return { ok: false as const, message: "Choose a manager who is on the chart." };
+  }
+  let cursor = managerId;
+  const seen = new Set<string>();
+  while (cursor) {
+    if (cursor === employeeId) {
+      return {
+        ok: false as const,
+        message: "That drop would place someone above their own report.",
+      };
+    }
+    if (seen.has(cursor)) break;
+    seen.add(cursor);
+    cursor = findEmployee(cursor)?.managerId ?? null;
+  }
+  employee.managerId = managerId;
+  return { ok: true as const, employee };
+}
+
+export function findEmployee(id: string) {
+  return employees.find((employee) => employee.id === id) ?? null;
+}
+
+function replaceArray<T>(target: T[], next: T[]) {
+  target.splice(0, target.length, ...next);
+}
+
+export type HrDataSnapshot = {
+  demoAccounts: AuthUser[];
+  employees: Employee[];
+  leaveBalancesByEmployee: Record<string, LeaveBalance[]>;
+  leaveRequests: LeaveRequest[];
+  holidays: Holiday[];
+  attendanceRequests: AttendanceRequest[];
+  attendanceOverlays: [string, [string, Partial<AttendanceDay>][]][];
+  clockSessions: [string, ClockSession][];
+};
+
+export function snapshotHrData(): HrDataSnapshot {
+  return {
+    demoAccounts: demoAccounts.map((row) => ({ ...row, roles: [...row.roles] })),
+    employees: employees.map((row) => structuredClone(row)),
+    leaveBalancesByEmployee: structuredClone(leaveBalancesByEmployee),
+    leaveRequests: leaveRequests.map((row) => ({ ...row })),
+    holidays: holidays.map((row) => ({ ...row })),
+    attendanceRequests: attendanceRequests.map((row) => ({ ...row })),
+    attendanceOverlays: [...attendanceOverlays.entries()].map(([employeeId, days]) => [
+      employeeId,
+      [...days.entries()],
+    ]),
+    clockSessions: [...clockSessions.entries()],
+  };
+}
+
+export function restoreHrData(snapshot: HrDataSnapshot) {
+  if (snapshot.demoAccounts?.length) {
+    replaceArray(demoAccounts, snapshot.demoAccounts);
+  }
+  if (snapshot.employees?.length) {
+    replaceArray(employees, snapshot.employees);
+  }
+  if (snapshot.leaveBalancesByEmployee) {
+    for (const key of Object.keys(leaveBalancesByEmployee)) {
+      delete leaveBalancesByEmployee[key];
+    }
+    Object.assign(leaveBalancesByEmployee, snapshot.leaveBalancesByEmployee);
+  }
+  if (snapshot.leaveRequests) replaceArray(leaveRequests, snapshot.leaveRequests);
+  if (snapshot.holidays) replaceArray(holidays, snapshot.holidays);
+  if (snapshot.attendanceRequests) {
+    replaceArray(attendanceRequests, snapshot.attendanceRequests);
+  }
+  if (snapshot.attendanceOverlays) {
+    attendanceOverlays.clear();
+    for (const [employeeId, days] of snapshot.attendanceOverlays) {
+      attendanceOverlays.set(employeeId, new Map(days));
+    }
+  }
+  if (snapshot.clockSessions) {
+    clockSessions.clear();
+    for (const [employeeId, session] of snapshot.clockSessions) {
+      clockSessions.set(employeeId, session);
+    }
+  }
+}
+
+export type EmployeeProfilePatch = {
+  firstName?: string;
+  middleName?: string;
+  lastName?: string;
+  displayName?: string;
+  phone?: string;
+  personalEmail?: string;
+  workPhone?: string;
+  residencePhone?: string;
+  address?: string;
+  permanentAddress?: string;
+  dateOfBirth?: string;
+  officialDateOfBirth?: string;
+  gender?: string;
+  bloodGroup?: string;
+  maritalStatus?: string;
+  marriageDate?: string | null;
+  nationality?: string;
+  physicallyHandicapped?: boolean;
+  workMode?: Employee["workMode"];
+  professionalSummary?: string;
+  experience?: Employee["experience"];
+  education?: Employee["education"];
+  relations?: Employee["relations"];
+  emergencyContact?: {
+    name?: string;
+    relation?: string;
+    phone?: string;
+  };
+  localEmergencyContact?: {
+    name?: string;
+    relation?: string;
+    phone?: string;
+  };
+};
+
+const WORK_MODES: Employee["workMode"][] = ["Office", "Hybrid", "Remote"];
+
+function requireDate(label: string, value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    throw new Error(`${label} must be YYYY-MM-DD.`);
+  }
+  const parsed = new Date(`${value}T12:00:00`);
+  if (Number.isNaN(parsed.getTime()) || parsed.getFullYear() < 1950) {
+    throw new Error(`Enter a realistic ${label.toLowerCase()}.`);
+  }
+  return value;
+}
+
+function optionalPhone(label: string, raw: string) {
+  const value = raw.trim();
+  if (!value || value === "—" || value.toLowerCase() === "not set") return "";
+  if (!isValidMobile(value)) {
+    throw new Error(`Enter a valid ${label} mobile number.`);
+  }
+  return formatPhone(value);
+}
+
+/** Self-service profile update for contact + personal details. */
+export function updateEmployeeProfile(
+  employeeId: string,
+  patch: EmployeeProfilePatch,
+): Employee {
+  const index = employees.findIndex((person) => person.id === employeeId);
+  if (index < 0) throw new Error("Employee not found.");
+
+  const current = employees[index];
+  const firstName = (patch.firstName ?? current.firstName).trim();
+  const middleName = (patch.middleName ?? current.middleName).trim();
+  const lastName = (patch.lastName ?? current.lastName).trim();
+  if (!firstName || !lastName) {
+    throw new Error("First and last name are required.");
+  }
+  const displayName =
+    (patch.displayName ?? current.displayName).trim() ||
+    `${firstName} ${lastName}`.trim();
+
+  const phoneRaw = (patch.phone ?? current.phone).trim();
+  if (!isValidMobile(phoneRaw)) {
+    throw new Error("Enter a valid 10-digit Indian mobile number.");
+  }
+  const phone = formatPhone(phoneRaw);
+
+  const phoneTaken = employees.some(
+    (person) => person.id !== employeeId && phonesMatch(person.phone, phone),
+  );
+  if (phoneTaken) {
+    throw new Error("That mobile number is already used by another employee.");
+  }
+
+  const personalEmail = (patch.personalEmail ?? current.personalEmail).trim();
+  if (personalEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(personalEmail)) {
+    throw new Error("Enter a valid personal email.");
+  }
+
+  const address = (patch.address ?? current.address).trim();
+  if (address.length < 8) {
+    throw new Error("Current address should be at least 8 characters.");
+  }
+  const permanentAddress = (patch.permanentAddress ?? current.permanentAddress).trim() || address;
+
+  const dateOfBirth = requireDate(
+    "Date of birth",
+    (patch.dateOfBirth ?? current.dateOfBirth).trim(),
+  );
+  const officialDateOfBirth = requireDate(
+    "Official date of birth",
+    (patch.officialDateOfBirth ?? current.officialDateOfBirth ?? dateOfBirth).trim(),
+  );
+
+  const gender = (patch.gender ?? current.gender).trim() || current.gender;
+  const bloodGroup = (patch.bloodGroup ?? current.bloodGroup).trim() || current.bloodGroup;
+  const maritalStatus =
+    (patch.maritalStatus ?? current.maritalStatus).trim() || current.maritalStatus;
+  const nationality = (patch.nationality ?? current.nationality).trim() || "India";
+
+  let marriageDate =
+    patch.marriageDate !== undefined ? patch.marriageDate : current.marriageDate;
+  if (marriageDate) {
+    marriageDate = requireDate("Marriage date", marriageDate.trim());
+  } else if (maritalStatus !== "Married") {
+    marriageDate = null;
+  }
+
+  let workMode = current.workMode;
+  if (patch.workMode) {
+    if (!WORK_MODES.includes(patch.workMode)) {
+      throw new Error("Work mode must be Office, Hybrid, or Remote.");
+    }
+    workMode = patch.workMode;
+  }
+
+  const emergencyName = (
+    patch.emergencyContact?.name ?? current.emergencyContact.name
+  ).trim();
+  const emergencyRelation = (
+    patch.emergencyContact?.relation ?? current.emergencyContact.relation
+  ).trim();
+  const emergencyPhoneRaw = (
+    patch.emergencyContact?.phone ?? current.emergencyContact.phone
+  ).trim();
+  if (!emergencyName || !emergencyRelation) {
+    throw new Error("Guardian / emergency contact name and relation are required.");
+  }
+  const emergencyPhone =
+    emergencyPhoneRaw === "—"
+      ? "—"
+      : optionalPhone("emergency contact", emergencyPhoneRaw) ||
+        (() => {
+          throw new Error("Enter a valid emergency contact mobile number.");
+        })();
+
+  const localName = (
+    patch.localEmergencyContact?.name ?? current.localEmergencyContact.name
+  ).trim();
+  const localRelation = (
+    patch.localEmergencyContact?.relation ?? current.localEmergencyContact.relation
+  ).trim();
+  const localPhone = optionalPhone(
+    "local emergency contact",
+    patch.localEmergencyContact?.phone ?? current.localEmergencyContact.phone,
+  );
+
+  const updated: Employee = {
+    ...current,
+    firstName,
+    middleName,
+    lastName,
+    displayName,
+    phone,
+    personalEmail,
+    workPhone: optionalPhone("work", patch.workPhone ?? current.workPhone),
+    residencePhone: optionalPhone(
+      "residence",
+      patch.residencePhone ?? current.residencePhone,
+    ),
+    address,
+    permanentAddress,
+    dateOfBirth,
+    officialDateOfBirth,
+    gender,
+    bloodGroup,
+    maritalStatus,
+    marriageDate,
+    nationality,
+    physicallyHandicapped:
+      patch.physicallyHandicapped ?? current.physicallyHandicapped,
+    workMode,
+    professionalSummary: (
+      patch.professionalSummary ?? current.professionalSummary
+    ).trim(),
+    experience: patch.experience ?? current.experience,
+    education: patch.education ?? current.education,
+    relations: patch.relations ?? current.relations,
+    avatarInitials:
+      `${firstName[0] ?? ""}${lastName[0] ?? ""}`.toUpperCase() ||
+      current.avatarInitials,
+    emergencyContact: {
+      name: emergencyName,
+      relation: emergencyRelation,
+      phone: emergencyPhone,
+    },
+    localEmergencyContact: {
+      name: localName,
+      relation: localRelation,
+      phone: localPhone,
+    },
+  };
+
+  employees[index] = updated;
+  syncLoginIdentityForEmployee(employeeId);
+  return updated;
+}
+
+/** Keep login accounts aligned with employee name / mobile. */
+export function syncLoginIdentityForEmployee(employeeId: string) {
+  const employee = findEmployee(employeeId);
+  if (!employee) return;
+  const name = (employee.displayName || `${employee.firstName} ${employee.lastName}`).trim();
+  for (let i = 0; i < demoAccounts.length; i += 1) {
+    if (demoAccounts[i].employeeId !== employeeId) continue;
+    demoAccounts[i] = {
+      ...demoAccounts[i],
+      name,
+      phone: employee.phone,
+    };
+  }
+}
+
+export function presentEmployee(
+  employee: Employee,
+  viewer: AuthUser,
+): EmployeeRecord {
+  const canViewPrivate =
+    isAdminRole(viewer.role, viewer.roles) || viewer.employeeId === employee.id;
+  if (canViewPrivate) {
+    return { ...employee, canViewPrivate: true };
+  }
+  return {
+    ...employee,
+    canViewPrivate: false,
+    compensation: null,
+    gender: "Restricted",
+    bloodGroup: "Restricted",
+    maritalStatus: "Restricted",
+    marriageDate: null,
+    address: "Restricted",
+    permanentAddress: "Restricted",
+    personalEmail: "Restricted",
+    residencePhone: "",
+    professionalSummary: "",
+    experience: [],
+    education: [],
+    relations: [],
+    identityDocs: [],
+    emergencyContact: { name: "Restricted", relation: "—", phone: "—" },
+    localEmergencyContact: { name: "", relation: "", phone: "" },
+    pan: "Restricted",
+    uan: "Restricted",
+    aadhaarMasked: "Restricted",
+    pfNumber: "Restricted",
+    bank: { name: "—", accountMasked: "•••• ••••", ifsc: "—" },
+    documents: [],
+  };
+}
+
+export function findAccountByEmail(email: string) {
+  return demoAccounts.find(
+    (account) => account.email.toLowerCase() === email.toLowerCase(),
+  );
+}
+
+/** Resolve login account by registered mobile (AuthUser.phone or linked employee). */
+export function findAccountByPhone(phone: string): AuthUser | null {
+  for (const account of demoAccounts) {
+    const linked = findEmployee(account.employeeId);
+    const candidate = account.phone || linked?.phone || "";
+    if (candidate && phonesMatch(candidate, phone)) {
+      return {
+        ...account,
+        phone: account.phone || linked?.phone || "",
+      };
+    }
+  }
+  return null;
+}
+
+export function resolveLogin(email: string, password: string): AuthUser | null {
+  if (!email.trim() || !password) return null;
+  if (password !== DEMO_PASSWORD) return null;
+  return findAccountByEmail(email) ?? null;
+}
+
+/** Attach employee phones onto demo accounts (runs once after roster hire). */
+function syncDemoAccountPhones() {
+  for (let i = 0; i < demoAccounts.length; i += 1) {
+    const account = demoAccounts[i];
+    const linked = findEmployee(account.employeeId);
+    if (linked?.phone) {
+      demoAccounts[i] = { ...account, phone: linked.phone };
+    } else if (!account.phone) {
+      const serial = Number(account.employeeId.replace(/\D/g, "")) || i + 1;
+      demoAccounts[i] = { ...account, phone: seedPhoneFromSerial(1000 + serial) };
+    }
+  }
+}
+
+syncDemoAccountPhones();
+
+const defaultBalances: LeaveBalance[] = [
+  { type: "Casual leave", entitled: 12, used: 1, remaining: 11 },
+  { type: "Sick leave", entitled: 10, used: 0, remaining: 10 },
+  { type: "Earned leave", entitled: 18, used: 2, remaining: 16 },
 ];
 
 export const leaveBalancesByEmployee: Record<string, LeaveBalance[]> = {
@@ -172,76 +995,167 @@ export const leaveBalancesByEmployee: Record<string, LeaveBalance[]> = {
     { type: "Sick leave", entitled: 10, used: 0, remaining: 10 },
     { type: "Earned leave", entitled: 18, used: 4, remaining: 14 },
   ],
+  "emp-004": [
+    { type: "Casual leave", entitled: 12, used: 1, remaining: 11 },
+    { type: "Sick leave", entitled: 10, used: 0, remaining: 10 },
+    { type: "Earned leave", entitled: 18, used: 5, remaining: 13 },
+  ],
+  "emp-006": [
+    { type: "Casual leave", entitled: 12, used: 2, remaining: 10 },
+    { type: "Sick leave", entitled: 10, used: 1, remaining: 9 },
+    { type: "Earned leave", entitled: 18, used: 0, remaining: 18 },
+  ],
+  "emp-007": [
+    { type: "Casual leave", entitled: 12, used: 1, remaining: 11 },
+    { type: "Sick leave", entitled: 10, used: 2, remaining: 8 },
+    { type: "Earned leave", entitled: 18, used: 1, remaining: 17 },
+  ],
 };
+
+export function balancesFor(employeeId: string) {
+  if (!leaveBalancesByEmployee[employeeId]) {
+    leaveBalancesByEmployee[employeeId] = defaultBalances.map((row) => ({ ...row }));
+  }
+  return leaveBalancesByEmployee[employeeId];
+}
 
 export const leaveRequests: LeaveRequest[] = [
   {
     id: "leave-001",
     employeeId: "emp-004",
-    employeeName: "Dev Kapoor",
+    employeeName: "Dhaval Jain",
     type: "earned",
     from: "2026-03-16",
     to: "2026-03-20",
     days: 5,
-    reason: "Family wedding travel",
+    reason: "Family wedding in Indore. Travel on the 16th, ceremony on the 18th.",
     status: "approved",
     submittedAt: "2026-03-01T09:20:00.000Z",
+    decidedAt: "2026-03-02T10:00:00.000Z",
+    approverId: "emp-001",
+    approverName: "Harsh Dubey",
+    approverComment: "Approved. Pipelines covered by Aditya and Aman.",
   },
   {
     id: "leave-002",
     employeeId: "emp-003",
-    employeeName: "Priya Nair",
+    employeeName: "Sourabh Kosti",
     type: "casual",
     from: "2026-03-24",
     to: "2026-03-24",
     days: 1,
-    reason: "Personal appointment",
+    reason: "Personal appointment in the afternoon. Sprint tasks are already in review.",
     status: "pending",
     submittedAt: "2026-03-18T11:05:00.000Z",
+    decidedAt: null,
+    approverId: "emp-001",
+    approverName: "Harsh Dubey",
+    approverComment: null,
   },
   {
     id: "leave-003",
     employeeId: "emp-007",
-    employeeName: "Sana Qureshi",
+    employeeName: "Anuj Manjhi",
     type: "sick",
     from: "2026-03-10",
     to: "2026-03-11",
     days: 2,
-    reason: "Recovering from fever",
+    reason: "Fever and a doctor-advised rest day. Infra tickets handed to Priyanshi.",
     status: "approved",
     submittedAt: "2026-03-10T07:40:00.000Z",
+    decidedAt: "2026-03-10T08:10:00.000Z",
+    approverId: "emp-001",
+    approverName: "Harsh Dubey",
+    approverComment: "Approved. Feel better — skip standup.",
   },
   {
     id: "leave-004",
     employeeId: "emp-006",
-    employeeName: "Arjun Desai",
+    employeeName: "Aman Soni",
     type: "casual",
     from: "2026-03-27",
     to: "2026-03-27",
     days: 1,
-    reason: "Bank paperwork",
+    reason: "Bank paperwork for salary account change.",
     status: "rejected",
     submittedAt: "2026-03-12T14:15:00.000Z",
+    decidedAt: "2026-03-12T16:00:00.000Z",
+    approverId: "emp-002",
+    approverName: "Jeet Kumar Narekar",
+    approverComment: "Release freeze that afternoon. Please move this to the 31st.",
   },
   {
     id: "leave-005",
     employeeId: "emp-002",
-    employeeName: "Rahul Iyer",
+    employeeName: "Jeet Kumar Narekar",
     type: "earned",
     from: "2026-04-02",
     to: "2026-04-04",
     days: 3,
-    reason: "School admission week",
+    reason: "School admission week. Sourabh will cover standups for my reports.",
     status: "pending",
     submittedAt: "2026-03-17T16:30:00.000Z",
+    decidedAt: null,
+    approverId: "emp-001",
+    approverName: "Harsh Dubey",
+    approverComment: null,
+  },
+  {
+    id: "leave-006",
+    employeeId: "emp-010",
+    employeeName: "Himanshi Joshi",
+    type: "casual",
+    from: "2026-03-06",
+    to: "2026-03-06",
+    days: 1,
+    reason: "Passport appointment in Indore.",
+    status: "approved",
+    submittedAt: "2026-02-26T10:12:00.000Z",
+    decidedAt: "2026-02-26T12:00:00.000Z",
+    approverId: "emp-002",
+    approverName: "Jeet Kumar Narekar",
+    approverComment: "Approved.",
+  },
+  {
+    id: "leave-007",
+    employeeId: "emp-014",
+    employeeName: "Praveen Mewada",
+    type: "sick",
+    from: "2026-03-19",
+    to: "2026-03-19",
+    days: 1,
+    reason: "Migraine. On-call handed to Ritik.",
+    status: "pending",
+    submittedAt: "2026-03-18T08:05:00.000Z",
+    decidedAt: null,
+    approverId: "emp-002",
+    approverName: "Jeet Kumar Narekar",
+    approverComment: null,
   },
 ];
 
-function buildMonthDays(prefix: string): AttendanceSummary["days"] {
-  const days: AttendanceSummary["days"] = [];
-  for (let day = 1; day <= 20; day += 1) {
-    const date = `${prefix}-${String(day).padStart(2, "0")}`;
-    const weekday = new Date(date).getDay();
+function clock(hour: number, minute: number) {
+  return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+}
+
+const attendanceOverlays = new Map<string, Map<string, Partial<AttendanceDay>>>();
+
+function hoursBetween(checkIn: string, checkOut: string) {
+  const [inHour, inMinute] = checkIn.split(":").map(Number);
+  const [outHour, outMinute] = checkOut.split(":").map(Number);
+  const minutes = outHour * 60 + outMinute - (inHour * 60 + inMinute);
+  return Math.round((minutes / 60) * 10) / 10;
+}
+
+export function getAttendance(employeeId: string): AttendanceSummary {
+  const employee = findEmployee(employeeId);
+  const shift = employee?.shift ?? "General · 09:30–18:30 IST";
+  const seed = [...employeeId].reduce((sum, char) => sum + char.charCodeAt(0), 0);
+  const days: AttendanceDay[] = [];
+
+  for (let day = 1; day <= 31; day += 1) {
+    const date = `2026-03-${String(day).padStart(2, "0")}`;
+    const weekday = new Date(`${date}T12:00:00`).getDay();
     if (weekday === 0 || weekday === 6) {
       days.push({
         date,
@@ -249,172 +1163,405 @@ function buildMonthDays(prefix: string): AttendanceSummary["days"] {
         checkIn: null,
         checkOut: null,
         workHours: null,
+        shift,
+        lateMinutes: 0,
       });
       continue;
     }
-    if (day === 10) {
+    if (date === "2026-03-03" || date === "2026-03-19") {
+      days.push({
+        date,
+        status: "holiday",
+        checkIn: null,
+        checkOut: null,
+        workHours: null,
+        shift,
+        lateMinutes: 0,
+      });
+      continue;
+    }
+    const onApprovedLeave =
+      (employeeId === "emp-004" && day >= 16 && day <= 20) ||
+      (employeeId === "emp-007" && (day === 10 || day === 11)) ||
+      (employeeId === "emp-010" && day === 6);
+    if (onApprovedLeave) {
       days.push({
         date,
         status: "leave",
         checkIn: null,
         checkOut: null,
         workHours: null,
+        shift,
+        lateMinutes: 0,
       });
       continue;
     }
-    if (day === 14) {
+    if (seed % 5 === 0 && day === 13) {
+      days.push({
+        date,
+        status: "absent",
+        checkIn: null,
+        checkOut: null,
+        workHours: null,
+        shift,
+        lateMinutes: 0,
+      });
+      continue;
+    }
+    if (day === 12 && seed % 2 === 0) {
+      const checkIn = "09:36";
+      const checkOut = "13:42";
       days.push({
         date,
         status: "half_day",
-        checkIn: "09:32",
-        checkOut: "13:10",
-        workHours: 3.6,
+        checkIn,
+        checkOut,
+        workHours: hoursBetween(checkIn, checkOut),
+        shift,
+        lateMinutes: 6,
       });
       continue;
     }
+    const late = (seed + day) % 8 === 0 ? 8 + (seed % 18) : 0;
+    const checkIn = clock(9, late > 0 ? 30 + late : 8 + ((seed + day) % 16));
+    const checkOut = clock(18, 32 + ((seed * day) % 24));
     days.push({
       date,
       status: "present",
-      checkIn: "09:18",
-      checkOut: "18:42",
-      workHours: 8.7,
+      checkIn,
+      checkOut,
+      workHours: hoursBetween(checkIn, checkOut),
+      shift,
+      lateMinutes: late,
     });
+  }
+
+  const overlay = attendanceOverlays.get(employeeId);
+  if (overlay) {
+    for (const [date, patch] of overlay) {
+      const index = days.findIndex((day) => day.date === date);
+      if (index >= 0) days[index] = { ...days[index], ...patch };
+      else days.push({ date, status: "present", checkIn: null, checkOut: null, workHours: null, shift, lateMinutes: 0, ...patch });
+    }
+    days.sort((a, b) => a.date.localeCompare(b.date));
+  }
+
+  const worked = days.filter((day) => day.workHours != null);
+  const averageHours = worked.length
+    ? Math.round(
+        (worked.reduce((sum, day) => sum + (day.workHours ?? 0), 0) /
+          worked.length) *
+          10,
+      ) / 10
+    : 0;
+
+  return {
+    employeeId,
+    month: "2026-03",
+    presentDays: days.filter((day) => day.status === "present").length,
+    absentDays: days.filter((day) => day.status === "absent").length,
+    leaveDays: days.filter((day) => day.status === "leave").length,
+    halfDays: days.filter((day) => day.status === "half_day").length,
+    lateDays: days.filter((day) => day.lateMinutes > 0).length,
+    holidayDays: days.filter((day) => day.status === "holiday").length,
+    averageHours,
+    shift,
+    days,
+  };
+}
+
+export const holidays: Holiday[] = [
+  { id: "h1", date: "2026-01-01", name: "New Year", type: "optional", location: "All locations" },
+  { id: "h2", date: "2026-01-26", name: "Republic Day", type: "national", location: "All locations" },
+  { id: "h3", date: "2026-03-03", name: "Holi", type: "national", location: "All locations" },
+  { id: "h4", date: "2026-03-19", name: "Ugadi", type: "regional", location: "Bengaluru, Hyderabad, Pune" },
+  { id: "h5", date: "2026-04-03", name: "Good Friday", type: "national", location: "All locations" },
+  { id: "h6", date: "2026-05-01", name: "Labour Day", type: "regional", location: "All locations" },
+  { id: "h7", date: "2026-08-15", name: "Independence Day", type: "national", location: "All locations" },
+  { id: "h8", date: "2026-10-02", name: "Gandhi Jayanti", type: "national", location: "All locations" },
+  { id: "h9", date: "2026-10-20", name: "Dussehra", type: "national", location: "All locations" },
+  { id: "h10", date: "2026-11-08", name: "Diwali", type: "national", location: "All locations" },
+  { id: "h11", date: "2026-11-09", name: "Diwali (day 2)", type: "optional", location: "All locations" },
+  { id: "h12", date: "2026-12-25", name: "Christmas", type: "national", location: "All locations" },
+];
+
+type ClockSession = {
+  mode: "office" | "wfh" | "onduty";
+  checkIn: string | null;
+  checkOut: string | null;
+};
+
+const clockSessions = new Map<string, ClockSession>();
+
+export const attendanceRequests: AttendanceRequest[] = [
+  {
+    id: "att-req-1",
+    employeeId: "emp-003",
+    employeeName: "Sourabh Kosti",
+    date: "2026-03-13",
+    kind: "missing_punch",
+    note: "VPN dropped before checkout. I worked until 18:40.",
+    requestedIn: "09:28",
+    requestedOut: "18:40",
+    status: "pending",
+    submittedAt: "2026-03-14T09:00:00.000Z",
+    decidedAt: null,
+    approverName: null,
+    approverComment: null,
+  },
+];
+
+function leaveBalanceLabel(type: LeaveType) {
+  if (type === "casual") return "Casual leave";
+  if (type === "sick") return "Sick leave";
+  if (type === "earned") return "Earned leave";
+  return null;
+}
+
+function countLeaveDays(from: string, to: string) {
+  const start = new Date(`${from}T12:00:00`);
+  const end = new Date(`${to}T12:00:00`);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end < start) {
+    return 0;
+  }
+  let days = 0;
+  const cursor = new Date(start);
+  while (cursor <= end) {
+    const weekday = cursor.getDay();
+    const iso = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, "0")}-${String(cursor.getDate()).padStart(2, "0")}`;
+    const holiday = holidays.some((item) => item.date === iso && item.type !== "optional");
+    if (weekday !== 0 && weekday !== 6 && !holiday) days += 1;
+    cursor.setDate(cursor.getDate() + 1);
   }
   return days;
 }
 
-export const attendanceByEmployee: Record<string, AttendanceSummary> = {
-  "emp-001": {
-    employeeId: "emp-001",
-    month: "2026-03",
-    presentDays: 14,
-    absentDays: 0,
-    leaveDays: 1,
-    averageHours: 8.4,
-    days: buildMonthDays("2026-03"),
-  },
-  "emp-002": {
-    employeeId: "emp-002",
-    month: "2026-03",
-    presentDays: 13,
-    absentDays: 1,
-    leaveDays: 1,
-    averageHours: 8.1,
-    days: buildMonthDays("2026-03"),
-  },
-  "emp-003": {
-    employeeId: "emp-003",
-    month: "2026-03",
-    presentDays: 15,
-    absentDays: 0,
-    leaveDays: 0,
-    averageHours: 8.6,
-    days: buildMonthDays("2026-03"),
-  },
-};
-
-export const payslips: Payslip[] = [
-  {
-    id: "pay-001",
-    employeeId: "emp-003",
-    month: "2026-02",
-    payPeriod: "Feb 2026",
-    grossPay: 145000,
-    deductions: 18200,
-    netPay: 126800,
-    currency: "INR",
-    status: "processed",
-    components: [
-      { label: "Basic", amount: 72000, type: "earning" },
-      { label: "HRA", amount: 36000, type: "earning" },
-      { label: "Special allowance", amount: 37000, type: "earning" },
-      { label: "PF", amount: 8640, type: "deduction" },
-      { label: "Professional tax", amount: 200, type: "deduction" },
-      { label: "Income tax", amount: 9360, type: "deduction" },
-    ],
-  },
-  {
-    id: "pay-002",
-    employeeId: "emp-003",
-    month: "2026-01",
-    payPeriod: "Jan 2026",
-    grossPay: 145000,
-    deductions: 17850,
-    netPay: 127150,
-    currency: "INR",
-    status: "processed",
-    components: [
-      { label: "Basic", amount: 72000, type: "earning" },
-      { label: "HRA", amount: 36000, type: "earning" },
-      { label: "Special allowance", amount: 37000, type: "earning" },
-      { label: "PF", amount: 8640, type: "deduction" },
-      { label: "Professional tax", amount: 200, type: "deduction" },
-      { label: "Income tax", amount: 9010, type: "deduction" },
-    ],
-  },
-  {
-    id: "pay-003",
-    employeeId: "emp-002",
-    month: "2026-02",
-    payPeriod: "Feb 2026",
-    grossPay: 210000,
-    deductions: 31200,
-    netPay: 178800,
-    currency: "INR",
-    status: "processed",
-    components: [
-      { label: "Basic", amount: 105000, type: "earning" },
-      { label: "HRA", amount: 52500, type: "earning" },
-      { label: "Special allowance", amount: 52500, type: "earning" },
-      { label: "PF", amount: 12600, type: "deduction" },
-      { label: "Professional tax", amount: 200, type: "deduction" },
-      { label: "Income tax", amount: 18400, type: "deduction" },
-    ],
-  },
-  {
-    id: "pay-004",
-    employeeId: "emp-001",
-    month: "2026-02",
-    payPeriod: "Feb 2026",
-    grossPay: 280000,
-    deductions: 48500,
-    netPay: 231500,
-    currency: "INR",
-    status: "processed",
-    components: [
-      { label: "Basic", amount: 140000, type: "earning" },
-      { label: "HRA", amount: 70000, type: "earning" },
-      { label: "Special allowance", amount: 70000, type: "earning" },
-      { label: "PF", amount: 16800, type: "deduction" },
-      { label: "Professional tax", amount: 200, type: "deduction" },
-      { label: "Income tax", amount: 31500, type: "deduction" },
-    ],
-  },
-];
-
-export function findEmployee(id: string) {
-  return employees.find((employee) => employee.id === id) ?? null;
+function nowClock() {
+  const stamp = new Date();
+  return clock(stamp.getHours(), stamp.getMinutes());
 }
 
-export function findAccountByEmail(email: string) {
-  return demoAccounts.find(
-    (account) => account.email.toLowerCase() === email.toLowerCase(),
-  );
+function patchAttendanceDay(employeeId: string, date: string, patch: Partial<AttendanceDay>) {
+  const current = attendanceOverlays.get(employeeId) ?? new Map<string, Partial<AttendanceDay>>();
+  current.set(date, { ...(current.get(date) ?? {}), ...patch });
+  attendanceOverlays.set(employeeId, current);
 }
 
-export function resolveLogin(email: string, password: string): AuthUser | null {
-  if (!email.trim() || !password) return null;
-  if (password !== DEMO_PASSWORD) return null;
+export function getClockSession(employeeId: string): ClockSession {
+  return clockSessions.get(employeeId) ?? { mode: "office", checkIn: null, checkOut: null };
+}
 
-  const known = findAccountByEmail(email);
-  if (known) return known;
+export function clockAction(
+  employeeId: string,
+  action: "clock_in" | "clock_out" | "wfh" | "onduty",
+) {
+  const employee = findEmployee(employeeId);
+  if (!employee) throw new Error("Employee not found.");
+  const session = { ...getClockSession(employeeId) };
+  if (action === "wfh") session.mode = "wfh";
+  if (action === "onduty") session.mode = "onduty";
+  if (action === "clock_in") {
+    if (session.checkIn && !session.checkOut) throw new Error("You are already clocked in.");
+    session.checkIn = nowClock();
+    session.checkOut = null;
+  }
+  if (action === "clock_out") {
+    if (!session.checkIn || session.checkOut) throw new Error("Clock in before you clock out.");
+    session.checkOut = nowClock();
+  }
+  clockSessions.set(employeeId, session);
 
-  // Any other email with the demo password gets a guest employee session.
-  return {
-    id: "user-guest",
-    email: email.trim().toLowerCase(),
-    name: email.split("@")[0] || "Guest User",
-    role: "employee",
-    employeeId: "emp-003",
+  if (session.checkIn) {
+    const lateMinutes = Math.max(
+      0,
+      Number(session.checkIn.slice(0, 2)) * 60 +
+        Number(session.checkIn.slice(3, 5)) -
+        (9 * 60 + 30),
+    );
+    patchAttendanceDay(employeeId, DEMO_AS_OF, {
+      status: "present",
+      checkIn: session.checkIn,
+      checkOut: session.checkOut,
+      workHours: session.checkOut ? hoursBetween(session.checkIn, session.checkOut) : null,
+      lateMinutes,
+      shift:
+        session.mode === "wfh"
+          ? "Work from home · 09:30–18:30 IST"
+          : session.mode === "onduty"
+            ? "On duty · 09:30–18:30 IST"
+            : employee.shift,
+    });
+  }
+
+  return { session, summary: getAttendance(employeeId) };
+}
+
+export function applyLeave(input: {
+  employeeId: string;
+  type: LeaveType;
+  from: string;
+  to: string;
+  reason: string;
+}) {
+  const employee = findEmployee(input.employeeId);
+  if (!employee) throw new Error("Employee not found.");
+  const from = input.from.trim();
+  const to = input.to.trim() || from;
+  const days = countLeaveDays(from, to);
+  if (days < 1) throw new Error("Pick working days that are not already holidays.");
+  const reason = input.reason.trim();
+  if (reason.length < 5) throw new Error("Add a short reason for the leave.");
+  const label = leaveBalanceLabel(input.type);
+  if (label) {
+    const balances = balancesFor(employee.id);
+    const row = balances.find((item) => item.type === label);
+    if (!row || row.remaining < days) {
+      throw new Error(`Not enough ${label.toLowerCase()} for ${days} day${days === 1 ? "" : "s"}.`);
+    }
+  }
+  const manager = employee.managerId ? findEmployee(employee.managerId) : null;
+  const request: LeaveRequest = {
+    id: `leave-${Date.now()}`,
+    employeeId: employee.id,
+    employeeName: `${employee.firstName} ${employee.lastName}`,
+    type: input.type,
+    from,
+    to,
+    days,
+    reason,
+    status: "pending",
+    submittedAt: `${DEMO_AS_OF}T${new Date().toISOString().slice(11, 19)}.000Z`,
+    decidedAt: null,
+    approverId: manager?.id ?? null,
+    approverName: manager ? `${manager.firstName} ${manager.lastName}` : "People Operations",
+    approverComment: null,
   };
+  leaveRequests.unshift(request);
+  return request;
+}
+
+export function decideLeave(input: {
+  requestId: string;
+  decision: "approved" | "rejected" | "cancelled";
+  actor: AuthUser;
+  comment?: string;
+}) {
+  const request = leaveRequests.find((item) => item.id === input.requestId);
+  if (!request) throw new Error("Leave request not found.");
+  if (request.status !== "pending") throw new Error("That request is already closed.");
+
+  if (input.decision === "cancelled") {
+    if (request.employeeId !== input.actor.employeeId && !isAdminRole(input.actor.role)) {
+      throw new Error("Only the requester can cancel this leave.");
+    }
+    request.status = "cancelled";
+    request.decidedAt = `${DEMO_AS_OF}T${new Date().toISOString().slice(11, 19)}.000Z`;
+    request.approverComment = input.comment?.trim() || "Cancelled by the requester.";
+    return request;
+  }
+
+  const employee = findEmployee(request.employeeId);
+  const canDecide =
+    isAdminRole(input.actor.role) ||
+    input.actor.employeeId === employee?.managerId ||
+    input.actor.employeeId === request.approverId;
+  if (!canDecide) throw new Error("You are not the approver for this leave.");
+
+  if (input.decision === "approved") {
+    const label = leaveBalanceLabel(request.type);
+    if (label) {
+      const balances = balancesFor(request.employeeId);
+      const row = balances.find((item) => item.type === label);
+      if (!row || row.remaining < request.days) {
+        throw new Error(`Not enough ${label.toLowerCase()} left to approve.`);
+      }
+      row.used += request.days;
+      row.remaining = Math.max(0, row.entitled - row.used);
+    }
+    if (employee && request.from <= DEMO_AS_OF && request.to >= DEMO_AS_OF) {
+      employee.status = "on_leave";
+    }
+  }
+
+  request.status = input.decision;
+  request.decidedAt = `${DEMO_AS_OF}T${new Date().toISOString().slice(11, 19)}.000Z`;
+  request.approverId = input.actor.employeeId;
+  request.approverName = input.actor.name;
+  request.approverComment =
+    input.comment?.trim() ||
+    (input.decision === "approved" ? "Approved." : "Rejected.");
+  return request;
+}
+
+export function submitAttendanceRequest(input: {
+  employeeId: string;
+  date: string;
+  kind: AttendanceRequest["kind"];
+  note: string;
+  requestedIn?: string;
+  requestedOut?: string;
+}) {
+  const employee = findEmployee(input.employeeId);
+  if (!employee) throw new Error("Employee not found.");
+  const note = input.note.trim();
+  if (note.length < 5) throw new Error("Add a short note for the request.");
+  const request: AttendanceRequest = {
+    id: `att-req-${Date.now()}`,
+    employeeId: employee.id,
+    employeeName: `${employee.firstName} ${employee.lastName}`,
+    date: input.date,
+    kind: input.kind,
+    note,
+    requestedIn: input.requestedIn?.trim() || null,
+    requestedOut: input.requestedOut?.trim() || null,
+    status: "pending",
+    submittedAt: `${DEMO_AS_OF}T${new Date().toISOString().slice(11, 19)}.000Z`,
+    decidedAt: null,
+    approverName: null,
+    approverComment: null,
+  };
+  attendanceRequests.unshift(request);
+  return request;
+}
+
+export function decideAttendanceRequest(input: {
+  requestId: string;
+  decision: "approved" | "rejected";
+  actor: AuthUser;
+  comment?: string;
+}) {
+  const request = attendanceRequests.find((item) => item.id === input.requestId);
+  if (!request) throw new Error("Attendance request not found.");
+  if (request.status !== "pending") throw new Error("That request is already closed.");
+
+  const employee = findEmployee(request.employeeId);
+  const canDecide =
+    isAdminRole(input.actor.role) || input.actor.employeeId === employee?.managerId;
+  if (!canDecide) throw new Error("You are not the approver for this request.");
+
+  if (input.decision === "approved") {
+    const checkIn = request.requestedIn;
+    const checkOut = request.requestedOut;
+    patchAttendanceDay(request.employeeId, request.date, {
+      status: "present",
+      checkIn,
+      checkOut,
+      workHours: checkIn && checkOut ? hoursBetween(checkIn, checkOut) : null,
+      lateMinutes: 0,
+      shift:
+        request.kind === "work_from_home"
+          ? "Work from home · 09:30–18:30 IST"
+          : request.kind === "on_duty"
+            ? "On duty · 09:30–18:30 IST"
+            : employee?.shift,
+    });
+  }
+
+  request.status = input.decision;
+  request.decidedAt = `${DEMO_AS_OF}T${new Date().toISOString().slice(11, 19)}.000Z`;
+  request.approverName = input.actor.name;
+  request.approverComment =
+    input.comment?.trim() ||
+    (input.decision === "approved" ? "Approved." : "Rejected.");
+  return request;
 }

@@ -3,12 +3,23 @@
 @tailwind utilities;
 
 :root {
-  --background: #f3f6f5;
+  color-scheme: light;
+  --background: #f1f5f9;
   --foreground: #0f172a;
   --surface: #ffffff;
-  --accent: #115e59;
-  --accent-soft: #ccfbf1;
-  --line: #dbe3df;
+  --accent: #c2410c;
+  --accent-soft: #fff7ed;
+  --line: #e2e8f0;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0a0a0a;
+  --foreground: #e5e7eb;
+  --surface: #141414;
+  --accent: #fb923c;
+  --accent-soft: #262626;
+  --line: #262626;
 }
 
 html,
@@ -19,7 +30,9 @@ body {
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: var(--font-plus-jakarta), "Segoe UI", sans-serif;
+  font-family: var(--font-outfit), "Segoe UI", sans-serif;
+  font-weight: 300;
+  letter-spacing: 0.01em;
   text-rendering: optimizeLegibility;
 }
 
@@ -29,4 +42,440 @@ body {
 
 ::selection {
   background: color-mix(in srgb, var(--accent) 22%, white);
+}
+
+.dark ::selection {
+  background: color-mix(in srgb, var(--accent) 30%, #0a0a0a);
+}
+
+.dark .shadow-soft {
+  box-shadow: 0 18px 40px -30px rgba(0, 0, 0, 0.75);
+}
+
+.payslip-sheet {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: #e2e8f0;
+}
+
+.payslip-sheet .slip-strong {
+  color: #0f172a;
+}
+
+.payslip-sheet .slip-body {
+  color: #334155;
+}
+
+.payslip-sheet .slip-muted {
+  color: #64748b;
+}
+
+.payslip-sheet .slip-brand {
+  color: #c2410c;
+}
+
+.payslip-sheet .slip-line {
+  border-color: #e2e8f0;
+}
+
+.payslip-sheet .slip-soft {
+  background: #f8fafc;
+}
+
+.payslip-sheet .slip-badge {
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.dark .payslip-sheet {
+  background: #141414;
+  color: #e5e7eb;
+  border-color: #262626;
+}
+
+.dark .payslip-sheet .slip-strong {
+  color: #f3f4f6;
+}
+
+.dark .payslip-sheet .slip-body {
+  color: #d1d5db;
+}
+
+.dark .payslip-sheet .slip-muted {
+  color: #9ca3af;
+}
+
+.dark .payslip-sheet .slip-brand {
+  color: #fb923c;
+}
+
+.dark .payslip-sheet .slip-line {
+  border-color: #262626;
+}
+
+.dark .payslip-sheet .slip-soft {
+  background: #1a1a1a;
+}
+
+.dark .payslip-sheet .slip-badge {
+  background: rgba(6, 78, 59, 0.72);
+  color: #a7f3d0;
+}
+
+@media print {
+  html.dark {
+    --background: #ffffff;
+    --foreground: #0f172a;
+    --line: #cbd5e1;
+  }
+
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: white;
+    color: #0f172a;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+
+  .payslip-sheet,
+  .dark .payslip-sheet {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+
+  .payslip-sheet .slip-strong,
+  .dark .payslip-sheet .slip-strong {
+    color: #0f172a !important;
+  }
+
+  .payslip-sheet .slip-body,
+  .dark .payslip-sheet .slip-body {
+    color: #334155 !important;
+  }
+
+  .payslip-sheet .slip-muted,
+  .dark .payslip-sheet .slip-muted {
+    color: #64748b !important;
+  }
+
+  .payslip-sheet .slip-brand,
+  .dark .payslip-sheet .slip-brand {
+    color: #c2410c !important;
+  }
+
+  .payslip-sheet .slip-line,
+  .dark .payslip-sheet .slip-line {
+    border-color: #cbd5e1 !important;
+  }
+
+  .payslip-sheet .slip-soft,
+  .dark .payslip-sheet .slip-soft {
+    background: #f8fafc !important;
+  }
+
+  .payslip-sheet .slip-badge,
+  .dark .payslip-sheet .slip-badge {
+    background: #ecfdf5 !important;
+    color: #065f46 !important;
+  }
+}
+
+/* Login stage motion */
+@keyframes login-kenburns {
+  from {
+    transform: scale(1.08) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.16) translate3d(-1.5%, 1%, 0);
+  }
+}
+
+@keyframes login-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes login-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes login-chip {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.login-bg-zoom {
+  animation: login-kenburns 22s ease-in-out infinite alternate;
+}
+
+.login-rise {
+  animation: login-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.login-fade {
+  animation: login-fade 900ms ease both;
+}
+
+.login-chip {
+  animation: login-chip 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes login-float-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-2deg);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) rotate(1deg);
+  }
+}
+
+@keyframes login-float-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(2deg);
+  }
+  50% {
+    transform: translate3d(0, 12px, 0) rotate(-1.5deg);
+  }
+}
+
+@keyframes login-pulse-ring {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+@keyframes login-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes login-orbit {
+  from {
+    transform: rotate(0deg) translateX(12px) rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg) translateX(12px) rotate(-360deg);
+  }
+}
+
+.login-float-a {
+  animation: login-float-a 7s ease-in-out infinite;
+}
+
+.login-float-b {
+  animation: login-float-b 8.5s ease-in-out infinite;
+}
+
+.login-pulse-ring {
+  animation: login-pulse-ring 2.4s ease-out infinite;
+}
+
+.login-shimmer {
+  background-size: 200% 100%;
+  animation: login-shimmer 4.5s linear infinite;
+}
+
+.login-orbit {
+  animation: login-orbit 10s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-bg-zoom,
+  .login-float-a,
+  .login-float-b,
+  .login-pulse-ring,
+  .login-shimmer,
+  .login-orbit,
+  .login-rise,
+  .login-chip,
+  .login-fade {
+    animation: none !important;
+  }
+}
+
+/* Feature hero illustrations — light + dark palettes */
+.feature-art {
+  --fa-bg: #f8fafc;
+  --fa-bg-2: #eef2f7;
+  --fa-panel: #ffffff;
+  --fa-panel-2: #f1f5f9;
+  --fa-ink: #0f172a;
+  --fa-muted: #64748b;
+  --fa-line: #e2e8f0;
+  --fa-accent: #ea580c;
+  --fa-accent-2: #f97316;
+  --fa-soft: #fff7ed;
+  --fa-ok: #059669;
+  --fa-sky: #0284c7;
+  --fa-shadow: rgba(15, 23, 42, 0.1);
+}
+
+.dark .feature-art {
+  --fa-bg: #0a0a0a;
+  --fa-bg-2: #171717;
+  --fa-panel: #171717;
+  --fa-panel-2: #111111;
+  --fa-ink: #fafaf9;
+  --fa-muted: #a8a29e;
+  --fa-line: #3f3f46;
+  --fa-accent: #fb923c;
+  --fa-accent-2: #fdba74;
+  --fa-soft: #292524;
+  --fa-ok: #34d399;
+  --fa-sky: #38bdf8;
+  --fa-shadow: rgba(0, 0, 0, 0.55);
+}
+
+/* Holiday calendar motion */
+@keyframes holiday-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes holiday-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes holiday-chip {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes holiday-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes holiday-sparkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+.holiday-rise {
+  animation: holiday-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.holiday-float {
+  animation: holiday-float 6.5s ease-in-out infinite;
+}
+
+.holiday-chip {
+  animation: holiday-chip 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.holiday-card {
+  animation: holiday-rise 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.holiday-row {
+  animation: holiday-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.holiday-orbit {
+  animation: holiday-orbit 18s linear infinite;
+}
+
+.holiday-sparkle {
+  animation: holiday-sparkle 2.4s ease-in-out infinite;
+}
+
+@keyframes holiday-mark-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.92;
+  }
+}
+
+.holiday-mark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: holiday-mark-pulse 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holiday-rise,
+  .holiday-float,
+  .holiday-chip,
+  .holiday-card,
+  .holiday-row,
+  .holiday-orbit,
+  .holiday-sparkle,
+  .holiday-mark {
+    animation: none !important;
+  }
 }

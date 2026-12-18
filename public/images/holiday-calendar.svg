@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" fill="none" role="img" aria-label="Holiday calendar illustration">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1c1917"/>
+      <stop offset="55%" stop-color="#0a0a0a"/>
+      <stop offset="100%" stop-color="#292524"/>
+    </linearGradient>
+    <linearGradient id="calTop" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ea580c"/>
+      <stop offset="100%" stop-color="#fb923c"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#fb923c" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#fb923c" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+  </defs>
+
+  <rect width="480" height="360" rx="28" fill="url(#sky)"/>
+  <ellipse cx="360" cy="70" rx="90" ry="50" fill="url(#glow)" filter="url(#soft)"/>
+
+  <!-- floating confetti -->
+  <circle cx="52" cy="64" r="4" fill="#fb923c" opacity="0.85"/>
+  <circle cx="420" cy="120" r="3.5" fill="#fdba74" opacity="0.7"/>
+  <rect x="78" y="118" width="8" height="8" rx="2" fill="#f97316" transform="rotate(18 82 122)" opacity="0.75"/>
+  <rect x="400" y="220" width="7" height="7" rx="1.5" fill="#fbbf24" transform="rotate(-22 403.5 223.5)" opacity="0.8"/>
+  <path d="M430 48l3.2 6.8 7.3.6-5.5 4.8 1.7 7.1-6.7-3.8-6.7 3.8 1.7-7.1-5.5-4.8 7.3-.6z" fill="#fdba74"/>
+
+  <!-- calendar body -->
+  <g transform="translate(108 58)">
+    <rect x="0" y="18" width="264" height="250" rx="22" fill="#111111" stroke="#3f3f46" stroke-width="2"/>
+    <rect x="0" y="18" width="264" height="54" rx="22" fill="url(#calTop)"/>
+    <rect x="0" y="48" width="264" height="24" fill="url(#calTop)"/>
+
+    <!-- rings -->
+    <rect x="58" y="0" width="18" height="42" rx="9" fill="#e7e5e4"/>
+    <rect x="188" y="0" width="18" height="42" rx="9" fill="#e7e5e4"/>
+    <rect x="62" y="8" width="10" height="26" rx="5" fill="#a8a29e"/>
+    <rect x="192" y="8" width="10" height="26" rx="5" fill="#a8a29e"/>
+
+    <text x="132" y="52" text-anchor="middle" fill="#fff7ed" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="600" letter-spacing="2">HOLIDAYS 2026</text>
+
+    <!-- weekday labels -->
+    <g fill="#a8a29e" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">
+      <text x="36" y="98" text-anchor="middle">S</text>
+      <text x="72" y="98" text-anchor="middle">M</text>
+      <text x="108" y="98" text-anchor="middle">T</text>
+      <text x="144" y="98" text-anchor="middle">W</text>
+      <text x="180" y="98" text-anchor="middle">T</text>
+      <text x="216" y="98" text-anchor="middle">F</text>
+      <text x="252" y="98" text-anchor="middle">S</text>
+    </g>
+
+    <!-- grid dots / days -->
+    <g fill="#52525b">
+      <circle cx="36" cy="128" r="3"/><circle cx="72" cy="128" r="3"/><circle cx="108" cy="128" r="3"/><circle cx="144" cy="128" r="3"/><circle cx="180" cy="128" r="3"/><circle cx="216" cy="128" r="3"/><circle cx="252" cy="128" r="3"/>
+      <circle cx="36" cy="164" r="3"/><circle cx="72" cy="164" r="3"/><circle cx="108" cy="164" r="3"/><circle cx="144" cy="164" r="3"/><circle cx="180" cy="164" r="3"/><circle cx="216" cy="164" r="3"/><circle cx="252" cy="164" r="3"/>
+      <circle cx="36" cy="200" r="3"/><circle cx="72" cy="200" r="3"/><circle cx="108" cy="200" r="3"/><circle cx="144" cy="200" r="3"/><circle cx="180" cy="200" r="3"/><circle cx="216" cy="200" r="3"/><circle cx="252" cy="200" r="3"/>
+      <circle cx="36" cy="236" r="3"/><circle cx="72" cy="236" r="3"/><circle cx="108" cy="236" r="3"/><circle cx="144" cy="236" r="3"/><circle cx="180" cy="236" r="3"/>
+    </g>
+
+    <!-- highlighted holiday dates -->
+    <circle cx="108" cy="128" r="14" fill="#ea580c" opacity="0.95"/>
+    <text x="108" y="133" text-anchor="middle" fill="#fff7ed" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">3</text>
+
+    <circle cx="216" cy="164" r="14" fill="#f97316" opacity="0.9"/>
+    <text x="216" y="169" text-anchor="middle" fill="#fff7ed" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">15</text>
+
+    <circle cx="72" cy="200" r="14" fill="#fb923c" opacity="0.95"/>
+    <text x="72" y="205" text-anchor="middle" fill="#1c1917" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">8</text>
+
+    <circle cx="180" cy="236" r="14" stroke="#fdba74" stroke-width="2" fill="#292524"/>
+    <text x="180" y="241" text-anchor="middle" fill="#fdba74" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">25</text>
+  </g>
+
+  <!-- small badge card -->
+  <g transform="translate(28 248)">
+    <rect width="118" height="64" rx="14" fill="#18181b" stroke="#3f3f46"/>
+    <circle cx="28" cy="32" r="14" fill="#ea580c"/>
+    <text x="28" y="36" text-anchor="middle" fill="#fff" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700"></text>
+    <text x="52" y="28" fill="#fafaf9" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Next break</text>
+    <text x="52" y="46" fill="#a8a29e" font-family="Segoe UI, Arial, sans-serif" font-size="10">Marked days</text>
+  </g>
+</svg>

@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Outfit } from "next/font/google";
+import { BRAND } from "@/lib/brand";
+import { themeBootScript } from "@/lib/theme-script";
 import "./globals.css";
 
-const plusJakarta = Plus_Jakarta_Sans({
+const outfit = Outfit({
   subsets: ["latin"],
-  variable: "--font-plus-jakarta",
+  variable: "--font-outfit",
   display: "swap",
+  weight: ["200", "300", "400", "500", "600"],
 });
 
 export const metadata: Metadata = {
-  title: "Northstar HRMS",
+  title: BRAND.product,
   description:
-    "A Keka-inspired HR workspace with employee directory, leave, attendance, and payroll summaries.",
+    "OrangeHRM — a white-label HR workspace with directory, leave, attendance, payroll, and role management.",
 };
 
 export default function RootLayout({
@@ -20,8 +23,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${plusJakarta.variable} font-sans antialiased`}>
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
+      </head>
+      <body
+        className={`${outfit.variable} font-sans font-light antialiased`}
+        suppressHydrationWarning
+      >
         {children}
       </body>
     </html>

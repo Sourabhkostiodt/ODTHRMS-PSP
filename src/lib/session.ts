@@ -1,7 +1,9 @@
 import { cookies } from "next/headers";
 import type { NextRequest, NextResponse } from "next/server";
+import { DEFAULT_COMPANY_ID } from "@/lib/companies";
 import { SESSION_COOKIE } from "@/lib/constants";
 import { demoAccounts } from "@/lib/data";
+import { normalizeUserRoles } from "@/lib/roles";
 import type { AuthUser } from "@/lib/types";
 
 export { SESSION_COOKIE };
@@ -15,16 +17,24 @@ function decodeSession(value: string | undefined): AuthUser | null {
   try {
     const parsed = JSON.parse(
       Buffer.from(value, "base64url").toString("utf8"),
-    ) as AuthUser;
+    ) as AuthUser & { roles?: string[]; role?: string };
     if (!parsed?.id || !parsed?.email || !parsed?.employeeId) return null;
-    return parsed;
+    const normalized = normalizeUserRoles(parsed);
+    return {
+      ...parsed,
+      phone: typeof parsed.phone === "string" ? parsed.phone : "",
+      role: normalized.role,
+      roles: normalized.roles,
+      companyId: parsed.companyId || DEFAULT_COMPANY_ID,
+    };
   } catch {
     return null;
   }
 }
 
 export function setSessionCookie(response: NextResponse, user: AuthUser) {
-  response.cookies.set(SESSION_COOKIE, encodeSession(user), {
+  const normalized = { ...user, ...normalizeUserRoles(user) };
+  response.cookies.set(SESSION_COOKIE, encodeSession(normalized), {
     httpOnly: true,
     sameSite: "lax",
     path: "/",
@@ -53,7 +63,9 @@ export function getSessionUserFromRequest(request: NextRequest): AuthUser | null
 export function getDemoHint() {
   return demoAccounts.map((account) => ({
     email: account.email,
+    phone: account.phone,
     role: account.role,
+    roles: account.roles,
     name: account.name,
   }));
 }

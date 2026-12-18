@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { findEmployee } from "@/lib/data";
+import { ensureDatabase } from "@/lib/db-sync";
 import { getSessionUser } from "@/lib/session";
 
 export default async function AuthenticatedLayout({
@@ -8,6 +9,7 @@ export default async function AuthenticatedLayout({
 }: {
   children: React.ReactNode;
 }) {
+  ensureDatabase();
   const user = await getSessionUser();
   if (!user) {
     redirect("/login");

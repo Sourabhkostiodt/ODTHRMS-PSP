@@ -1,5 +1,13 @@
-import { payslips } from "@/lib/data";
+import { isAdminRole } from "@/lib/roles";
+import { COMPANY } from "@/lib/data";
 import { jsonOk, requireUser, simulateLatency } from "@/lib/api";
+import {
+  canReadPayslip,
+  latestFor,
+  LATEST_PAY_MONTH,
+  payrollTotals,
+  payslips,
+} from "@/lib/payroll";
 
 export async function GET(request: Request) {
   await simulateLatency();
@@ -8,20 +16,27 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
   const scope = searchParams.get("scope") ?? "mine";
+  const employeeId = searchParams.get("employeeId");
+  const canSeeAll = isAdminRole(auth.user.role);
 
   let rows = payslips;
-  if (scope === "mine" || auth.user.role === "employee") {
+  if (!canSeeAll || scope === "mine") {
     rows = rows.filter((item) => item.employeeId === auth.user.employeeId);
+  } else if (employeeId) {
+    rows = rows.filter((item) => item.employeeId === employeeId);
   }
 
-  const latest = rows[0] ?? null;
+  rows = rows.filter((item) => canReadPayslip(item, auth.user));
 
   return jsonOk({
     data: rows,
-    latest,
+    latest: latestFor(auth.user.employeeId),
+    totals: canSeeAll ? payrollTotals(LATEST_PAY_MONTH) : null,
     meta: {
-      note: "Sample payroll summaries for demo purposes only.",
+      note: "Payslips are processed for the February 2026 cycle. Figures follow the employee salary structure, with loss of pay applied where attendance was short.",
       currency: "INR",
+      canSeeAll,
+      company: COMPANY,
     },
   });
 }

@@ -58,4 +58,5 @@ Error shape:
 - Next.js (App Router) + TypeScript
 - Tailwind CSS
 - shadcn/ui primitives (Button, Input, Label, Avatar, Separator, Badge)
-- Route Handlers for REST APIs with in-memory sample data
+- Route Handlers for REST APIs
+- SQLite database at `data/hrms.sqlite` (created and seeded on first server start)

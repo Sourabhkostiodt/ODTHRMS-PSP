@@ -40,3 +40,10 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 AGENTS.md
+
+# local SQLite database
+/data/*.sqlite
+/data/*.sqlite-*
+
+# local browser/session cookies
+cookies.txt

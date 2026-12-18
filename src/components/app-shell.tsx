@@ -1,33 +1,81 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { usePathname } from "next/navigation";
+import { useMemo, useState } from "react";
 import {
-  CalendarDays,
-  Clock3,
+  BarChart3,
+  BookOpen,
+  Briefcase,
+  Building2,
+  CalendarRange,
+  ClipboardList,
+  CreditCard,
+  FileStack,
+  Gift,
+  Headset,
   LayoutDashboard,
-  LogOut,
   Menu,
+  Network,
+  Package,
+  Scale,
+  Settings,
+  Settings2,
+  Shield,
+  SlidersHorizontal,
+  Sparkles,
+  Target,
+  Timer,
   Users,
+  UsersRound,
   Wallet,
+  Workflow,
   X,
   UserRound,
 } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import type { LucideIcon } from "lucide-react";
+import { CommandSearch } from "@/components/command-search";
+import { NotificationBell } from "@/components/notification-bell";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { UserProfileMenu, useDisplaySettings } from "@/components/user-profile-menu";
+import { companyForUser, portalBrand } from "@/lib/companies";
+import { DEFAULT_DISPLAY_SETTINGS } from "@/lib/display-settings";
+import { can, navItemsFor, roleIdsOf } from "@/lib/permissions/engine";
 import { cn } from "@/lib/utils";
 import type { AuthUser, Employee } from "@/lib/types";
-import { apiFetch } from "@/lib/client-api";
 
-const navItems = [
-  { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
-  { href: "/employees", label: "Employees", icon: Users },
-  { href: "/leave", label: "Leave", icon: CalendarDays },
-  { href: "/attendance", label: "Attendance", icon: Clock3 },
-  { href: "/payroll", label: "Payroll", icon: Wallet },
-  { href: "/profile", label: "Profile", icon: UserRound },
-];
+const ICONS: Record<string, LucideIcon> = {
+  dashboard: LayoutDashboard,
+  workspace: UserRound,
+  people: Users,
+  recruitment: Briefcase,
+  onboarding: ClipboardList,
+  attendance: Timer,
+  leave: CalendarRange,
+  payroll: Wallet,
+  expenses: Wallet,
+  performance: Target,
+  learning: BookOpen,
+  assets: Package,
+  helpdesk: Headset,
+  engagement: Gift,
+  reports: BarChart3,
+  compliance: Scale,
+  workflows: Workflow,
+  administration: Settings2,
+  audit: Shield,
+  team: UsersRound,
+  org: Network,
+  documents: FileStack,
+  "finance-self": Wallet,
+  holidays: CalendarRange,
+  companies: Building2,
+  "platform-services": Sparkles,
+  "platform-billing": CreditCard,
+  "platform-audit": Shield,
+  "platform-settings": SlidersHorizontal,
+};
 
 export function AppShell({
   user,
@@ -39,101 +87,92 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [signingOut, setSigningOut] = useState(false);
+  const loadedSettings = useDisplaySettings();
+  const settings = loadedSettings ?? DEFAULT_DISPLAY_SETTINGS;
+  const roleIds = roleIdsOf(user);
+  const visibleNav = useMemo(() => navItemsFor(roleIds), [roleIds]);
+  const tenant = useMemo(() => companyForUser(user), [user]);
+  const brand = useMemo(() => portalBrand(tenant), [tenant]);
 
-  async function handleSignOut() {
-    setSigningOut(true);
-    try {
-      await apiFetch("/api/auth/logout", { method: "POST" });
-      router.replace("/login");
-      router.refresh();
-    } finally {
-      setSigningOut(false);
-    }
-  }
-
-  const initials =
-    employee?.avatarInitials ??
-    user.name
-      .split(" ")
-      .map((part) => part[0])
-      .join("")
-      .slice(0, 2)
-      .toUpperCase();
+  const headerSubtitle = settings.showDepartmentLocation
+    ? employee
+      ? `${employee.department} · ${employee.location}`
+      : brand.hub
+    : brand.hub;
 
   const nav = (
-    <nav className="flex flex-1 flex-col gap-1 px-3 py-4">
-      {navItems.map((item) => {
-        const Icon = item.icon;
-        const active =
-          pathname === item.href || pathname.startsWith(`${item.href}/`);
+    <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-4">
+      {visibleNav.map((item) => {
+        const Icon = ICONS[item.id] ?? Building2;
+        const matchers = item.match ?? [item.href];
+        const active = matchers.some(
+          (href) => pathname === href || pathname.startsWith(`${href}/`),
+        );
         return (
           <Link
-            key={item.href}
+            key={`${item.id}-${item.href}`}
             href={item.href}
             onClick={() => setOpen(false)}
             className={cn(
-              "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+              "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-light transition-colors",
               active
-                ? "bg-teal-800 text-white"
-                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+                ? "bg-orange-700 font-medium text-white shadow-sm dark:bg-orange-700 dark:shadow-none"
+                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-neutral-800 dark:hover:text-slate-100",
             )}
+            title={item.comingSoon ? "Scaffolded module" : undefined}
           >
-            <Icon className="h-4 w-4" />
-            {item.label}
+            <Icon className="h-4 w-4 shrink-0" />
+            <span className="truncate">{item.label}</span>
           </Link>
         );
       })}
     </nav>
   );
 
+  const canOpenSettings =
+    can(roleIds, "administration", "configure") || roleIds.includes("super_admin");
+
+  const sidebarFooter = canOpenSettings ? (
+    <div className="border-t border-slate-200/80 p-4 dark:border-neutral-800">
+      <Link
+        href="/settings"
+        onClick={() => setOpen(false)}
+        className={cn(
+          "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-light transition-colors",
+          pathname.startsWith("/settings")
+            ? "bg-orange-800 font-medium text-white dark:bg-orange-700"
+            : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-neutral-800 dark:hover:text-slate-100",
+        )}
+      >
+        <Settings className="h-4 w-4" />
+        Settings
+      </Link>
+    </div>
+  ) : null;
+
   return (
-    <div className="min-h-screen bg-[linear-gradient(180deg,#f4f7f6_0%,#eef3f1_45%,#f7f4ef_100%)]">
-      <div className="mx-auto flex min-h-screen max-w-[1440px]">
-        <aside className="hidden w-64 shrink-0 border-r border-slate-200/80 bg-white/80 backdrop-blur md:flex md:flex-col">
-          <div className="border-b border-slate-200/80 px-5 py-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-800">
-              Northstar
+    <div className="min-h-screen bg-[linear-gradient(180deg,#f8fafc_0%,#f1f5f9_52%,#eef2f7_100%)] dark:bg-[linear-gradient(180deg,#050505_0%,#0a0a0a_48%,#111111_100%)]">
+      <div className="flex min-h-screen w-full">
+        <aside className="no-print hidden w-60 shrink-0 border-r border-slate-200/80 bg-white/90 backdrop-blur dark:border-neutral-800 dark:bg-neutral-950/95 md:flex md:flex-col">
+          <div className="border-b border-slate-200/80 px-5 py-5 dark:border-neutral-800">
+            <p className="text-xs font-light uppercase tracking-[0.22em] text-slate-500 dark:text-orange-300">
+              {brand.short}
             </p>
-            <h1 className="mt-1 text-lg font-semibold text-slate-900">
-              People Hub
+            <h1 className="mt-1 text-lg font-light tracking-wide text-slate-900 dark:text-slate-100">
+              {brand.hub}
             </h1>
-            <p className="mt-1 text-xs text-slate-500">
-              Sample HR workspace for teams
+            <p className="mt-1 text-xs font-light text-slate-500 dark:text-slate-400">
+              {tenant.legalName}
             </p>
           </div>
           {nav}
-          <div className="border-t border-slate-200/80 p-4">
-            <div className="flex items-center gap-3">
-              <Avatar className="h-9 w-9">
-                <AvatarFallback>{initials}</AvatarFallback>
-              </Avatar>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-slate-900">
-                  {user.name}
-                </p>
-                <p className="truncate text-xs capitalize text-slate-500">
-                  {user.role}
-                </p>
-              </div>
-            </div>
-            <Button
-              variant="ghost"
-              className="mt-3 w-full justify-start"
-              onClick={handleSignOut}
-              disabled={signingOut}
-            >
-              <LogOut className="h-4 w-4" />
-              {signingOut ? "Signing out…" : "Sign out"}
-            </Button>
-          </div>
+          {sidebarFooter}
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200/80 bg-white/85 px-4 py-3 backdrop-blur md:px-8">
-            <div className="flex items-center gap-3">
+          <header className="no-print sticky top-0 z-20 flex items-center gap-3 border-b border-slate-200/80 bg-white/85 px-4 py-3 backdrop-blur dark:border-neutral-800 dark:bg-neutral-950/90 lg:gap-6 lg:px-5">
+            <div className="flex min-w-0 shrink-0 items-center gap-3 sm:max-w-[14rem] lg:max-w-[16rem]">
               <Button
                 variant="outline"
                 size="icon"
@@ -143,25 +182,38 @@ export function AppShell({
               >
                 <Menu className="h-4 w-4" />
               </Button>
-              <div>
-                <p className="text-xs uppercase tracking-[0.16em] text-slate-500">
-                  Northstar HRMS
-                </p>
-                <p className="text-sm font-medium text-slate-800">
-                  {employee
-                    ? `${employee.department} · ${employee.location}`
-                    : "People operations"}
+              <div className="min-w-0">
+                {settings.headerProductLabel ? (
+                  <p className="text-xs font-light uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+                    {brand.product}
+                  </p>
+                ) : null}
+                <p className="truncate text-sm font-light text-slate-800 dark:text-slate-200">
+                  {headerSubtitle}
                 </p>
               </div>
             </div>
-            <div className="hidden items-center gap-2 text-sm text-slate-600 sm:flex">
-              <span className="rounded-md bg-teal-50 px-2.5 py-1 text-xs font-medium text-teal-900">
-                Demo data
-              </span>
+
+            <div className="mx-auto hidden min-w-0 flex-1 justify-center md:flex">
+              <CommandSearch role={user.role} roles={user.roles} />
+            </div>
+
+            <div className="ml-auto flex shrink-0 items-center gap-2">
+              <div className="flex items-center gap-1 rounded-xl border border-slate-200/70 bg-slate-50/80 p-1 dark:border-neutral-800 dark:bg-neutral-900/70">
+                <NotificationBell />
+                {settings.showThemeToggle ? <ThemeToggle /> : null}
+              </div>
+              <UserProfileMenu
+                user={user}
+                employee={employee}
+                settings={settings}
+                tenantName={tenant.shortName}
+                showRbacHint={settings.showRbacBadge}
+              />
             </div>
           </header>
 
-          <main className="flex-1 px-4 py-6 md:px-8 md:py-8">{children}</main>
+          <main className="w-full flex-1 px-4 py-5 lg:px-5 lg:py-6">{children}</main>
         </div>
       </div>
 
@@ -172,13 +224,14 @@ export function AppShell({
             aria-label="Close navigation overlay"
             onClick={() => setOpen(false)}
           />
-          <aside className="absolute inset-y-0 left-0 flex w-[82%] max-w-xs flex-col bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-4">
+          <aside className="absolute inset-y-0 left-0 flex w-[82%] max-w-xs flex-col bg-white shadow-xl dark:bg-neutral-950">
+            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-4 dark:border-neutral-800">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-800">
-                  Northstar
+                <p className="text-xs font-light uppercase tracking-[0.22em] text-orange-700 dark:text-orange-300">
+                  {brand.short}
                 </p>
-                <p className="text-sm font-semibold text-slate-900">People Hub</p>
+                <p className="text-sm font-light text-slate-900 dark:text-slate-100">{brand.hub}</p>
+                <p className="text-xs font-light text-slate-500 dark:text-slate-400">{tenant.legalName}</p>
               </div>
               <Button
                 variant="ghost"
@@ -189,18 +242,18 @@ export function AppShell({
                 <X className="h-4 w-4" />
               </Button>
             </div>
-            {nav}
-            <div className="border-t border-slate-200 p-4">
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={handleSignOut}
-                disabled={signingOut}
-              >
-                <LogOut className="h-4 w-4" />
-                {signingOut ? "Signing out…" : "Sign out"}
-              </Button>
+            <div className="border-b border-slate-200 px-3 py-3 dark:border-neutral-800">
+              <UserProfileMenu
+                user={user}
+                employee={employee}
+                settings={settings}
+                compact
+                tenantName={tenant.shortName}
+                showRbacHint={settings.showRbacBadge}
+              />
             </div>
+            {nav}
+            {sidebarFooter}
           </aside>
         </div>
       ) : null}

@@ -1,0 +1,1 @@
+export const themeBootScript = `(function(){try{var stored=localStorage.getItem("Orange Star-theme");var theme=stored==="light"||stored==="dark"?stored:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");var root=document.documentElement;root.classList.toggle("dark",theme==="dark");root.style.colorScheme=theme;}catch(e){}})();`;
