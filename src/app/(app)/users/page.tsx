@@ -61,7 +61,6 @@ type Meta = {
   companies: CompanyOption[];
   companyId?: string | null;
   canFilterCompanies?: boolean;
-  demoPassword: string;
   canEdit?: boolean;
   privilegeNote?: string | null;
 };
@@ -299,7 +298,6 @@ export default function UsersPage() {
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 {filtered.length} account{filtered.length === 1 ? "" : "s"}
-                {meta ? ` · demo password “${meta.demoPassword}”` : ""}
               </p>
             </div>
           </div>
@@ -517,7 +515,7 @@ export default function UsersPage() {
                   <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{editingUser.email}</p>
                 ) : (
                   <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                    One login, multiple roles. Password: {meta?.demoPassword ?? "password"}
+                    Create an account and assign its company roles.
                   </p>
                 )}
               </div>

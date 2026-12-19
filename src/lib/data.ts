@@ -15,7 +15,6 @@ import type {
   UserRole,
 } from "@/lib/types";
 
-import { DEMO_PASSWORD } from "@/lib/constants";
 import { DEFAULT_COMPANY_ID } from "@/lib/companies";
 import { ODT_LOGIN, ODT_PEOPLE, type OdtPerson } from "@/lib/odt-people";
 import type { RoleId } from "@/lib/permissions/catalog";
@@ -26,7 +25,6 @@ import {
   seedPhoneFromSerial,
 } from "@/lib/phone";
 
-export { DEMO_PASSWORD };
 export const DEMO_AS_OF = "2026-03-18";
 
 export const COMPANY: CompanyProfile = {
@@ -949,12 +947,6 @@ export function findAccountByPhone(phone: string): AuthUser | null {
     }
   }
   return null;
-}
-
-export function resolveLogin(email: string, password: string): AuthUser | null {
-  if (!email.trim() || !password) return null;
-  if (password !== DEMO_PASSWORD) return null;
-  return findAccountByEmail(email) ?? null;
 }
 
 /** Attach employee phones onto demo accounts (runs once after roster hire). */

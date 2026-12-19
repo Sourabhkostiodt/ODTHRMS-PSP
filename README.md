@@ -1,6 +1,6 @@
 # Northstar HRMS
 
-A Keka-inspired HR web app with dummy login, an employee directory, leave, attendance, and read-only payroll — built with Next.js App Router, TypeScript, Tailwind CSS, and shadcn/ui-style primitives.
+A Keka-inspired HR web app with employee directory, leave, attendance, and read-only payroll — built with Next.js App Router, TypeScript, Tailwind CSS, and shadcn/ui-style primitives.
 
 ## Run locally
 
@@ -18,29 +18,19 @@ npm run build
 npm start
 ```
 
-## Demo login
+## Authentication
 
-Any listed demo email works with password `password`:
-
-| Email | Role |
-| --- | --- |
-| `admin@company.com` | HR admin |
-| `rahul@company.com` | Manager |
-| `priya@company.com` | Employee |
-
-Other emails also work if the password is `password` (they map to a sample employee session).
-
-Session is stored in an HTTP-only cookie named `northstar_session`.
+Authentication uses Supabase Auth. An HR administrator must first create and assign an HRMS account; the account owner then activates it with their company email and confirms the email address. Demo passwords and fixed OTPs are disabled.
 
 ## Main API routes
 
-All JSON under `/api/...`. Authenticated routes expect the session cookie.
+All JSON under `/api/...`. Authenticated routes require a verified Supabase Auth session and a linked active HRMS account.
 
 | Method | Path | Description |
 | --- | --- | --- |
 | `POST` | `/api/auth/login` | Body `{ email, password }` → `{ user, message }` + sets cookie |
 | `POST` | `/api/auth/logout` | Clears session cookie |
-| `GET` | `/api/auth/me` | Current user, linked employee, demo account hints |
+| `GET` | `/api/auth/me` | Current Supabase-authenticated user and linked employee |
 | `GET` | `/api/employees` | Employee directory (`q`, `department` query params) |
 | `GET` | `/api/employees/:id` | Single employee |
 | `GET` | `/api/leave` | Leave balances + requests (`scope=team\|mine`, `status`) |
@@ -59,8 +49,8 @@ Error shape:
 - Tailwind CSS
 - shadcn/ui primitives (Button, Input, Label, Avatar, Separator, Badge)
 - Route Handlers for REST APIs
-- SQLite database at `data/hrms.sqlite` (created and seeded on first server start)
+- Supabase PostgreSQL is the configured hosted source of app snapshots and core domain records; local development without `DATABASE_URL` can still use SQLite.
 
 ## Vercel deployment
 
-Vercel uses a temporary SQLite file under `/tmp` so serverless API routes can start. Temporary files can be discarded between instances or deployments, so this is suitable for a demo only. Use a persistent hosted database before storing real HR or payroll data.
+Configure the required Supabase variables from [.env.example](.env.example) in Vercel before deploying. Without the private server-side `DATABASE_URL`, the Vercel runtime fails closed rather than using temporary SQLite. Review [supabase/README.md](supabase/README.md) for the account-linking migration and remaining persistence limitations before using real HR/payroll records.

@@ -1,9 +1,9 @@
 import { jsonOk, simulateLatency } from "@/lib/api";
-import { clearSessionCookie } from "@/lib/session";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function POST() {
   await simulateLatency(60);
-  const response = jsonOk({ message: "Signed out." });
-  clearSessionCookie(response);
-  return response;
+  const supabase = await createSupabaseServerClient();
+  await supabase.auth.signOut();
+  return jsonOk({ message: "Signed out." });
 }

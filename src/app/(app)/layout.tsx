@@ -7,9 +7,9 @@ import { getSessionUser } from "@/lib/session";
 export default async function AuthenticatedLayout({
   children,
 }: {
-  children: React.ReactNode;
+  readonly children: React.ReactNode;
 }) {
-  ensureDatabase();
+  await ensureDatabase();
   const user = await getSessionUser();
   if (!user) {
     redirect("/login");

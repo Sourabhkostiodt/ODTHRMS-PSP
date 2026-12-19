@@ -1,11 +1,10 @@
-import { resolveLogin } from "@/lib/data";
 import { jsonError, jsonOk, simulateLatency } from "@/lib/api";
 import { homePathForRole } from "@/lib/roles";
-import { setSessionCookie } from "@/lib/session";
-import { resolveManagedLogin } from "@/lib/users";
+import { getAuthenticatedHrmsUser } from "@/lib/supabase/auth-user";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function POST(request: Request) {
-  await simulateLatency();
+  await simulateLatency(80);
 
   let body: { email?: string; password?: string };
   try {
@@ -14,27 +13,32 @@ export async function POST(request: Request) {
     return jsonError(400, "INVALID_JSON", "Request body must be JSON.");
   }
 
-  const email = body.email?.trim() ?? "";
+  const email = body.email?.trim().toLowerCase() ?? "";
   const password = body.password ?? "";
-
   if (!email || !password) {
     return jsonError(400, "VALIDATION_ERROR", "Email and password are required.");
   }
 
-  const user = resolveLogin(email, password) ?? resolveManagedLogin(email, password);
-  if (!user) {
-    return jsonError(
-      401,
-      "INVALID_CREDENTIALS",
-      "Use an Orange Data Tech demo persona (e.g. harsh.dubey@orangedatatech.com) with password “password”.",
-    );
-  }
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      return jsonError(401, "INVALID_CREDENTIALS", "Email or password is incorrect.");
+    }
 
-  const response = jsonOk({
-    user,
-    homePath: homePathForRole(user.role),
-    message: "Signed in successfully.",
-  });
-  setSessionCookie(response, user);
-  return response;
+    const user = await getAuthenticatedHrmsUser();
+    if (!user) {
+      await supabase.auth.signOut();
+      return jsonError(
+        403,
+        "HRMS_ACCOUNT_NOT_LINKED",
+        "Your verified Supabase login is not linked to an active HRMS account and role.",
+      );
+    }
+
+    return jsonOk({ user, homePath: homePathForRole(user.role), message: "Signed in successfully." });
+  } catch (error) {
+    console.error("Supabase login is unavailable", error);
+    return jsonError(503, "AUTH_UNAVAILABLE", "Supabase Auth is not configured or available.");
+  }
 }

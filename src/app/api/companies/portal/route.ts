@@ -5,7 +5,7 @@ import { ensureDatabase } from "@/lib/db-sync";
 
 /** Public portal branding for login — by slug or domain. */
 export async function GET(request: NextRequest) {
-  ensureDatabase();
+  await ensureDatabase();
   const slug = request.nextUrl.searchParams.get("company")?.trim() || "";
   const company = slug ? findCompany(slug) : null;
   return jsonOk({

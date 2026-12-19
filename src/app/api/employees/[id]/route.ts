@@ -12,7 +12,6 @@ import {
   canSeePeoplesDirectory,
   roleIdsOf,
 } from "@/lib/permissions/engine";
-import { setSessionCookie } from "@/lib/session";
 import {
   findAccountByEmployeeId,
   syncExtraLoginIdentity,
@@ -101,13 +100,11 @@ export async function PATCH(
           phone: employee.phone,
         };
 
-    const response = jsonOk({
+    return jsonOk({
       data: presentEmployee(employee, sessionUser),
       user: sessionUser,
       message: "Profile updated.",
     });
-    setSessionCookie(response, sessionUser);
-    return response;
   } catch (error) {
     return jsonError(
       400,

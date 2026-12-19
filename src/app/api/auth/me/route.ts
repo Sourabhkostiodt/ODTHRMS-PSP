@@ -1,6 +1,5 @@
 import { findEmployee } from "@/lib/data";
 import { jsonOk, requireUser, simulateLatency } from "@/lib/api";
-import { getDemoHint } from "@/lib/session";
 
 export async function GET() {
   await simulateLatency(80);
@@ -12,6 +11,5 @@ export async function GET() {
   return jsonOk({
     user: auth.user,
     employee,
-    demoAccounts: getDemoHint(),
   });
 }

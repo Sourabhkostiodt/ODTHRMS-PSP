@@ -4,7 +4,6 @@ import {
   listCompanies,
 } from "@/lib/companies";
 import {
-  DEMO_PASSWORD,
   demoAccounts,
   employees,
   findAccountByPhone as findSeedAccountByPhone,
@@ -109,11 +108,6 @@ export function findManagedAccountByPhone(phone: string): AuthUser | null {
     }
   }
   return null;
-}
-
-export function resolveManagedLogin(email: string, password: string): AuthUser | null {
-  if (!email.trim() || password !== DEMO_PASSWORD) return null;
-  return findManagedAccount(email) ?? null;
 }
 
 export function resolveManagedLoginByPhone(phone: string): AuthUser | null {
@@ -357,7 +351,6 @@ export function userDirectoryMeta(actor?: AuthUser) {
     companies,
     companyId: scopedCompanyId,
     canFilterCompanies: platform,
-    demoPassword: DEMO_PASSWORD,
     privilegeNote: actor
       ? isSuperAdmin(roleIdsOf(actor))
         ? "You can assign any role, including Super Admin and Company Admin."
