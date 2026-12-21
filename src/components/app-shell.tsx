@@ -35,6 +35,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { CommandSearch } from "@/components/command-search";
+import { DatabaseStatus } from "@/components/database-status";
 import { NotificationBell } from "@/components/notification-bell";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -82,9 +83,9 @@ export function AppShell({
   employee,
   children,
 }: {
-  user: AuthUser;
-  employee: Employee | null;
-  children: React.ReactNode;
+  readonly user: AuthUser;
+  readonly employee: Employee | null;
+  readonly children: React.ReactNode;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -95,11 +96,10 @@ export function AppShell({
   const tenant = useMemo(() => companyForUser(user), [user]);
   const brand = useMemo(() => portalBrand(tenant), [tenant]);
 
-  const headerSubtitle = settings.showDepartmentLocation
-    ? employee
-      ? `${employee.department} · ${employee.location}`
-      : brand.hub
-    : brand.hub;
+  let headerSubtitle = brand.hub;
+  if (settings.showDepartmentLocation && employee) {
+    headerSubtitle = `${employee.department} · ${employee.location}`;
+  }
 
   const nav = (
     <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-4">
@@ -199,6 +199,7 @@ export function AppShell({
             </div>
 
             <div className="ml-auto flex shrink-0 items-center gap-2">
+              <DatabaseStatus />
               <div className="flex items-center gap-1 rounded-xl border border-slate-200/70 bg-slate-50/80 p-1 dark:border-neutral-800 dark:bg-neutral-900/70">
                 <NotificationBell />
                 {settings.showThemeToggle ? <ThemeToggle /> : null}

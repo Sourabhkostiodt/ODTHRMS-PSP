@@ -83,7 +83,8 @@ function restoreSnapshots(data: Partial<SnapshotSet>) {
 async function hydrateFromPostgres() {
   const result = await query<{ id: string; payload: unknown }>(
     `select id, payload from public.app_data
-     where data_type like 'hrms_snapshot:%' or data_type like 'legacy_snapshot:%'`,
+     where data_type like 'hrms_snapshot:%' or data_type like 'legacy_snapshot:%'
+     order by case when data_type like 'hrms_snapshot:%' then 0 else 1 end`,
   );
   if (!result.rows.length) return false;
 
@@ -132,14 +133,21 @@ async function persistToPostgres() {
        from jsonb_to_recordset($1::jsonb) as x(id text, company_id text, employee_code text, email text, phone text, first_name text, last_name text, department text, designation text, manager_id text, location text, employment_status text, date_of_joining text, date_of_birth text, compensation jsonb, profile jsonb)
        on conflict (id) do update set company_id = excluded.company_id, employee_code = excluded.employee_code, email = excluded.email,
          phone = excluded.phone, first_name = excluded.first_name, last_name = excluded.last_name, department = excluded.department,
-         designation = excluded.designation, manager_id = excluded.manager_id, location = excluded.location,
+         designation = excluded.designation, location = excluded.location,
          employment_status = excluded.employment_status, date_of_joining = excluded.date_of_joining,
          date_of_birth = excluded.date_of_birth, compensation = excluded.compensation, profile = excluded.profile, updated_at = now()`,
       [JSON.stringify(state.hr.employees.map((row) => ({
         ...row, company_id: row.companyId, employee_code: row.employeeCode, first_name: row.firstName,
-        last_name: row.lastName, manager_id: row.managerId, employment_status: row.status,
+        last_name: row.lastName, manager_id: null, employment_status: row.status,
         date_of_joining: row.joinDate, date_of_birth: row.dateOfBirth,
       })))],
+    );
+
+    await client.query(
+      `update public.employees employee set manager_id = managers.manager_id
+       from jsonb_to_recordset($1::jsonb) as managers(employee_id text, manager_id text)
+       where employee.id = managers.employee_id`,
+      [JSON.stringify(state.hr.employees.map((row) => ({ employee_id: row.id, manager_id: row.managerId })))],
     );
 
     const accounts = [...state.hr.demoAccounts, ...state.extraAccounts];
