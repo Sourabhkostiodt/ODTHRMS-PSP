@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { PayrollRunPanel } from "@/components/payroll-run-panel";
+import { SalarySetupPanel } from "@/components/salary-setup-panel";
 import { PayslipSheet } from "@/components/payslip-sheet";
 import { EmptyState, ErrorState, LoadingState } from "@/components/states";
 import { WorkspacePage } from "@/components/workspace-page";
@@ -14,7 +16,7 @@ type PayrollResponse = {
   data: Payslip[];
   latest: Payslip | null;
   totals: PayrollTotals | null;
-  meta: { note: string; canSeeAll: boolean; company: CompanyProfile };
+  meta: { note: string; canSeeAll: boolean; canManageRuns: boolean; company: CompanyProfile };
 };
 
 export default function PayrollPage() {
@@ -23,8 +25,9 @@ export default function PayrollPage() {
   const [company, setCompany] = useState<CompanyProfile | null>(null);
   const [note, setNote] = useState("");
   const [canSeeAll, setCanSeeAll] = useState(false);
+  const [canManageRuns, setCanManageRuns] = useState(false);
   const [selfId, setSelfId] = useState<string | null>(null);
-  const [view, setView] = useState<"mine" | "register">("mine");
+  const [view, setView] = useState<"mine" | "register" | "salary" | "payrun">("mine");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -39,6 +42,7 @@ export default function PayrollPage() {
       setCompany(response.meta.company);
       setNote(response.meta.note);
       setCanSeeAll(response.meta.canSeeAll);
+      setCanManageRuns(response.meta.canManageRuns);
       setSelfId(response.latest?.employeeId ?? response.data[0]?.employeeId ?? null);
       setSelectedId(response.latest?.id ?? response.data[0]?.id ?? null);
     } catch (err) {
@@ -85,9 +89,9 @@ export default function PayrollPage() {
           { label: "Print", value: "PDF" },
         ],
       }}
-      action={
-        canSeeAll ? (
-          <div className="flex gap-2">
+    >
+      {canSeeAll || canManageRuns ? (
+          <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="Payroll sections">
             <Button
               size="sm"
               variant={view === "mine" ? "default" : "outline"}
@@ -99,30 +103,50 @@ export default function PayrollPage() {
             >
               My payslips
             </Button>
-            <Button
-              size="sm"
-              variant={view === "register" ? "default" : "outline"}
-              onClick={() => {
-                setView("register");
-                setSelectedId(register[0]?.id ?? null);
-              }}
-            >
-              February register
-            </Button>
+            {canSeeAll ? (
+              <Button
+                size="sm"
+                variant={view === "register" ? "default" : "outline"}
+                onClick={() => {
+                  setView("register");
+                  setSelectedId(register[0]?.id ?? null);
+                }}
+              >
+                February register
+              </Button>
+            ) : null}
+            {canManageRuns ? (
+              <Button
+                size="sm"
+                variant={view === "salary" ? "default" : "outline"}
+                onClick={() => setView("salary")}
+              >
+                Salary setup
+              </Button>
+            ) : null}
+            {canManageRuns ? (
+              <Button
+                size="sm"
+                variant={view === "payrun" ? "default" : "outline"}
+                onClick={() => setView("payrun")}
+              >
+                Pay run &amp; ACH
+              </Button>
+            ) : null}
           </div>
-        ) : null
-      }
-    >
+      ) : null}
       {loading ? <LoadingState label="Loading payroll…" /> : null}
       {!loading && error ? <ErrorState message={error} onRetry={load} /> : null}
-      {!loading && !error && payslips.length === 0 ? (
+      {!loading && !error && view === "salary" && canManageRuns ? <SalarySetupPanel /> : null}
+      {!loading && !error && view === "payrun" && canManageRuns ? <PayrollRunPanel /> : null}
+      {!loading && !error && (view === "mine" || view === "register") && payslips.length === 0 ? (
         <EmptyState
           title="No payslips available"
           description="This profile does not have a processed pay cycle yet."
         />
       ) : null}
 
-      {!loading && !error && company && selected ? (
+      {!loading && !error && (view === "mine" || view === "register") && company && selected ? (
         <>
           <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">{note}</p>
           {totals && view === "register" ? (

@@ -1,6 +1,7 @@
 import { isAdminRole } from "@/lib/roles";
 import { COMPANY } from "@/lib/data";
 import { jsonOk, requireUser, simulateLatency } from "@/lib/api";
+import { payrollAccess } from "@/lib/payroll-access";
 import {
   canReadPayslip,
   latestFor,
@@ -36,6 +37,7 @@ export async function GET(request: Request) {
       note: "Payslips are processed for the February 2026 cycle. Figures follow the employee salary structure, with loss of pay applied where attendance was short.",
       currency: "INR",
       canSeeAll,
+      canManageRuns: payrollAccess(auth.user).canView,
       company: COMPANY,
     },
   });

@@ -3,15 +3,18 @@ import {
   findCompany,
   listCompanies,
 } from "@/lib/companies";
+import { rebuildPayslips } from "@/lib/payroll";
 import {
+  createEmployeeRecord,
   demoAccounts,
   employees,
   findAccountByPhone as findSeedAccountByPhone,
   findEmployee,
 } from "@/lib/data";
-import { getRoleDefinition, type RoleId } from "@/lib/permissions/catalog";
+import { ROLE_CONFLICTS, getRoleDefinition, type RoleId } from "@/lib/permissions/catalog";
 import {
   canEditUsers,
+  findRoleConflicts,
   isSuperAdmin,
   isValidRoleId,
   primaryRole,
@@ -156,6 +159,16 @@ function assertAssignableRoles(actor: AuthUser, roles: UserRole[]) {
   );
 }
 
+/** A person can hold many roles, but never both sides of a maker-checker pair. */
+function assertNoRoleConflicts(roles: UserRole[]) {
+  const conflicts = findRoleConflicts(roles);
+  if (!conflicts.length) return;
+  const text = conflicts
+    .map((pair) => `${roleLabel(pair.a)} and ${roleLabel(pair.b)} (${pair.reason})`)
+    .join("; ");
+  throw new Error(`These roles cannot be held by the same person: ${text}. Give them to two different people.`);
+}
+
 /** HR Head / Company Admin cannot rewrite Super Admin (or equal/higher) accounts. */
 function assertCanManageTarget(actor: AuthUser, target: AuthUser) {
   if (isSuperAdmin(roleIdsOf(actor))) return;
@@ -166,6 +179,46 @@ function assertCanManageTarget(actor: AuthUser, target: AuthUser) {
       `You cannot change roles for ${target.name} — that account is at or above your privilege level.`,
     );
   }
+}
+
+function companyCodePrefix(companyId: string) {
+  if (companyId === DEFAULT_COMPANY_ID) return "ODT";
+  const short = findCompany(companyId)?.shortName ?? "";
+  return short.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() || "EMP";
+}
+
+/**
+ * Repair logins created before every login got its own employee record: those were linked
+ * to the employee record of whoever created them, so they never appeared in the employee
+ * list. Give each such login its own record.
+ */
+export function repairManagedAccountLinks() {
+  let repaired = 0;
+  for (let index = 0; index < extraAccounts.length; index += 1) {
+    const account = extraAccounts[index];
+    const linked = findEmployee(account.employeeId);
+    const sharesRecord =
+      !linked ||
+      (linked.email.toLowerCase() !== account.email.toLowerCase() &&
+        allAccounts().some(
+          (other) =>
+            other.id !== account.id &&
+            other.email.toLowerCase() === linked.email.toLowerCase() &&
+            other.employeeId === account.employeeId,
+        ));
+    if (!sharesRecord) continue;
+    const companyId = account.companyId || DEFAULT_COMPANY_ID;
+    const employee = createEmployeeRecord({
+      companyId,
+      name: account.name,
+      email: account.email,
+      phone: account.phone,
+      codePrefix: companyCodePrefix(companyId),
+    });
+    extraAccounts[index] = { ...account, employeeId: employee.id };
+    repaired += 1;
+  }
+  return repaired;
 }
 
 export function createManagedUser(
@@ -198,6 +251,7 @@ export function createManagedUser(
     if (!isValidRoleId(item)) throw new Error(`Invalid role: ${item}`);
   }
   assertAssignableRoles(actor, roles);
+  assertNoRoleConflicts(roles);
   if (findManagedAccount(email)) {
     throw new Error("That email is already assigned to a user.");
   }
@@ -222,6 +276,24 @@ export function createManagedUser(
     );
     employeeId = byEmail?.id ?? "";
   }
+  if (employeeId) {
+    const owner = allAccounts().find((account) => account.employeeId === employeeId);
+    if (owner) {
+      throw new Error(`That employee already has a login (${owner.email}).`);
+    }
+  } else {
+    // A new login always gets its own employee record so the person shows up in the
+    // company's employee list (never share someone else's record).
+    const employee = createEmployeeRecord({
+      companyId,
+      name,
+      email,
+      phone,
+      codePrefix: companyCodePrefix(companyId),
+    });
+    employeeId = employee.id;
+    rebuildPayslips();
+  }
 
   const account: AuthUser = {
     id: `user-${Date.now().toString(36)}`,
@@ -230,7 +302,7 @@ export function createManagedUser(
     phone,
     role,
     roles,
-    employeeId: employeeId || actor.employeeId,
+    employeeId,
     companyId,
   };
   extraAccounts = [...extraAccounts, account];
@@ -247,6 +319,7 @@ export function assignManagedRoles(
     if (!isValidRoleId(role)) throw new Error(`Invalid role: ${role}`);
   }
   assertAssignableRoles(actor, input.roles);
+  assertNoRoleConflicts(input.roles);
 
   const existing =
     demoAccounts.find((account) => account.id === input.userId) ??
@@ -349,6 +422,7 @@ export function userDirectoryMeta(actor?: AuthUser) {
       companyId: person.companyId ?? DEFAULT_COMPANY_ID,
     })),
     companies,
+    roleConflicts: ROLE_CONFLICTS.map((pair) => ({ a: pair.a, b: pair.b, reason: pair.reason })),
     companyId: scopedCompanyId,
     canFilterCompanies: platform,
     privilegeNote: actor

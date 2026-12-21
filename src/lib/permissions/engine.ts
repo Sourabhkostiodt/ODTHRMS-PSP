@@ -2,6 +2,7 @@ import {
   ALL_ROLE_DEFINITIONS,
   DATA_SCOPES,
   MODULE_META,
+  ROLE_CONFLICTS,
   SIDEBAR_EXTRAS,
   getRoleDefinition,
   type DataScope,
@@ -110,6 +111,12 @@ function expandLegacy(role: string): RoleId[] {
 export function roleIdsOf(user: { role: string; roles?: string[] }): RoleId[] {
   const list = user.roles?.length ? user.roles : [user.role];
   return [...new Set(list.flatMap(expandLegacy).filter(Boolean))];
+}
+
+/** Role pairs in this list that break separation of duties (maker + checker in one person). */
+export function findRoleConflicts(roleIds: string[]) {
+  const held = new Set(roleIds);
+  return ROLE_CONFLICTS.filter((pair) => held.has(pair.a) && held.has(pair.b));
 }
 
 /** Legacy helpers mapped onto the permission engine. */

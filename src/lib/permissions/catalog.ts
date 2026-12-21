@@ -689,3 +689,16 @@ export const ALL_ROLE_DEFINITIONS: RoleDefinition[] = [
 export function getRoleDefinition(id: RoleId): RoleDefinition | undefined {
   return ALL_ROLE_DEFINITIONS.find((role) => role.id === id);
 }
+
+/**
+ * Separation of duties: one person must not hold both sides of a maker-checker pair.
+ * Everything else can be combined freely (for example Payroll Admin + Employee).
+ */
+export type RoleConflict = { a: RoleId; b: RoleId; reason: string };
+
+export const ROLE_CONFLICTS: RoleConflict[] = [
+  { a: "payroll_admin", b: "payroll_approver", reason: "prepares and approves payroll" },
+  { a: "payroll_admin", b: "finance_manager", reason: "prepares and approves payroll" },
+  { a: "compensation_specialist", b: "payroll_approver", reason: "proposes and approves salaries" },
+  { a: "compensation_specialist", b: "finance_manager", reason: "proposes and approves salaries" },
+];

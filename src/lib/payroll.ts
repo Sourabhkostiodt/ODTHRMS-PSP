@@ -1,5 +1,6 @@
 import { isAdminRole } from "@/lib/roles";
 import { employees } from "@/lib/data";
+import { compensationForMonth } from "@/lib/salary-structures";
 import type { Employee, PayrollTotals, Payslip } from "@/lib/types";
 
 const CYCLES = [
@@ -37,7 +38,8 @@ function prorate(amount: number, paidDays: number, workingDays: number) {
 }
 
 function openingYtd(employee: Employee): Payslip["ytd"] {
-  const pay = employee.compensation;
+  // Year-to-date history before the first slip uses the original (pre-revision) structure.
+  const pay = compensationForMonth(employee, "0000-00");
   const monthsBeforeFirstSlip = 8;
   const gross = pay.monthlyGross * monthsBeforeFirstSlip;
   const pf = pay.monthlyPf * monthsBeforeFirstSlip;
@@ -56,7 +58,7 @@ function buildSlip(
     cycle.month,
     cycle.workingDays,
   );
-  const pay = employee.compensation;
+  const pay = compensationForMonth(employee, cycle.month);
   const basic = prorate(pay.basic, paidDays, cycle.workingDays);
   const hra = prorate(pay.hra, paidDays, cycle.workingDays);
   const special = prorate(pay.specialAllowance, paidDays, cycle.workingDays);
@@ -120,16 +122,25 @@ function buildSlip(
   };
 }
 
-export const payslips: Payslip[] = employees
-  .flatMap((employee) => {
-    let ytd = openingYtd(employee);
-    return CYCLES.map((cycle) => {
-      const built = buildSlip(employee, cycle, ytd);
-      ytd = built.ytd;
-      return built.slip;
-    });
-  })
-  .sort((a, b) => b.month.localeCompare(a.month) || a.employeeName.localeCompare(b.employeeName));
+function buildPayslips(): Payslip[] {
+  return employees
+    .flatMap((employee) => {
+      let ytd = openingYtd(employee);
+      return CYCLES.map((cycle) => {
+        const built = buildSlip(employee, cycle, ytd);
+        ytd = built.ytd;
+        return built.slip;
+      });
+    })
+    .sort((a, b) => b.month.localeCompare(a.month) || a.employeeName.localeCompare(b.employeeName));
+}
+
+export let payslips: Payslip[] = buildPayslips();
+
+/** Recalculate every payslip, e.g. after a salary structure change is approved or data is restored. */
+export function rebuildPayslips() {
+  payslips = buildPayslips();
+}
 
 export function getPayslip(id: string) {
   return payslips.find((slip) => slip.id === id) ?? null;

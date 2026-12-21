@@ -506,23 +506,24 @@ export const ODT_LOGIN = {
     employeeId: "emp-023",
     roles: ["recruiter"] as const,
   },
+  // Payroll staff are employees too: one login, several roles (payroll duties + own self-service).
   payrollAdmin: {
     email: "piyush.bijwey@orangedatatech.com",
     name: "Piyush Bijwey",
     employeeId: "emp-013",
-    roles: ["payroll_admin"] as const,
+    roles: ["payroll_admin", "employee"] as const,
   },
   payrollApprover: {
     email: "preet.hora@orangedatatech.com",
     name: "Preet Hora",
     employeeId: "emp-015",
-    roles: ["payroll_approver"] as const,
+    roles: ["payroll_approver", "employee"] as const,
   },
   financeManager: {
     email: "taniya.rastogi@orangedatatech.com",
     name: "Taniya Rastogi",
     employeeId: "emp-024",
-    roles: ["finance_manager"] as const,
+    roles: ["finance_manager", "employee"] as const,
   },
   departmentHead: {
     email: "dheerendra.singh@orangedatatech.com",
@@ -590,7 +591,7 @@ export const ODT_LOGIN = {
     email: "piyush.bijwey@orangedatatech.com",
     name: "Piyush Bijwey",
     employeeId: "emp-013",
-    roles: ["payroll_admin"] as const,
+    roles: ["payroll_admin", "employee"] as const,
   },
 } as const;
 

@@ -569,6 +569,80 @@ export function addEmployee(input: {
   return employee;
 }
 
+/**
+ * Create the employee record behind a new login so the person appears in the
+ * company's employee list. Personal and payroll details start as "Pending" and
+ * the salary is a placeholder that must be set and verified under Payroll -> Salary setup.
+ */
+export function createEmployeeRecord(input: {
+  companyId: string;
+  name: string;
+  email: string;
+  phone: string;
+  department?: string;
+  designation?: string;
+  managerId?: string | null;
+  location?: string;
+  codePrefix?: string;
+}) {
+  const parts = input.name.trim().split(/\s+/).filter(Boolean);
+  const first = parts[0] ?? "New";
+  const last = parts.slice(1).join(" ");
+  const prefix = (input.codePrefix ?? "EMP").toUpperCase();
+
+  let serial = 1000;
+  for (const person of employees) {
+    const match = /^([A-Z]+)-(\d+)$/.exec(person.employeeCode);
+    if (match && match[1] === prefix) serial = Math.max(serial, Number(match[2]));
+  }
+  serial += 1;
+  let n = employees.length + 1;
+  let id = `emp-n${n}`;
+  while (employees.some((person) => person.id === id)) {
+    n += 1;
+    id = `emp-n${n}`;
+  }
+
+  const company = employees.find((person) => person.companyId === input.companyId);
+  const employee = hire({
+    id,
+    code: `${prefix}-${serial}`,
+    companyId: input.companyId,
+    first,
+    last,
+    email: input.email.trim().toLowerCase(),
+    phone: input.phone,
+    department: input.department?.trim() || "Unassigned",
+    designation: input.designation?.trim() || "Employee",
+    location: input.location?.trim() || company?.location || "Indore",
+    joinDate: DEMO_AS_OF,
+    status: "probation",
+    managerId: input.managerId ?? null,
+    initials: `${first[0] ?? "N"}${last[0] ?? ""}`.toUpperCase(),
+    grade: "L3",
+    costCenter: "CC-NEW",
+    dob: "1998-01-15",
+    gender: "—",
+    blood: "—",
+    marital: "—",
+    address: "Pending",
+    emergency: { name: "—", relation: "—", phone: "—" },
+    pan: "Pending",
+    uan: "Pending",
+    aadhaar: "Pending",
+    pf: "Pending",
+    bank: { name: "Pending", accountMasked: "••••", ifsc: "—" },
+    basic: 30000,
+    hra: 15000,
+    special: 15000,
+    tds: 1000,
+    notice: 30,
+    probationEnd: "2026-09-18",
+  });
+  employees.push(employee);
+  return employee;
+}
+
 export function assignManager(employeeId: string, managerId: string | null) {
   const employee = findEmployee(employeeId);
   if (!employee) return { ok: false as const, message: "That person is no longer on the chart." };

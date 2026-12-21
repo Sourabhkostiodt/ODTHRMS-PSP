@@ -20,7 +20,13 @@ npm start
 
 ## Authentication
 
-Authentication uses Supabase Auth. An HR administrator must first create and assign an HRMS account; the account owner then activates it with their company email and confirms the email address. Demo passwords and fixed OTPs are disabled.
+Authentication uses Supabase Auth. An HR administrator must first create and assign an HRMS account; the account owner then activates it with their company email and confirms the email address. Demo passwords and fixed OTPs are disabled in production.
+
+For local development only (`npm run dev`), the login page also lists demo users; click one, or sign in with any demo email and the password `password`. This is disabled in production builds and can be turned off locally with `DISABLE_DEMO_LOGIN=true`.
+
+## Payroll
+
+Salary setup with maker–checker verification, pay runs and NACHA ACH bank file generation are described in [docs/payroll.md](docs/payroll.md).
 
 ## Main API routes
 

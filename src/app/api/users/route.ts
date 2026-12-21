@@ -13,6 +13,10 @@ import {
 } from "@/lib/users";
 import type { UserRole } from "@/lib/types";
 
+function hasEmployeeLink(employeeId: string | null | undefined) {
+  return Boolean(employeeId?.trim());
+}
+
 export async function GET() {
   await simulateLatency();
   const auth = await requireUser();
@@ -86,7 +90,9 @@ export async function POST(request: Request) {
     });
     return jsonOk({
       user,
-      message: "User created. They can sign in with email/password or mobile OTP.",
+      message: hasEmployeeLink(body.employeeId)
+        ? "User created and linked to the existing employee."
+        : "User created and added to the employee directory. Set their salary under Payroll → Salary setup.",
     });
   } catch (error) {
     return jsonError(

@@ -59,6 +59,7 @@ type Meta = {
     companyId?: string;
   }[];
   companies: CompanyOption[];
+  roleConflicts?: { a: string; b: string; reason: string }[];
   companyId?: string | null;
   canFilterCompanies?: boolean;
   canEdit?: boolean;
@@ -382,7 +383,6 @@ export default function UsersPage() {
                 <tbody>
                   {pageRows.map((user) => {
                     const editable = Boolean(meta?.canEdit && user.canEditRoles !== false);
-                    const extraRoles = user.roles.length - 1;
                     return (
                       <tr
                         key={user.id}
@@ -427,15 +427,20 @@ export default function UsersPage() {
                           </Badge>
                         </td>
                         <td className="px-4 py-3 align-top">
-                          <div className="flex max-w-[14rem] flex-wrap gap-1">
-                            <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                              {roleLabel(user.roles[0] ?? user.role)}
-                            </span>
-                            {extraRoles > 0 ? (
-                              <span className="rounded-md border border-slate-200 px-1.5 py-0.5 text-[11px] text-slate-500 dark:text-slate-400 dark:border-slate-700">
-                                +{extraRoles} more
+                          <div className="flex max-w-[18rem] flex-wrap gap-1">
+                            {[user.role, ...user.roles.filter((role) => role !== user.role)].map((role) => (
+                              <span
+                                key={role}
+                                className={cn(
+                                  "rounded-md px-1.5 py-0.5 text-[11px]",
+                                  role === user.role
+                                    ? "bg-slate-100 font-medium text-slate-800 dark:bg-slate-800 dark:text-slate-100"
+                                    : "border border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300",
+                                )}
+                              >
+                                {roleLabel(role)}
                               </span>
-                            ) : null}
+                            ))}
                           </div>
                         </td>
                         <td className="px-4 py-3 align-top text-right">
@@ -550,13 +555,13 @@ export default function UsersPage() {
                       title="Enter a valid 10-digit Indian mobile number"
                     />
                   </Field>
-                  <Field label="Link employee">
+                  <Field label="Employee record">
                     <select
                       value={employeeId}
                       onChange={(e) => setEmployeeId(e.target.value)}
                       className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
                     >
-                      <option value="">Auto / none</option>
+                      <option value="">Create a new employee (appears in the employee list)</option>
                       {(meta?.employees ?? [])
                         .filter(
                           (person) =>
@@ -576,6 +581,7 @@ export default function UsersPage() {
                     selected={selectedRoles}
                     filter={roleFilter}
                     onFilter={setRoleFilter}
+                    conflicts={meta?.roleConflicts}
                     onToggle={(role) =>
                       toggleRole(selectedRoles, role, setSelectedRoles)
                     }
@@ -592,6 +598,7 @@ export default function UsersPage() {
                     selected={draftRoles}
                     filter={roleFilter}
                     onFilter={setRoleFilter}
+                    conflicts={meta?.roleConflicts}
                     onToggle={(role) => toggleRole(draftRoles, role, setDraftRoles)}
                   />
                 </form>
@@ -636,19 +643,32 @@ function RolePicker({
   filter,
   onFilter,
   onToggle,
+  conflicts = [],
 }: {
   options: RoleOption[];
   selected: string[];
   filter: string;
   onFilter: (value: string) => void;
   onToggle: (role: string) => void;
+  conflicts?: { a: string; b: string; reason: string }[];
 }) {
+  /** Selected roles that would break separation of duties if this one were added. */
+  function conflictWith(role: string) {
+    return conflicts
+      .filter((pair) => (pair.a === role && selected.includes(pair.b)) || (pair.b === role && selected.includes(pair.a)))
+      .map((pair) => ({ other: pair.a === role ? pair.b : pair.a, reason: pair.reason }));
+  }
+
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
         <Label>Roles ({selected.length} selected)</Label>
         <span className="text-[11px] text-slate-400 dark:text-slate-500">Search to filter</span>
       </div>
+      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+        One person can hold several roles, for example Payroll Admin plus Employee. Roles that would let one person
+        both prepare and approve payroll cannot be combined.
+      </p>
       <div className="relative">
         <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
         <Input
@@ -678,13 +698,17 @@ function RolePicker({
         ) : (
           options.map((role) => {
             const active = selected.includes(role.value);
+            const blocked = active ? [] : conflictWith(role.value);
             return (
               <button
                 key={role.value}
                 type="button"
+                disabled={blocked.length > 0}
+                title={blocked.length ? `Cannot be combined with ${roleLabel(blocked[0].other)}: ${blocked[0].reason}` : undefined}
                 onClick={() => onToggle(role.value)}
                 className={cn(
                   "flex w-full items-start gap-2 rounded-lg px-2 py-2 text-left transition",
+                  blocked.length ? "cursor-not-allowed opacity-50" : null,
                   active
                     ? "bg-orange-50 dark:bg-orange-950/40"
                     : "hover:bg-slate-50 dark:hover:bg-slate-800",
@@ -708,6 +732,11 @@ function RolePicker({
                     </span>
                   </span>
                   <span className="block text-xs text-slate-500 dark:text-slate-400 line-clamp-1">{role.blurb}</span>
+                  {blocked.length ? (
+                    <span className="block text-[11px] text-amber-700 dark:text-amber-300">
+                      Not allowed with {roleLabel(blocked[0].other)} ({blocked[0].reason})
+                    </span>
+                  ) : null}
                 </span>
               </button>
             );

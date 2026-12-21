@@ -15,7 +15,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { apiFetch, ApiRequestError } from "@/lib/client-api";
-import { homePathForRole } from "@/lib/roles";
+import { homePathForRole, roleLabel } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 import type { AuthUser } from "@/lib/types";
 
@@ -38,6 +38,12 @@ type PortalBrand = {
 };
 
 type AuthMode = "sign_in" | "create_account";
+
+type DemoUsersResponse = {
+  enabled: boolean;
+  password: string | null;
+  users: { email: string; name: string; role: string; roles: string[]; companyId: string }[];
+};
 
 const PORTAL_THEMES: Record<string, { from: string; via: string; to: string; accent: string }> = {
   default: { from: "#050505", via: "#1a1a1a", to: "#0a0a0a", accent: "#fb923c" },
@@ -67,6 +73,7 @@ function LoginForm() {
   const [authMode, setAuthMode] = useState<AuthMode>("sign_in");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [demo, setDemo] = useState<DemoUsersResponse | null>(null);
   const [ready, setReady] = useState(false);
   const [pointer, setPointer] = useState({ x: 0.5, y: 0.5 });
 
@@ -120,6 +127,26 @@ function LoginForm() {
       cancelled = true;
     };
   }, [companyParam]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadDemoUsers() {
+      try {
+        const response = await apiFetch<DemoUsersResponse>("/api/auth/demo-users");
+        if (!cancelled && response.enabled) setDemo(response);
+      } catch {
+        /* demo login is optional */
+      }
+    }
+    void loadDemoUsers();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const demoUsers = (demo?.users ?? []).filter(
+    (user) => !activeCompany || user.companyId === activeCompany.id,
+  );
 
   const theme = PORTAL_THEMES[activeCompany?.slug ?? "default"] ?? PORTAL_THEMES.default;
 
@@ -501,6 +528,39 @@ function LoginForm() {
                 {authMode === "sign_in" ? "Activate an existing HRMS account" : "Back to sign in"}
               </button>
             </form>
+
+            {demo && demoUsers.length > 0 ? (
+              <div className="mt-4 border-t border-white/10 pt-4">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[10px] uppercase tracking-[0.14em] text-white/40">
+                    Demo users (local dev)
+                  </p>
+                  <p className="text-[11px] text-white/45">
+                    Password: <span className="font-medium text-white/80">{demo.password}</span>
+                  </p>
+                </div>
+                <ul className="mt-2 max-h-56 space-y-1 overflow-y-auto pr-1">
+                  {demoUsers.map((user) => (
+                    <li key={user.email}>
+                      <button
+                        type="button"
+                        disabled={loading}
+                        onClick={() => void signIn(user.email, demo.password ?? "")}
+                        className="flex w-full items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-left transition hover:border-white/30 hover:bg-white/10 disabled:opacity-60"
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate text-xs font-medium text-white">{user.name}</span>
+                          <span className="block truncate text-[11px] text-white/45">{user.email}</span>
+                        </span>
+                        <span className="shrink-0 rounded-full border border-white/15 px-2 py-0.5 text-[10px] text-orange-200">
+                          {user.roles.map(roleLabel).join(" + ")}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </div>
         </section>
       </div>

@@ -27,7 +27,22 @@ import {
 } from "@/lib/notifications";
 import { restorePlatform, snapshotPlatform } from "@/lib/platform";
 import { restorePerformance, snapshotPerformance } from "@/lib/performance";
-import { restoreExtraAccounts, snapshotExtraAccounts } from "@/lib/users";
+import { rebuildPayslips } from "@/lib/payroll";
+import {
+  restoreSalaryStructures,
+  snapshotSalaryStructures,
+  type SalaryStructuresSnapshot,
+} from "@/lib/salary-structures";
+import {
+  restorePayrollRuns,
+  snapshotPayrollRuns,
+  type PayrollRunsSnapshot,
+} from "@/lib/payroll-runs";
+import {
+  repairManagedAccountLinks,
+  restoreExtraAccounts,
+  snapshotExtraAccounts,
+} from "@/lib/users";
 import type { AuthUser } from "@/lib/types";
 import { query, withTransaction } from "@/lib/postgres";
 
@@ -48,6 +63,8 @@ type SnapshotSet = {
   notificationReads: ReturnType<typeof snapshotNotificationReads>;
   platform: ReturnType<typeof snapshotPlatform>;
   performance: ReturnType<typeof snapshotPerformance>;
+  payrollRuns: PayrollRunsSnapshot;
+  salaryStructures: SalaryStructuresSnapshot;
 };
 
 function snapshots(): SnapshotSet {
@@ -62,6 +79,8 @@ function snapshots(): SnapshotSet {
     notificationReads: snapshotNotificationReads(),
     platform: snapshotPlatform(),
     performance: snapshotPerformance(),
+    payrollRuns: snapshotPayrollRuns(),
+    salaryStructures: snapshotSalaryStructures(),
   };
 }
 
@@ -78,6 +97,12 @@ function restoreSnapshots(data: Partial<SnapshotSet>) {
   }
   if (data.platform) restorePlatform(data.platform);
   if (data.performance) restorePerformance(data.performance);
+  if (data.payrollRuns) restorePayrollRuns(data.payrollRuns);
+  if (data.salaryStructures) restoreSalaryStructures(data.salaryStructures);
+  // Older logins shared their creator's employee record; give each its own.
+  repairManagedAccountLinks();
+  // Payslips are derived from employees and approved salary structures.
+  rebuildPayslips();
 }
 
 async function hydrateFromPostgres() {
@@ -458,6 +483,8 @@ function hydrateFromSqlite() {
     notificationReads: readCollection<[string, string[]][]>("notificationReads") ?? undefined,
     platform: readCollection<ReturnType<typeof snapshotPlatform>>("platform") ?? undefined,
     performance: readCollection<ReturnType<typeof snapshotPerformance>>("performance") ?? undefined,
+    payrollRuns: readCollection<PayrollRunsSnapshot>("payrollRuns") ?? undefined,
+    salaryStructures: readCollection<SalaryStructuresSnapshot>("salaryStructures") ?? undefined,
   });
   return true;
 }
@@ -470,6 +497,21 @@ function persistToSqlite() {
   writeMeta("schemaVersion", SCHEMA_VERSION);
   writeMeta("seededAt", readMeta("seededAt") ?? new Date().toISOString());
   writeMeta("updatedAt", new Date().toISOString());
+  lastSqliteStamp = readMeta("updatedAt");
+}
+
+// Next.js can run API routes / pages with separate copies of the in-memory
+// state. Every copy writes the whole snapshot, so a copy that never saw a
+// newer save would overwrite it. Reload whenever another copy saved newer data.
+let lastSqliteStamp: string | null = null;
+
+function refreshFromSqliteIfChanged() {
+  getDatabase();
+  const stamp = readMeta("updatedAt");
+  if (stamp && stamp !== lastSqliteStamp) {
+    hydrateFromSqlite();
+    lastSqliteStamp = stamp;
+  }
 }
 
 export async function persistDatabase() {
@@ -488,6 +530,7 @@ export async function schedulePersist() {
 export async function ensureDatabase() {
   if (hydrated) {
     if (process.env.DATABASE_URL) await hydrateFromPostgres();
+    else refreshFromSqliteIfChanged();
     return;
   }
   if (hydration) return hydration;
@@ -506,6 +549,7 @@ export async function ensureDatabase() {
       }
     } else {
       hydrateFromSqlite();
+      lastSqliteStamp = readMeta("updatedAt");
     }
 
     hydrated = true;

@@ -1,7 +1,8 @@
 import { jsonError, jsonOk, simulateLatency } from "@/lib/api";
 import { homePathForRole } from "@/lib/roles";
+import { isDemoLoginEnabled, resolveDemoLogin, setDemoSessionCookie } from "@/lib/session";
 import { getAuthenticatedHrmsUser } from "@/lib/supabase/auth-user";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseServerClient, isSupabaseAuthConfigured } from "@/lib/supabase/server";
 
 export async function POST(request: Request) {
   await simulateLatency(80);
@@ -17,6 +18,22 @@ export async function POST(request: Request) {
   const password = body.password ?? "";
   if (!email || !password) {
     return jsonError(400, "VALIDATION_ERROR", "Email and password are required.");
+  }
+
+  // Local development demo accounts (password "password"). Disabled outside `next dev`.
+  const demoUser = resolveDemoLogin(email, password);
+  if (demoUser) {
+    const response = await jsonOk({
+      user: demoUser,
+      homePath: homePathForRole(demoUser.role),
+      message: "Signed in successfully.",
+    });
+    setDemoSessionCookie(response, demoUser);
+    return response;
+  }
+
+  if (isDemoLoginEnabled() && !isSupabaseAuthConfigured()) {
+    return jsonError(401, "INVALID_CREDENTIALS", "Use a demo account with password “password”.");
   }
 
   try {
