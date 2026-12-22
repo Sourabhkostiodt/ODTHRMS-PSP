@@ -58,7 +58,7 @@ export async function GET(request: Request) {
     viewerName: auth.user.name,
     canManageAll: isAdminRole(auth.user.role),
     categories: documentCategories,
-    employees: isAdminRole(auth.user.role) ? employeeOptionsForUpload() : [],
+    employees: isAdminRole(auth.user.role) ? employeeOptionsForUpload(auth.user) : [],
     stats: documentStats(allForStats),
     data: rows.map(summarizeDocument),
   });

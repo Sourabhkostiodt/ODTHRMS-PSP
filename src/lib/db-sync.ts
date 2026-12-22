@@ -489,14 +489,42 @@ function hydrateFromSqlite() {
   return true;
 }
 
+// What this copy last read from / wrote to SQLite, per collection. Saving skips anything
+// unchanged, so plain reads cost almost nothing and never bump the version other copies watch.
+const lastWritten = new Map<string, string>();
+
+function rememberSnapshots() {
+  lastWritten.clear();
+  const rows = getDatabase().prepare("SELECT name, payload FROM collections").all() as {
+    name: string;
+    payload: string;
+  }[];
+  for (const row of rows) lastWritten.set(row.name, row.payload);
+}
+
 function persistToSqlite() {
-  getDatabase();
+  const database = getDatabase();
   const state = snapshots();
-  for (const [name, payload] of Object.entries(state)) writeCollection(name, payload);
-  mirrorRelational();
-  writeMeta("schemaVersion", SCHEMA_VERSION);
-  writeMeta("seededAt", readMeta("seededAt") ?? new Date().toISOString());
-  writeMeta("updatedAt", new Date().toISOString());
+  const changed: [string, unknown, string][] = [];
+  for (const [name, payload] of Object.entries(state)) {
+    const text = JSON.stringify(payload);
+    if (lastWritten.get(name) !== text) changed.push([name, payload, text]);
+  }
+  if (!changed.length && readMeta("schemaVersion")) return;
+
+  database.exec("BEGIN");
+  try {
+    for (const [name, payload] of changed) writeCollection(name, payload);
+    mirrorRelational();
+    writeMeta("schemaVersion", SCHEMA_VERSION);
+    writeMeta("seededAt", readMeta("seededAt") ?? new Date().toISOString());
+    writeMeta("updatedAt", new Date().toISOString());
+    database.exec("COMMIT");
+  } catch (error) {
+    database.exec("ROLLBACK");
+    throw error;
+  }
+  for (const [name, , text] of changed) lastWritten.set(name, text);
   lastSqliteStamp = readMeta("updatedAt");
 }
 
@@ -510,6 +538,7 @@ function refreshFromSqliteIfChanged() {
   const stamp = readMeta("updatedAt");
   if (stamp && stamp !== lastSqliteStamp) {
     hydrateFromSqlite();
+    rememberSnapshots();
     lastSqliteStamp = stamp;
   }
 }
@@ -549,6 +578,7 @@ export async function ensureDatabase() {
       }
     } else {
       hydrateFromSqlite();
+      rememberSnapshots();
       lastSqliteStamp = readMeta("updatedAt");
     }
 

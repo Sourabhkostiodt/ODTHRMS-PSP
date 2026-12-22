@@ -7,6 +7,7 @@ import {
   roleIdsOf,
 } from "@/lib/permissions/engine";
 import { buildTeamRows, normalizeTeamMonth } from "@/lib/team-demo";
+import { viewerCompanyId } from "@/lib/tenant";
 
 export async function GET(request: Request) {
   await simulateLatency();
@@ -20,7 +21,7 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url);
   const month = normalizeTeamMonth(url.searchParams.get("month"));
-  const team = buildTeamRows(month);
+  const team = buildTeamRows(month, viewerCompanyId(auth.user));
 
   const scope =
     isSuperAdmin(roleIds) || isHrStaff(roleIds)

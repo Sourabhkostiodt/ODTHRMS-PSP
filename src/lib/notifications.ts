@@ -12,6 +12,7 @@ import {
   isPlatformSuperAdminOnly,
   roleIdsOf,
 } from "@/lib/permissions/engine";
+import { canAccessEmployee } from "@/lib/tenant";
 import type { AuthUser } from "@/lib/types";
 
 export type NotificationKind =
@@ -165,6 +166,7 @@ function fromLeaveLive(user: AuthUser): Omit<AppNotification, "unread">[] {
     can(roleIds, "leave", "approve") || isManagerLike(roleIds) || isHrStaff(roleIds);
 
   for (const request of leaveRequests) {
+    if (!canAccessEmployee(user, request.employeeId)) continue;
     if (request.status === "pending" && canApproveLeave) {
       const isNamedApprover = request.approverId === user.employeeId;
       const isHr = isHrStaff(roleIds);
@@ -267,7 +269,7 @@ function fromAttendance(user: AuthUser): Omit<AppNotification, "unread">[] {
   if (!canApprove) return [];
 
   return attendanceRequests
-    .filter((request) => request.status === "pending")
+    .filter((request) => request.status === "pending" && canAccessEmployee(user, request.employeeId))
     .map((request) => ({
       id: `att-pending-${request.id}-${user.id}`,
       kind: "attendance" as const,

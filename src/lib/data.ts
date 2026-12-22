@@ -1,4 +1,4 @@
-import { isAdminRole, primaryRole } from "@/lib/roles";
+import { isAdminRole, isSuperAdminRole, primaryRole } from "@/lib/roles";
 import type {
   AttendanceDay,
   AttendanceRequest,
@@ -15,8 +15,9 @@ import type {
   UserRole,
 } from "@/lib/types";
 
-import { DEFAULT_COMPANY_ID } from "@/lib/companies";
+import { DEFAULT_COMPANY_ID, findCompany } from "@/lib/companies";
 import { ODT_LOGIN, ODT_PEOPLE, type OdtPerson } from "@/lib/odt-people";
+import { EXTRA_PEOPLE, accountIdFor, tdsFor, type ExtraPerson } from "@/lib/tenant-people";
 import type { RoleId } from "@/lib/permissions/catalog";
 import {
   formatPhone,
@@ -105,6 +106,17 @@ export let demoAccounts: AuthUser[] = [
     roles: ["employee"],
     companyId: "co-brightwave",
   }),
+  // Admin teams and staff for every company (see tenant-people.ts).
+  ...EXTRA_PEOPLE.map((person) =>
+    account(accountIdFor(person), {
+      email: person.email,
+      name: `${person.first} ${person.last}`,
+      employeeId: person.id,
+      roles: person.roles,
+      companyId: person.companyId,
+      phone: person.phone,
+    }),
+  ),
 ];
 
 type Seed = {
@@ -383,7 +395,7 @@ const tenantSeeds: Seed[] = [
     location: "Pune",
     joinDate: "2024-02-12",
     status: "active",
-    managerId: null,
+    managerId: "emp-np-003",
     initials: "KD",
     grade: "L5",
     workMode: "Office",
@@ -417,7 +429,7 @@ const tenantSeeds: Seed[] = [
     location: "Pune",
     joinDate: "2024-06-01",
     status: "active",
-    managerId: "emp-np-001",
+    managerId: "emp-np-010",
     initials: "AP",
     grade: "L3",
     workMode: "Hybrid",
@@ -485,7 +497,7 @@ const tenantSeeds: Seed[] = [
     location: "Bengaluru",
     joinDate: "2025-12-01",
     status: "probation",
-    managerId: "emp-bw-001",
+    managerId: "emp-bw-010",
     initials: "RS",
     grade: "L2",
     workMode: "Office",
@@ -508,9 +520,73 @@ const tenantSeeds: Seed[] = [
   },
 ];
 
-const roster: Seed[] = [...ODT_PEOPLE.map(seedFromOdt), ...tenantSeeds];
+const BANKS = [
+  { name: "HDFC Bank", ifscPrefix: "HDFC0" },
+  { name: "ICICI Bank", ifscPrefix: "ICIC0" },
+  { name: "Axis Bank", ifscPrefix: "UTIB0" },
+  { name: "State Bank of India", ifscPrefix: "SBIN0" },
+  { name: "Kotak Mahindra Bank", ifscPrefix: "KKBK0" },
+];
+
+function seedFromExtra(person: ExtraPerson): Seed {
+  const serial = String(person.index).padStart(4, "0");
+  const bank = BANKS[person.index % BANKS.length];
+  const year = 1986 + (person.index % 14);
+  const month = String(1 + (person.index % 12)).padStart(2, "0");
+  const day = String(2 + (person.index % 25)).padStart(2, "0");
+  return {
+    id: person.id,
+    code: person.code,
+    companyId: person.companyId,
+    first: person.first,
+    last: person.last,
+    email: person.email,
+    phone: person.phone,
+    department: person.department,
+    designation: person.designation,
+    location: person.location,
+    joinDate: person.joinDate,
+    status: person.status,
+    managerId: person.managerId,
+    initials: `${person.first[0] ?? ""}${person.last[0] ?? ""}`.toUpperCase(),
+    grade: person.grade,
+    workMode: person.workMode,
+    costCenter: person.costCenter,
+    dob: `${year}-${month}-${day}`,
+    gender: person.index % 2 === 0 ? "Female" : "Male",
+    blood: ["A+", "B+", "O+", "AB+"][person.index % 4],
+    marital: person.index % 3 === 0 ? "Married" : "Single",
+    address: person.location,
+    emergency: { name: "Family", relation: "Parent", phone: person.phone },
+    pan: `XXXXX${serial}X`,
+    uan: `1008800${serial}`,
+    aadhaar: `XXXX XXXX ${serial}`,
+    pf: `PF/${person.code}/${serial}`,
+    bank: {
+      name: bank.name,
+      accountMasked: `XXXX XX${serial}`,
+      ifsc: `${bank.ifscPrefix}${String(person.index).padStart(6, "0")}`,
+    },
+    basic: person.basic,
+    hra: Math.round(person.basic / 2),
+    special: Math.round((person.basic * 0.4) / 100) * 100,
+    tds: tdsFor(person.basic),
+    notice: person.grade >= "L5" ? 90 : 60,
+    probationEnd: person.status === "probation" ? "2026-12-31" : null,
+  };
+}
+
+const roster: Seed[] = [
+  ...ODT_PEOPLE.map(seedFromOdt),
+  ...tenantSeeds,
+  ...EXTRA_PEOPLE.map(seedFromExtra),
+];
 
 export const employees: Employee[] = roster.map(hire);
+
+/** Pristine seed rows, used to add seed people missing from an older saved database. */
+const SEED_EMPLOYEES: Employee[] = structuredClone(employees);
+const SEED_ACCOUNTS: AuthUser[] = demoAccounts.map((row) => ({ ...row, roles: [...row.roles] }));
 
 export function addEmployee(input: {
   firstName: string;
@@ -519,21 +595,29 @@ export function addEmployee(input: {
   department: string;
   managerId: string | null;
   location?: string;
+  companyId?: string;
 }) {
   const first = input.firstName.trim();
   const last = input.lastName.trim();
   const serial = 1700 + employees.length;
   const id = `emp-n${serial}`;
-  const slug = `${first}.${last}`.toLowerCase().replace(/[^a-z.]+/g, "");
-  let email = `${slug || "teammate"}@orangedatatech.com`;
-  if (employees.some((person) => person.email === email)) {
-    email = `${slug || "teammate"}.${serial}@orangedatatech.com`;
-  }
   const manager = input.managerId ? findEmployee(input.managerId) : null;
+  const companyId = manager?.companyId ?? input.companyId ?? DEFAULT_COMPANY_ID;
+  const tenant = findCompany(companyId);
+  const domain = tenant?.domain ?? "orangedatatech.com";
+  const prefix =
+    companyId === DEFAULT_COMPANY_ID
+      ? "ODT"
+      : (tenant?.shortName ?? "EMP").replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() || "EMP";
+  const slug = `${first}.${last}`.toLowerCase().replace(/[^a-z.]+/g, "");
+  let email = `${slug || "teammate"}@${domain}`;
+  if (employees.some((person) => person.email === email)) {
+    email = `${slug || "teammate"}.${serial}@${domain}`;
+  }
   const employee = hire({
     id,
-    code: `ODT-${serial}`,
-    companyId: manager?.companyId ?? DEFAULT_COMPANY_ID,
+    code: `${prefix}-${serial}`,
+    companyId,
     first,
     last,
     email,
@@ -704,6 +788,36 @@ export function snapshotHrData(): HrDataSnapshot {
   };
 }
 
+/** Seed reporting lines that changed after some databases were already saved. */
+const SEED_REPARENTS: { id: string; from: string | null; to: string }[] = [
+  { id: "emp-np-001", from: null, to: "emp-np-003" },
+  { id: "emp-np-002", from: "emp-np-001", to: "emp-np-010" },
+  { id: "emp-bw-002", from: "emp-bw-001", to: "emp-bw-010" },
+];
+
+/**
+ * A saved database predates newer seed people. Add any seed employee or login that is
+ * missing (by id or email) without touching anything already saved.
+ */
+function topUpSeedRecords() {
+  const haveEmployee = new Set(employees.map((row) => row.id));
+  const haveEmail = new Set(employees.map((row) => row.email.toLowerCase()));
+  for (const seed of SEED_EMPLOYEES) {
+    if (haveEmployee.has(seed.id) || haveEmail.has(seed.email.toLowerCase())) continue;
+    employees.push(structuredClone(seed));
+  }
+  const haveAccount = new Set(demoAccounts.map((row) => row.id));
+  const haveLogin = new Set(demoAccounts.map((row) => row.email.toLowerCase()));
+  for (const seed of SEED_ACCOUNTS) {
+    if (haveAccount.has(seed.id) || haveLogin.has(seed.email.toLowerCase())) continue;
+    demoAccounts.push({ ...seed, roles: [...seed.roles] });
+  }
+  for (const move of SEED_REPARENTS) {
+    const person = employees.find((row) => row.id === move.id);
+    if (person && person.managerId === move.from) person.managerId = move.to;
+  }
+}
+
 export function restoreHrData(snapshot: HrDataSnapshot) {
   if (snapshot.demoAccounts?.length) {
     replaceArray(demoAccounts, snapshot.demoAccounts);
@@ -711,6 +825,7 @@ export function restoreHrData(snapshot: HrDataSnapshot) {
   if (snapshot.employees?.length) {
     replaceArray(employees, snapshot.employees);
   }
+  topUpSeedRecords();
   if (snapshot.leaveBalancesByEmployee) {
     for (const key of Object.keys(leaveBalancesByEmployee)) {
       delete leaveBalancesByEmployee[key];
@@ -969,8 +1084,12 @@ export function presentEmployee(
   employee: Employee,
   viewer: AuthUser,
 ): EmployeeRecord {
+  // Admin roles only unlock private fields inside their own company (Super Admin: all).
+  const sameTenant =
+    isSuperAdminRole(viewer.role, viewer.roles) ||
+    (viewer.companyId || DEFAULT_COMPANY_ID) === (employee.companyId || DEFAULT_COMPANY_ID);
   const canViewPrivate =
-    isAdminRole(viewer.role, viewer.roles) || viewer.employeeId === employee.id;
+    (isAdminRole(viewer.role, viewer.roles) && sameTenant) || viewer.employeeId === employee.id;
   if (canViewPrivate) {
     return { ...employee, canViewPrivate: true };
   }
@@ -1506,6 +1625,13 @@ export function applyLeave(input: {
   return request;
 }
 
+/** Approvers can only act on requests from their own company (Super Admin: any). */
+function assertSameTenant(actor: AuthUser, employeeId: string, message: string) {
+  if (isSuperAdminRole(actor.role, actor.roles)) return;
+  const company = findEmployee(employeeId)?.companyId || DEFAULT_COMPANY_ID;
+  if ((actor.companyId || DEFAULT_COMPANY_ID) !== company) throw new Error(message);
+}
+
 export function decideLeave(input: {
   requestId: string;
   decision: "approved" | "rejected" | "cancelled";
@@ -1514,6 +1640,7 @@ export function decideLeave(input: {
 }) {
   const request = leaveRequests.find((item) => item.id === input.requestId);
   if (!request) throw new Error("Leave request not found.");
+  assertSameTenant(input.actor, request.employeeId, "Leave request not found.");
   if (request.status !== "pending") throw new Error("That request is already closed.");
 
   if (input.decision === "cancelled") {
@@ -1598,6 +1725,7 @@ export function decideAttendanceRequest(input: {
 }) {
   const request = attendanceRequests.find((item) => item.id === input.requestId);
   if (!request) throw new Error("Attendance request not found.");
+  assertSameTenant(input.actor, request.employeeId, "Attendance request not found.");
   if (request.status !== "pending") throw new Error("That request is already closed.");
 
   const employee = findEmployee(request.employeeId);

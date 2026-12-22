@@ -19,7 +19,7 @@ export async function GET(request: Request) {
   const self = findEmployee(auth.user.employeeId);
 
   return jsonOk({
-    data: listPraises(scope, self?.department),
+    data: listPraises(auth.user, scope, self?.department),
     peers: praisePeers(auth.user),
     department: self?.department ?? null,
     viewerId: auth.user.employeeId,
@@ -66,7 +66,7 @@ export async function POST(request: Request) {
           : action === "like"
             ? "Reaction updated."
             : "Comment added.",
-      data: listPraises(scope, self?.department),
+      data: listPraises(auth.user, scope, self?.department),
       peers: praisePeers(auth.user),
       department: self?.department ?? null,
       viewerId: auth.user.employeeId,

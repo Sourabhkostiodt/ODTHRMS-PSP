@@ -1,7 +1,8 @@
 import { isAdminRole } from "@/lib/roles";
-import { employees } from "@/lib/data";
+import { employees, findEmployee } from "@/lib/data";
+import { canAccessEmployee } from "@/lib/tenant";
 import { compensationForMonth } from "@/lib/salary-structures";
-import type { Employee, PayrollTotals, Payslip } from "@/lib/types";
+import type { AuthUser, Employee, PayrollTotals, Payslip } from "@/lib/types";
 
 const CYCLES = [
   {
@@ -156,8 +157,12 @@ export function latestFor(employeeId: string) {
   );
 }
 
-export function payrollTotals(month = LATEST_PAY_MONTH): PayrollTotals {
-  const rows = payslips.filter((slip) => slip.month === month);
+export function payrollTotals(month = LATEST_PAY_MONTH, companyId?: string): PayrollTotals {
+  const rows = payslips.filter(
+    (slip) =>
+      slip.month === month &&
+      (!companyId || (findEmployee(slip.employeeId)?.companyId ?? "co-odt") === companyId),
+  );
   return {
     month,
     payPeriod: rows[0]?.payPeriod ?? month,
@@ -170,7 +175,8 @@ export function payrollTotals(month = LATEST_PAY_MONTH): PayrollTotals {
 
 export function canReadPayslip(
   slip: Payslip,
-  viewer: { role: string; employeeId: string },
+  viewer: Pick<AuthUser, "role" | "roles" | "companyId" | "employeeId">,
 ) {
-  return isAdminRole(viewer.role) || slip.employeeId === viewer.employeeId;
+  if (slip.employeeId === viewer.employeeId) return true;
+  return isAdminRole(viewer.role) && canAccessEmployee(viewer, slip.employeeId);
 }

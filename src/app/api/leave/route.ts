@@ -7,7 +7,8 @@ import {
   leaveRequests,
 } from "@/lib/data";
 import { jsonError, jsonOk, requireUser, simulateLatency } from "@/lib/api";
-import type { LeaveType } from "@/lib/types";
+import { canAccessEmployee } from "@/lib/tenant";
+import type { AuthUser, LeaveType } from "@/lib/types";
 
 function canSeeRequest(actorId: string, role: string, requestEmployeeId: string) {
   if (isAdminRole(role)) return true;
@@ -16,15 +17,17 @@ function canSeeRequest(actorId: string, role: string, requestEmployeeId: string)
   return employee?.managerId === actorId;
 }
 
-function payloadFor(user: { employeeId: string; role: string; name: string }) {
+function payloadFor(user: AuthUser) {
   const mine = leaveRequests.filter((item) => item.employeeId === user.employeeId);
   const team = leaveRequests.filter(
     (item) =>
       item.employeeId !== user.employeeId &&
+      canAccessEmployee(user, item.employeeId) &&
       canSeeRequest(user.employeeId, user.role, item.employeeId),
   );
   const pendingForMe = leaveRequests.filter((item) => {
     if (item.status !== "pending" || item.employeeId === user.employeeId) return false;
+    if (!canAccessEmployee(user, item.employeeId)) return false;
     if (isAdminRole(user.role)) return true;
     return (
       item.approverId === user.employeeId ||

@@ -1,5 +1,4 @@
 import { isAdminRole } from "@/lib/roles";
-import { COMPANY } from "@/lib/data";
 import { jsonOk, requireUser, simulateLatency } from "@/lib/api";
 import { payrollAccess } from "@/lib/payroll-access";
 import {
@@ -9,6 +8,7 @@ import {
   payrollTotals,
   payslips,
 } from "@/lib/payroll";
+import { canAccessEmployee, companyProfileFor, isPlatformViewer, viewerCompanyId } from "@/lib/tenant";
 
 export async function GET(request: Request) {
   await simulateLatency();
@@ -27,18 +27,26 @@ export async function GET(request: Request) {
     rows = rows.filter((item) => item.employeeId === employeeId);
   }
 
-  rows = rows.filter((item) => canReadPayslip(item, auth.user));
+  // Company-wide views stay inside the viewer's own company.
+  rows = rows.filter(
+    (item) => canAccessEmployee(auth.user, item.employeeId) && canReadPayslip(item, auth.user),
+  );
 
   return jsonOk({
     data: rows,
     latest: latestFor(auth.user.employeeId),
-    totals: canSeeAll ? payrollTotals(LATEST_PAY_MONTH) : null,
+    totals: canSeeAll
+      ? payrollTotals(
+          LATEST_PAY_MONTH,
+          isPlatformViewer(auth.user) ? undefined : viewerCompanyId(auth.user),
+        )
+      : null,
     meta: {
       note: "Payslips are processed for the February 2026 cycle. Figures follow the employee salary structure, with loss of pay applied where attendance was short.",
       currency: "INR",
       canSeeAll,
       canManageRuns: payrollAccess(auth.user).canView,
-      company: COMPANY,
+      company: companyProfileFor(auth.user.companyId),
     },
   });
 }

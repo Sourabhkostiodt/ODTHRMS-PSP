@@ -1,5 +1,6 @@
 import { addEmployee, assignManager, findEmployee } from "@/lib/data";
 import { jsonError, jsonOk, requireUser, simulateLatency } from "@/lib/api";
+import { viewerCompanyId } from "@/lib/tenant";
 import { addDenied, buildOrgForest, moveDenied, presentOrg } from "@/lib/people";
 import {
   canEditOrgChart,
@@ -10,7 +11,7 @@ import {
 function chartFor(viewer: Parameters<typeof presentOrg>[1]) {
   const roleIds = roleIdsOf(viewer);
   return {
-    roots: presentOrg(buildOrgForest(), viewer),
+    roots: presentOrg(buildOrgForest(viewer), viewer),
     viewer: {
       employeeId: viewer.employeeId,
       role: viewer.role,
@@ -106,6 +107,7 @@ export async function POST(request: Request) {
     department,
     managerId,
     location: body?.location,
+    companyId: viewerCompanyId(auth.user),
   });
 
   return jsonOk({

@@ -1,5 +1,6 @@
 import { isAdminRole } from "@/lib/roles";
 import { employees, findEmployee, presentEmployee } from "@/lib/data";
+import { canAccessEmployee, tenantEmployees } from "@/lib/tenant";
 import type { AuthUser, Employee, EmployeeRecord } from "@/lib/types";
 
 export function personIsInSubtree(rootId: string, personId: string) {
@@ -19,6 +20,8 @@ export function moveDenied(
   employeeId: string,
   managerId: string | null,
 ) {
+  if (!canAccessEmployee(viewer, employeeId)) return "That person is not in your company.";
+  if (managerId && !canAccessEmployee(viewer, managerId)) return "That manager is not in your company.";
   if (isAdminRole(viewer.role, viewer.roles)) return null;
   if (employeeId === viewer.employeeId) {
     return "Rearrange people on your team. Your own manager stays as it is.";
@@ -33,6 +36,7 @@ export function moveDenied(
 }
 
 export function addDenied(viewer: AuthUser, managerId: string | null) {
+  if (managerId && !canAccessEmployee(viewer, managerId)) return "That manager is not in your company.";
   if (isAdminRole(viewer.role, viewer.roles)) return null;
   if (!managerId || !personIsInSubtree(viewer.employeeId, managerId)) {
     return "New people on your chart need to report to you or someone on your team.";
@@ -68,9 +72,9 @@ export function reportingChain(employeeId: string) {
   return chain;
 }
 
-export function buildOrgForest(): OrgNode[] {
+export function buildOrgForest(viewer: AuthUser): OrgNode[] {
   const children = new Map<string | null, Employee[]>();
-  for (const employee of employees) {
+  for (const employee of tenantEmployees(viewer)) {
     const list = children.get(employee.managerId) ?? [];
     list.push(employee);
     children.set(employee.managerId, list);

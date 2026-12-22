@@ -1,4 +1,5 @@
 import { isAdminRole } from "@/lib/roles";
+import { canAccessEmployee, tenantEmployees } from "@/lib/tenant";
 import { DEMO_AS_OF, employees, findEmployee } from "@/lib/data";
 import { directReports } from "@/lib/people";
 import type { AuthUser } from "@/lib/types";
@@ -467,8 +468,9 @@ export const skillCategories = [...new Set(skillCatalog.map((item) => item.categ
 export const skillNames = skillCatalog.map((item) => item.name);
 
 function canSeeEmployee(viewer: AuthUser, employeeId: string) {
-  if (isAdminRole(viewer.role)) return true;
   if (viewer.employeeId === employeeId) return true;
+  if (!canAccessEmployee(viewer, employeeId)) return false;
+  if (isAdminRole(viewer.role)) return true;
   return directReports(viewer.employeeId).some((person) => person.id === employeeId);
 }
 
@@ -546,7 +548,7 @@ export function listMeetings(viewer: AuthUser) {
       (item) =>
         item.hostId === viewer.employeeId ||
         item.participantId === viewer.employeeId ||
-        isAdminRole(viewer.role),
+        (isAdminRole(viewer.role) && canAccessEmployee(viewer, item.hostId)),
     )
     .sort((a, b) => b.scheduledAt.localeCompare(a.scheduledAt));
 }
@@ -558,7 +560,7 @@ export function listActionItems(viewer: AuthUser) {
       (item) =>
         meetingIds.has(item.meetingId) ||
         item.ownerId === viewer.employeeId ||
-        isAdminRole(viewer.role),
+        (isAdminRole(viewer.role) && canAccessEmployee(viewer, item.ownerId)),
     )
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
 }
@@ -575,7 +577,9 @@ export function scheduleMeeting(
   },
 ) {
   const participant = findEmployee(input.participantId);
-  if (!participant) throw new Error("Choose a participant.");
+  if (!participant || !canAccessEmployee(viewer, participant.id)) {
+    throw new Error("Choose a participant.");
+  }
   if (!input.scheduledAt) throw new Error("Pick a meeting date and time.");
   if (
     !isAdminRole(viewer.role) &&
@@ -617,7 +621,7 @@ export function updateMeeting(
   if (
     row.hostId !== viewer.employeeId &&
     row.participantId !== viewer.employeeId &&
-    !isAdminRole(viewer.role)
+    !(isAdminRole(viewer.role) && canAccessEmployee(viewer, row.hostId))
   ) {
     throw new Error("You cannot update this meeting.");
   }
@@ -629,7 +633,10 @@ export function updateMeeting(
 export function toggleActionItem(viewer: AuthUser, id: string) {
   const row = actionItems.find((item) => item.id === id);
   if (!row) throw new Error("Action item not found.");
-  if (row.ownerId !== viewer.employeeId && !isAdminRole(viewer.role)) {
+  if (
+    row.ownerId !== viewer.employeeId &&
+    !(isAdminRole(viewer.role) && canAccessEmployee(viewer, row.ownerId))
+  ) {
     throw new Error("Only the owner can update this action item.");
   }
   row.done = !row.done;
@@ -645,7 +652,7 @@ export function addActionItem(
   if (
     meeting.hostId !== viewer.employeeId &&
     meeting.participantId !== viewer.employeeId &&
-    !isAdminRole(viewer.role)
+    !(isAdminRole(viewer.role) && canAccessEmployee(viewer, meeting.hostId))
   ) {
     throw new Error("You cannot add action items to this meeting.");
   }
@@ -676,7 +683,7 @@ export function listSkills(viewer: AuthUser, mineOnly = true) {
     ]);
     rows = rows.filter((item) => ids.has(item.employeeId));
   }
-  return rows;
+  return rows.filter((item) => canAccessEmployee(viewer, item.employeeId));
 }
 
 export function skillStats(rows: Skill[]) {
@@ -747,7 +754,9 @@ export function listGrowthPlans(viewer: AuthUser, status?: GrowthPlanStatus) {
 
 export function listAchievements(viewer: AuthUser) {
   return achievements.filter(
-    (item) => item.employeeId === viewer.employeeId || isAdminRole(viewer.role),
+    (item) =>
+      item.employeeId === viewer.employeeId ||
+      (isAdminRole(viewer.role) && canAccessEmployee(viewer, item.employeeId)),
   );
 }
 
@@ -773,7 +782,10 @@ export function createGrowthPlan(viewer: AuthUser, input?: { title?: string; per
 export function addGrowthGoal(viewer: AuthUser, input: { planId: string; title: string }) {
   const plan = growthPlans.find((item) => item.id === input.planId);
   if (!plan) throw new Error("Growth plan not found.");
-  if (plan.employeeId !== viewer.employeeId && !isAdminRole(viewer.role)) {
+  if (
+    plan.employeeId !== viewer.employeeId &&
+    !(isAdminRole(viewer.role) && canAccessEmployee(viewer, plan.employeeId))
+  ) {
     throw new Error("You can only add goals to your own plan.");
   }
   const title = input.title.trim();
@@ -786,7 +798,10 @@ export function addGrowthGoal(viewer: AuthUser, input: { planId: string; title: 
 export function toggleGrowthGoal(viewer: AuthUser, input: { planId: string; goalId: string }) {
   const plan = growthPlans.find((item) => item.id === input.planId);
   if (!plan) throw new Error("Growth plan not found.");
-  if (plan.employeeId !== viewer.employeeId && !isAdminRole(viewer.role)) {
+  if (
+    plan.employeeId !== viewer.employeeId &&
+    !(isAdminRole(viewer.role) && canAccessEmployee(viewer, plan.employeeId))
+  ) {
     throw new Error("You can only update your own goals.");
   }
   const goal = plan.goals.find((item) => item.id === input.goalId);
@@ -809,7 +824,7 @@ export function toggleGrowthGoal(viewer: AuthUser, input: { planId: string; goal
 
 export function meetingParticipants(viewer: AuthUser) {
   if (isAdminRole(viewer.role)) {
-    return employees
+    return tenantEmployees(viewer)
       .filter((person) => person.id !== viewer.employeeId)
       .map((person) => ({
         id: person.id,

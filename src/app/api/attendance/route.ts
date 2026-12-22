@@ -9,10 +9,12 @@ import {
   submitAttendanceRequest,
 } from "@/lib/data";
 import { jsonError, jsonOk, requireUser, simulateLatency } from "@/lib/api";
-import type { AttendanceRequest } from "@/lib/types";
+import { canAccessEmployee } from "@/lib/tenant";
+import type { AttendanceRequest, AuthUser } from "@/lib/types";
 
-function requestsFor(user: { employeeId: string; role: string }) {
+function requestsFor(user: AuthUser) {
   return attendanceRequests.filter((item) => {
+    if (!canAccessEmployee(user, item.employeeId)) return false;
     if (isAdminRole(user.role)) return true;
     if (item.employeeId === user.employeeId) return true;
     return findEmployee(item.employeeId)?.managerId === user.employeeId;
@@ -26,6 +28,9 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
   const employeeId = searchParams.get("employeeId") ?? auth.user.employeeId;
+  if (employeeId !== auth.user.employeeId && !canAccessEmployee(auth.user, employeeId)) {
+    return jsonError(403, "FORBIDDEN", "You can only view your own attendance.");
+  }
   if (
     employeeId !== auth.user.employeeId &&
     !isAdminRole(auth.user.role) &&

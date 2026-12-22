@@ -1,6 +1,7 @@
 /** My Team demo roster — month-aware attendance calendar. */
 
-import { holidays } from "@/lib/data";
+import { DEFAULT_COMPANY_ID } from "@/lib/companies";
+import { employees, holidays } from "@/lib/data";
 import { ODT_CALENDAR_ORDER, ODT_PEOPLE } from "@/lib/odt-people";
 
 export type TeamDemoPerson = {
@@ -190,15 +191,48 @@ export function badgeForMark(mark: DayMark, person: TeamDemoPerson): TodayBadge 
   return "on_time";
 }
 
-export function buildTeamRows(monthInput?: string | null) {
+function toPeer(person: (typeof employees)[number]): TeamDemoPerson {
+  return {
+    id: person.id,
+    firstName: person.firstName,
+    lastName: person.lastName,
+    email: person.email,
+    avatarInitials: person.avatarInitials,
+    designation: person.designation,
+    department: person.department,
+    location: person.location,
+    workMode: person.workMode,
+    status: person.status === "on_leave" ? "on_leave" : "active",
+  };
+}
+
+/** Roster for one company. Orange Star keeps its curated demo roster; others come from their employees. */
+function rosterFor(companyId: string): { peers: TeamDemoPerson[]; order: string[] } {
+  if (companyId === DEFAULT_COMPANY_ID) {
+    // Curated roster plus anyone added later (new users, org chart additions).
+    const known = new Set(TEAM_PEERS.map((person) => person.id));
+    const added = employees
+      .filter((person) => (person.companyId || DEFAULT_COMPANY_ID) === companyId && !known.has(person.id))
+      .map((person) => toPeer(person));
+    return { peers: [...TEAM_PEERS, ...added], order: TEAM_CALENDAR_ORDER };
+  }
+  const peers = employees
+    .filter((person) => (person.companyId || DEFAULT_COMPANY_ID) === companyId)
+    .map((person) => toPeer(person))
+    .sort((a, b) => a.firstName.localeCompare(b.firstName) || a.lastName.localeCompare(b.lastName));
+  return { peers, order: peers.slice(0, 12).map((person) => person.id) };
+}
+
+export function buildTeamRows(monthInput?: string | null, companyId: string = DEFAULT_COMPANY_ID) {
   const month = normalizeTeamMonth(monthInput);
   const days = teamMonthDays(month);
   const asOf = asOfForMonth(month);
   const holidaysInMonth = holidaySet(month);
   const isDemoMonth = month === TEAM_MONTH;
 
-  const byId = new Map(TEAM_PEERS.map((person) => [person.id, person]));
-  const peerPeople = TEAM_PEERS;
+  const roster = rosterFor(companyId);
+  const peerPeople = roster.peers;
+  const calendarOrder = roster.order;
 
   const rows = peerPeople.map((person) => {
     const cells = days.map((date) => {
@@ -224,11 +258,11 @@ export function buildTeamRows(monthInput?: string | null) {
       today,
       badge,
       checkIn: null as string | null,
-      onCalendar: TEAM_CALENDAR_ORDER.includes(person.id),
+      onCalendar: calendarOrder.includes(person.id),
     };
   });
 
-  const calendarRows = TEAM_CALENDAR_ORDER.map(
+  const calendarRows = calendarOrder.map(
     (id) => rows.find((row) => row.employee.id === id)!,
   ).filter(Boolean);
 

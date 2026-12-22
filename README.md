@@ -26,7 +26,7 @@ For local development only (`npm run dev`), the login page also lists demo users
 
 ## Payroll
 
-Salary setup with maker–checker verification, pay runs and NACHA ACH bank file generation are described in [docs/payroll.md](docs/payroll.md).
+Salary setup with maker–checker verification, pay runs and NACHA ACH bank file generation are described in [docs/payroll.md](docs/payroll.md). Demo companies, admin roles and how company data is kept separate are in [docs/companies-and-roles.md](docs/companies-and-roles.md).
 
 ## Main API routes
 

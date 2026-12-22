@@ -1,6 +1,7 @@
-import { COMPANY } from "@/lib/data";
+import { findEmployee } from "@/lib/data";
 import { jsonError, jsonOk, requireUser, simulateLatency } from "@/lib/api";
 import { canReadPayslip, getPayslip } from "@/lib/payroll";
+import { companyProfileFor } from "@/lib/tenant";
 
 export async function GET(
   _request: Request,
@@ -19,5 +20,8 @@ export async function GET(
     return jsonError(403, "FORBIDDEN", "You can only open your own payslip.");
   }
 
-  return jsonOk({ data: slip, company: COMPANY });
+  return jsonOk({
+    data: slip,
+    company: companyProfileFor(findEmployee(slip.employeeId)?.companyId),
+  });
 }

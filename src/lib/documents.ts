@@ -1,4 +1,5 @@
 import { isAdminRole } from "@/lib/roles";
+import { canAccessEmployee, tenantEmployees } from "@/lib/tenant";
 import { DEMO_AS_OF, employees, findEmployee } from "@/lib/data";
 import type { AuthUser } from "@/lib/types";
 
@@ -385,7 +386,9 @@ export const documentCategories = CATEGORIES;
 
 export function listDocumentsFor(viewer: AuthUser) {
   if (isAdminRole(viewer.role)) {
-    return [...managedDocuments].sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt));
+    return managedDocuments
+      .filter((doc) => canAccessEmployee(viewer, doc.employeeId))
+      .sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt));
   }
   return managedDocuments
     .filter((doc) => doc.employeeId === viewer.employeeId)
@@ -396,6 +399,7 @@ export function getDocumentFor(viewer: AuthUser, id: string) {
   const row = managedDocuments.find((doc) => doc.id === id);
   if (!row) return null;
   if (!isAdminRole(viewer.role) && row.employeeId !== viewer.employeeId) return null;
+  if (!canAccessEmployee(viewer, row.employeeId)) return null;
   return row;
 }
 
@@ -433,7 +437,7 @@ export function uploadDocument(
   }
 
   const person = findEmployee(employeeId);
-  if (!person) throw new Error("Employee not found.");
+  if (!person || !canAccessEmployee(viewer, employeeId)) throw new Error("Employee not found.");
 
   const category = input.category && CATEGORIES.includes(input.category) ? input.category : "Other";
   const fileName =
@@ -470,7 +474,7 @@ export function reviewDocument(
 ) {
   if (!isAdminRole(viewer.role)) throw new Error("Only HR can review documents.");
   const row = managedDocuments.find((doc) => doc.id === input.id);
-  if (!row) throw new Error("Document not found.");
+  if (!row || !canAccessEmployee(viewer, row.employeeId)) throw new Error("Document not found.");
   row.status = input.status;
   row.reviewedById = viewer.employeeId;
   row.reviewedByName = viewer.name;
@@ -493,7 +497,7 @@ export function reviewDocument(
 
 export function deleteDocument(viewer: AuthUser, id: string) {
   const row = managedDocuments.find((doc) => doc.id === id);
-  if (!row) throw new Error("Document not found.");
+  if (!row || !canAccessEmployee(viewer, row.employeeId)) throw new Error("Document not found.");
   if (!isAdminRole(viewer.role) && row.employeeId !== viewer.employeeId) {
     throw new Error("You can only remove your own documents.");
   }
@@ -504,8 +508,8 @@ export function deleteDocument(viewer: AuthUser, id: string) {
   return row;
 }
 
-export function employeeOptionsForUpload() {
-  return employees
+export function employeeOptionsForUpload(viewer: AuthUser) {
+  return tenantEmployees(viewer)
     .map((person) => ({
       id: person.id,
       name: `${person.firstName} ${person.lastName}`,

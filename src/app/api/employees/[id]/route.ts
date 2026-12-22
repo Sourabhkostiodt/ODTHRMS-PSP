@@ -6,6 +6,7 @@ import {
 } from "@/lib/data";
 import { jsonError, jsonOk, requireUser, simulateLatency } from "@/lib/api";
 import { directReports, reportingChain } from "@/lib/people";
+import { canAccessEmployee } from "@/lib/tenant";
 import {
   canSeeMyTeam,
   canSeeOrgChart,
@@ -38,7 +39,8 @@ export async function GET(
   }
 
   const employee = findEmployee(id);
-  if (!employee) {
+  // Other companies' people look exactly like people that do not exist.
+  if (!employee || !canAccessEmployee(auth.user, id)) {
     return jsonError(404, "NOT_FOUND", "Employee not found.");
   }
 

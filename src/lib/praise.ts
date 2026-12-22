@@ -1,4 +1,5 @@
 import { DEMO_AS_OF, employees, findEmployee } from "@/lib/data";
+import { canAccessEmployee, tenantEmployees } from "@/lib/tenant";
 import type { AuthUser } from "@/lib/types";
 
 export type PraiseKind = "on_spot" | "high_five";
@@ -124,9 +125,15 @@ export let praises: Praise[] = [
   },
 ];
 
-export function listPraises(scope: "organization" | "department", department?: string) {
+export function listPraises(
+  viewer: AuthUser,
+  scope: "organization" | "department",
+  department?: string,
+) {
   return praises
     .filter((item) => {
+      // "Organization" means the viewer's own company, never other tenants.
+      if (!canAccessEmployee(viewer, item.toId) && !canAccessEmployee(viewer, item.fromId)) return false;
       if (scope === "organization") return true;
       return item.department === department;
     })
@@ -134,7 +141,7 @@ export function listPraises(scope: "organization" | "department", department?: s
 }
 
 export function praisePeers(viewer: AuthUser) {
-  return employees
+  return tenantEmployees(viewer)
     .filter((person) => person.id !== viewer.employeeId)
     .map((person) => ({
       id: person.id,
@@ -159,7 +166,7 @@ export function createPraise(
   if (body.length < 8) throw new Error("Write a bit more about why you’re praising them.");
   if (body.length > 500) throw new Error("Keep praise under 500 characters.");
   const to = findEmployee(input.toId);
-  if (!to) throw new Error("Choose someone to praise.");
+  if (!to || !canAccessEmployee(viewer, to.id)) throw new Error("Choose someone to praise.");
   if (to.id === viewer.employeeId) throw new Error("Pick a teammate — not yourself.");
 
   const self = findEmployee(viewer.employeeId);
@@ -185,7 +192,7 @@ export function createPraise(
 
 export function togglePraiseLike(viewer: AuthUser, id: string) {
   const row = praises.find((item) => item.id === id);
-  if (!row) throw new Error("Praise not found.");
+  if (!row || !canAccessEmployee(viewer, row.toId)) throw new Error("Praise not found.");
   if (row.likedBy.includes(viewer.employeeId)) {
     row.likedBy = row.likedBy.filter((item) => item !== viewer.employeeId);
   } else {
@@ -196,7 +203,7 @@ export function togglePraiseLike(viewer: AuthUser, id: string) {
 
 export function addPraiseComment(viewer: AuthUser, id: string, body: string) {
   const row = praises.find((item) => item.id === id);
-  if (!row) throw new Error("Praise not found.");
+  if (!row || !canAccessEmployee(viewer, row.toId)) throw new Error("Praise not found.");
   const text = body.trim();
   if (text.length < 2) throw new Error("Write a short comment.");
   commentSeq += 1;
