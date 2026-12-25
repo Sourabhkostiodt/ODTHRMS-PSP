@@ -99,6 +99,15 @@ export function findManagedAccount(email: string) {
   return allAccounts().find((account) => account.email.toLowerCase() === email.toLowerCase());
 }
 
+/** Seed logins and logins created in Users & roles. */
+export function findManagedAccountById(id: string) {
+  return allAccounts().find((account) => account.id === id) ?? null;
+}
+
+export function listManagedAccounts(): AuthUser[] {
+  return allAccounts();
+}
+
 export function findManagedAccountByPhone(phone: string): AuthUser | null {
   const seeded = findSeedAccountByPhone(phone);
   if (seeded) return seeded;

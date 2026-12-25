@@ -1,5 +1,5 @@
 import { jsonError, jsonOk, simulateLatency } from "@/lib/api";
-import { homePathForRole } from "@/lib/roles";
+import { homePathForUser } from "@/lib/roles";
 import { isDemoLoginEnabled, resolveDemoLogin, setDemoSessionCookie } from "@/lib/session";
 import { getAuthenticatedHrmsUser } from "@/lib/supabase/auth-user";
 import { createSupabaseServerClient, isSupabaseAuthConfigured } from "@/lib/supabase/server";
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   if (demoUser) {
     const response = await jsonOk({
       user: demoUser,
-      homePath: homePathForRole(demoUser.role),
+      homePath: homePathForUser(demoUser),
       message: "Signed in successfully.",
     });
     setDemoSessionCookie(response, demoUser);
@@ -53,7 +53,7 @@ export async function POST(request: Request) {
       );
     }
 
-    return jsonOk({ user, homePath: homePathForRole(user.role), message: "Signed in successfully." });
+    return jsonOk({ user, homePath: homePathForUser(user), message: "Signed in successfully." });
   } catch (error) {
     console.error("Supabase login is unavailable", error);
     return jsonError(503, "AUTH_UNAVAILABLE", "Supabase Auth is not configured or available.");

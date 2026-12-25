@@ -520,7 +520,7 @@ export default function UsersPage() {
                   <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{editingUser.email}</p>
                 ) : (
                   <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                    Create an account and assign its company roles.
+                    Create a sign-in. Every assigned role is included when they log in.
                   </p>
                 )}
               </div>
@@ -543,6 +543,9 @@ export default function UsersPage() {
                       required
                     />
                   </Field>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    This email is their login. In local development the password is “password”. If you assign two roles, they see the pages of both.
+                  </p>
                   <Field label="Mobile number">
                     <Input
                       type="tel"

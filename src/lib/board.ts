@@ -1,5 +1,5 @@
 import { DEFAULT_COMPANY_ID } from "@/lib/companies";
-import { DEMO_AS_OF } from "@/lib/data";
+import { asOfDate } from "@/lib/clock";
 
 export type BoardNote = {
   id: string;
@@ -60,7 +60,7 @@ export function addNote(
     authorId: author.employeeId,
     authorName: author.name,
     body: text,
-    createdAt: `${DEMO_AS_OF}T${new Date().toISOString().slice(11, 19)}.000Z`,
+    createdAt: `${asOfDate()}T${new Date().toISOString().slice(11, 19)}.000Z`,
     companyId: author.companyId || DEFAULT_COMPANY_ID,
   };
   notes.unshift(note);

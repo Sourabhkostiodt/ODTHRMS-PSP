@@ -26,7 +26,9 @@ import {
   seedPhoneFromSerial,
 } from "@/lib/phone";
 
-export const DEMO_AS_OF = "2026-03-18";
+import { asOfDate, asOfMonth, daysInMonth, monthDiff, monthLabel, shiftIsoByMonths } from "@/lib/clock";
+
+export { asOfDate, asOfMonth };
 
 export const COMPANY: CompanyProfile = {
   legalName: "Orange Data Tech Pvt. Ltd.",
@@ -625,7 +627,7 @@ export function addEmployee(input: {
     department: input.department.trim(),
     designation: input.designation.trim(),
     location: input.location?.trim() || manager?.location || "Indore",
-    joinDate: DEMO_AS_OF,
+    joinDate: asOfDate(),
     status: "probation",
     managerId: input.managerId,
     initials: `${first[0] ?? "N"}${last[0] ?? ""}`.toUpperCase(),
@@ -699,7 +701,7 @@ export function createEmployeeRecord(input: {
     department: input.department?.trim() || "Unassigned",
     designation: input.designation?.trim() || "Employee",
     location: input.location?.trim() || company?.location || "Indore",
-    joinDate: DEMO_AS_OF,
+    joinDate: asOfDate(),
     status: "probation",
     managerId: input.managerId ?? null,
     initials: `${first[0] ?? "N"}${last[0] ?? ""}`.toUpperCase(),
@@ -849,6 +851,8 @@ export function restoreHrData(snapshot: HrDataSnapshot) {
       clockSessions.set(employeeId, session);
     }
   }
+  topUpHolidays();
+  rebaseSeedCalendar();
 }
 
 export type EmployeeProfilePatch = {
@@ -1332,14 +1336,26 @@ function hoursBetween(checkIn: string, checkOut: string) {
   return Math.round((minutes / 60) * 10) / 10;
 }
 
-export function getAttendance(employeeId: string): AttendanceSummary {
+function onApprovedLeave(employeeId: string, date: string) {
+  return leaveRequests.some(
+    (request) =>
+      request.employeeId === employeeId &&
+      request.status === "approved" &&
+      request.from <= date &&
+      request.to >= date,
+  );
+}
+
+export function getAttendance(employeeId: string, month = asOfMonth()): AttendanceSummary {
   const employee = findEmployee(employeeId);
   const shift = employee?.shift ?? "General · 09:30–18:30 IST";
   const seed = [...employeeId].reduce((sum, char) => sum + char.charCodeAt(0), 0);
+  const today = asOfDate();
   const days: AttendanceDay[] = [];
+  const lastDay = daysInMonth(month);
 
-  for (let day = 1; day <= 31; day += 1) {
-    const date = `2026-03-${String(day).padStart(2, "0")}`;
+  for (let day = 1; day <= lastDay; day += 1) {
+    const date = `${month}-${String(day).padStart(2, "0")}`;
     const weekday = new Date(`${date}T12:00:00`).getDay();
     if (weekday === 0 || weekday === 6) {
       days.push({
@@ -1353,7 +1369,7 @@ export function getAttendance(employeeId: string): AttendanceSummary {
       });
       continue;
     }
-    if (date === "2026-03-03" || date === "2026-03-19") {
+    if (holidays.some((item) => item.date === date && item.type !== "optional")) {
       days.push({
         date,
         status: "holiday",
@@ -1365,11 +1381,20 @@ export function getAttendance(employeeId: string): AttendanceSummary {
       });
       continue;
     }
-    const onApprovedLeave =
-      (employeeId === "emp-004" && day >= 16 && day <= 20) ||
-      (employeeId === "emp-007" && (day === 10 || day === 11)) ||
-      (employeeId === "emp-010" && day === 6);
-    if (onApprovedLeave) {
+    if (date > today) {
+      days.push({
+        date,
+        status: "present",
+        checkIn: null,
+        checkOut: null,
+        workHours: null,
+        shift,
+        lateMinutes: 0,
+        note: "Upcoming",
+      });
+      continue;
+    }
+    if (onApprovedLeave(employeeId, date)) {
       days.push({
         date,
         status: "leave",
@@ -1424,6 +1449,7 @@ export function getAttendance(employeeId: string): AttendanceSummary {
   const overlay = attendanceOverlays.get(employeeId);
   if (overlay) {
     for (const [date, patch] of overlay) {
+      if (!date.startsWith(month)) continue;
       const index = days.findIndex((day) => day.date === date);
       if (index >= 0) days[index] = { ...days[index], ...patch };
       else days.push({ date, status: "present", checkIn: null, checkOut: null, workHours: null, shift, lateMinutes: 0, ...patch });
@@ -1431,7 +1457,8 @@ export function getAttendance(employeeId: string): AttendanceSummary {
     days.sort((a, b) => a.date.localeCompare(b.date));
   }
 
-  const worked = days.filter((day) => day.workHours != null);
+  const counted = days.filter((day) => day.date <= today && day.note !== "Upcoming");
+  const worked = counted.filter((day) => day.workHours != null);
   const averageHours = worked.length
     ? Math.round(
         (worked.reduce((sum, day) => sum + (day.workHours ?? 0), 0) /
@@ -1442,17 +1469,21 @@ export function getAttendance(employeeId: string): AttendanceSummary {
 
   return {
     employeeId,
-    month: "2026-03",
-    presentDays: days.filter((day) => day.status === "present").length,
-    absentDays: days.filter((day) => day.status === "absent").length,
-    leaveDays: days.filter((day) => day.status === "leave").length,
-    halfDays: days.filter((day) => day.status === "half_day").length,
-    lateDays: days.filter((day) => day.lateMinutes > 0).length,
-    holidayDays: days.filter((day) => day.status === "holiday").length,
+    month,
+    presentDays: counted.filter((day) => day.status === "present").length,
+    absentDays: counted.filter((day) => day.status === "absent").length,
+    leaveDays: counted.filter((day) => day.status === "leave").length,
+    halfDays: counted.filter((day) => day.status === "half_day").length,
+    lateDays: counted.filter((day) => day.lateMinutes > 0).length,
+    holidayDays: counted.filter((day) => day.status === "holiday").length,
     averageHours,
     shift,
     days,
   };
+}
+
+export function attendanceMonthLabel(month = asOfMonth()) {
+  return monthLabel(month);
 }
 
 export const holidays: Holiday[] = [
@@ -1468,12 +1499,27 @@ export const holidays: Holiday[] = [
   { id: "h10", date: "2026-11-08", name: "Diwali", type: "national", location: "All locations" },
   { id: "h11", date: "2026-11-09", name: "Diwali (day 2)", type: "optional", location: "All locations" },
   { id: "h12", date: "2026-12-25", name: "Christmas", type: "national", location: "All locations" },
+  { id: "h13", date: "2027-01-01", name: "New Year", type: "optional", location: "All locations" },
+  { id: "h14", date: "2027-01-26", name: "Republic Day", type: "national", location: "All locations" },
+  { id: "h15", date: "2027-08-15", name: "Independence Day", type: "national", location: "All locations" },
+  { id: "h16", date: "2027-10-02", name: "Gandhi Jayanti", type: "national", location: "All locations" },
+  { id: "h17", date: "2027-12-25", name: "Christmas", type: "national", location: "All locations" },
 ];
+
+const SEED_HOLIDAYS = holidays.map((row) => ({ ...row }));
+
+function topUpHolidays() {
+  const have = new Set(holidays.map((row) => row.id));
+  for (const seed of SEED_HOLIDAYS) {
+    if (!have.has(seed.id)) holidays.push({ ...seed });
+  }
+}
 
 type ClockSession = {
   mode: "office" | "wfh" | "onduty";
   checkIn: string | null;
   checkOut: string | null;
+  date?: string;
 };
 
 const clockSessions = new Map<string, ClockSession>();
@@ -1495,6 +1541,41 @@ export const attendanceRequests: AttendanceRequest[] = [
     approverComment: null,
   },
 ];
+
+const SEED_LEAVE = leaveRequests.map((row) => ({ ...row }));
+const SEED_ATTENDANCE_REQUESTS = attendanceRequests.map((row) => ({ ...row }));
+const SEED_TEMPLATE_MONTH = "2026-03";
+
+/**
+ * Demo leave and attendance requests follow the current month so December
+ * calculations include them. User-created records keep the dates they were saved with.
+ */
+export function rebaseSeedCalendar() {
+  const delta = monthDiff(SEED_TEMPLATE_MONTH, asOfMonth());
+  for (const seed of SEED_LEAVE) {
+    let row = leaveRequests.find((item) => item.id === seed.id);
+    if (!row) {
+      row = { ...seed };
+      leaveRequests.push(row);
+    }
+    row.from = shiftIsoByMonths(seed.from, delta);
+    row.to = shiftIsoByMonths(seed.to, delta);
+    row.submittedAt = shiftIsoByMonths(seed.submittedAt, delta);
+    row.decidedAt = seed.decidedAt ? shiftIsoByMonths(seed.decidedAt, delta) : row.decidedAt;
+  }
+  for (const seed of SEED_ATTENDANCE_REQUESTS) {
+    let row = attendanceRequests.find((item) => item.id === seed.id);
+    if (!row) {
+      row = { ...seed };
+      attendanceRequests.push(row);
+    }
+    row.date = shiftIsoByMonths(seed.date, delta);
+    row.submittedAt = shiftIsoByMonths(seed.submittedAt, delta);
+    if (seed.decidedAt) row.decidedAt = shiftIsoByMonths(seed.decidedAt, delta);
+  }
+}
+
+rebaseSeedCalendar();
 
 function leaveBalanceLabel(type: LeaveType) {
   if (type === "casual") return "Casual leave";
@@ -1533,7 +1614,11 @@ function patchAttendanceDay(employeeId: string, date: string, patch: Partial<Att
 }
 
 export function getClockSession(employeeId: string): ClockSession {
-  return clockSessions.get(employeeId) ?? { mode: "office", checkIn: null, checkOut: null };
+  const session = clockSessions.get(employeeId);
+  if (!session || session.date !== asOfDate()) {
+    return { mode: "office", checkIn: null, checkOut: null, date: asOfDate() };
+  }
+  return session;
 }
 
 export function clockAction(
@@ -1542,7 +1627,7 @@ export function clockAction(
 ) {
   const employee = findEmployee(employeeId);
   if (!employee) throw new Error("Employee not found.");
-  const session = { ...getClockSession(employeeId) };
+  const session = { ...getClockSession(employeeId), date: asOfDate() };
   if (action === "wfh") session.mode = "wfh";
   if (action === "onduty") session.mode = "onduty";
   if (action === "clock_in") {
@@ -1563,7 +1648,7 @@ export function clockAction(
         Number(session.checkIn.slice(3, 5)) -
         (9 * 60 + 30),
     );
-    patchAttendanceDay(employeeId, DEMO_AS_OF, {
+    patchAttendanceDay(employeeId, asOfDate(), {
       status: "present",
       checkIn: session.checkIn,
       checkOut: session.checkOut,
@@ -1615,7 +1700,7 @@ export function applyLeave(input: {
     days,
     reason,
     status: "pending",
-    submittedAt: `${DEMO_AS_OF}T${new Date().toISOString().slice(11, 19)}.000Z`,
+    submittedAt: `${asOfDate()}T${new Date().toISOString().slice(11, 19)}.000Z`,
     decidedAt: null,
     approverId: manager?.id ?? null,
     approverName: manager ? `${manager.firstName} ${manager.lastName}` : "People Operations",
@@ -1648,7 +1733,7 @@ export function decideLeave(input: {
       throw new Error("Only the requester can cancel this leave.");
     }
     request.status = "cancelled";
-    request.decidedAt = `${DEMO_AS_OF}T${new Date().toISOString().slice(11, 19)}.000Z`;
+    request.decidedAt = `${asOfDate()}T${new Date().toISOString().slice(11, 19)}.000Z`;
     request.approverComment = input.comment?.trim() || "Cancelled by the requester.";
     return request;
   }
@@ -1671,13 +1756,13 @@ export function decideLeave(input: {
       row.used += request.days;
       row.remaining = Math.max(0, row.entitled - row.used);
     }
-    if (employee && request.from <= DEMO_AS_OF && request.to >= DEMO_AS_OF) {
+    if (employee && request.from <= asOfDate() && request.to >= asOfDate()) {
       employee.status = "on_leave";
     }
   }
 
   request.status = input.decision;
-  request.decidedAt = `${DEMO_AS_OF}T${new Date().toISOString().slice(11, 19)}.000Z`;
+  request.decidedAt = `${asOfDate()}T${new Date().toISOString().slice(11, 19)}.000Z`;
   request.approverId = input.actor.employeeId;
   request.approverName = input.actor.name;
   request.approverComment =
@@ -1708,7 +1793,7 @@ export function submitAttendanceRequest(input: {
     requestedIn: input.requestedIn?.trim() || null,
     requestedOut: input.requestedOut?.trim() || null,
     status: "pending",
-    submittedAt: `${DEMO_AS_OF}T${new Date().toISOString().slice(11, 19)}.000Z`,
+    submittedAt: `${asOfDate()}T${new Date().toISOString().slice(11, 19)}.000Z`,
     decidedAt: null,
     approverName: null,
     approverComment: null,
@@ -1752,7 +1837,7 @@ export function decideAttendanceRequest(input: {
   }
 
   request.status = input.decision;
-  request.decidedAt = `${DEMO_AS_OF}T${new Date().toISOString().slice(11, 19)}.000Z`;
+  request.decidedAt = `${asOfDate()}T${new Date().toISOString().slice(11, 19)}.000Z`;
   request.approverName = input.actor.name;
   request.approverComment =
     input.comment?.trim() ||

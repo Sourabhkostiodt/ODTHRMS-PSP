@@ -11,6 +11,7 @@ import {
   userCanBeEditedBy,
   userDirectoryMeta,
 } from "@/lib/users";
+import { DEMO_PASSWORD, isDemoLoginEnabled } from "@/lib/session";
 import type { UserRole } from "@/lib/types";
 
 function hasEmployeeLink(employeeId: string | null | undefined) {
@@ -88,11 +89,16 @@ export async function POST(request: Request) {
       roles: body.roles,
       employeeId: body.employeeId,
     });
+    const roleText = user.roleLabels.join(" + ");
+    const loginHint = isDemoLoginEnabled()
+      ? ` They can sign in with ${user.email} and password “${DEMO_PASSWORD}”.`
+      : " They can activate this account from the login page with their work email.";
+    const created = hasEmployeeLink(body.employeeId)
+      ? "User created and linked to the existing employee."
+      : "User created and added to the employee directory. Set their salary under Payroll → Salary setup.";
     return jsonOk({
       user,
-      message: hasEmployeeLink(body.employeeId)
-        ? "User created and linked to the existing employee."
-        : "User created and added to the employee directory. Set their salary under Payroll → Salary setup.",
+      message: `${created} Sign-in is ready for ${roleText}.${loginHint}`,
     });
   } catch (error) {
     return jsonError(

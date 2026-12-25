@@ -1,6 +1,7 @@
 import { isAdminRole } from "@/lib/roles";
 import { canAccessEmployee, tenantEmployees } from "@/lib/tenant";
-import { DEMO_AS_OF, employees, findEmployee } from "@/lib/data";
+import { asOfDate, monthDateRange } from "@/lib/clock";
+import { employees, findEmployee } from "@/lib/data";
 import { directReports } from "@/lib/people";
 import type { AuthUser } from "@/lib/types";
 
@@ -517,7 +518,7 @@ export function addKra(
     period: "FY 2025-26 · H1",
     department: person.department,
     ownerName: `${person.firstName} ${person.lastName}`,
-    updatedAt: DEMO_AS_OF,
+    updatedAt: asOfDate(),
   };
   kras = [row, ...kras];
   return row;
@@ -538,7 +539,7 @@ export function updateKra(
   }
   if (input.status) row.status = input.status;
   if (input.title?.trim()) row.title = input.title.trim();
-  row.updatedAt = DEMO_AS_OF;
+  row.updatedAt = asOfDate();
   return row;
 }
 
@@ -665,7 +666,7 @@ export function addActionItem(
     title,
     ownerId: viewer.employeeId,
     ownerName: viewer.name,
-    dueDate: input.dueDate || "2026-03-31",
+    dueDate: input.dueDate || monthDateRange(asOfDate().slice(0, 7)).end,
     done: false,
   };
   actionItems = [row, ...actionItems];
@@ -814,7 +815,7 @@ export function toggleGrowthGoal(viewer: AuthUser, input: { planId: string; goal
         id: `ach-${Date.now()}`,
         employeeId: plan.employeeId,
         title: `Completed ${plan.period} growth plan`,
-        earnedAt: DEMO_AS_OF,
+        earnedAt: asOfDate(),
       },
       ...achievements,
     ];

@@ -28,6 +28,8 @@ For local development only (`npm run dev`), the login page also lists demo users
 
 Salary setup with maker–checker verification, pay runs and NACHA ACH bank file generation are described in [docs/payroll.md](docs/payroll.md). Demo companies, admin roles and how company data is kept separate are in [docs/companies-and-roles.md](docs/companies-and-roles.md).
 
+Attendance, leave, the team calendar, and payroll follow the real current date in Asia/Kolkata. The open month is calculated from today; earlier payslips, documents, finance records, leave, and attendance requests stay on file.
+
 ## Main API routes
 
 All JSON under `/api/...`. Authenticated routes require a verified Supabase Auth session and a linked active HRMS account.

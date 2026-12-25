@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { monthLabel } from "@/lib/clock";
 import { formatCurrency, formatDate, fullName } from "@/lib/utils";
 import type { AttendanceSummary, EmployeeRecord } from "@/lib/types";
 
@@ -148,7 +149,7 @@ export function EmployeeDossier({
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-soft dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              March 2026 attendance
+              {monthLabel(attendance.month)} attendance
             </h3>
             <Link href="/attendance" className="text-sm font-medium text-orange-800 dark:text-orange-300">
               Open timesheet

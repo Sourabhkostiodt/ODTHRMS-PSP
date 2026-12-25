@@ -14,13 +14,12 @@ import { PageHeader } from "@/components/page-header";
 import { ErrorState, LoadingState } from "@/components/states";
 import { Badge } from "@/components/ui/badge";
 import { apiFetch, ApiRequestError } from "@/lib/client-api";
+import { asOfDate } from "@/lib/clock";
 import { cn, formatDate } from "@/lib/utils";
 import type { Holiday } from "@/lib/types";
 
-const AS_OF = "2026-03-18";
-
 function daysUntil(iso: string) {
-  const start = new Date(`${AS_OF}T12:00:00`);
+  const start = new Date(`${asOfDate()}T12:00:00`);
   const end = new Date(`${iso}T12:00:00`);
   return Math.max(0, Math.round((end.getTime() - start.getTime()) / 86_400_000));
 }
@@ -73,7 +72,7 @@ export default function HolidaysPage() {
   }, [holidays]);
 
   const upcomingList = useMemo(
-    () => holidays.filter((holiday) => holiday.date >= AS_OF),
+    () => holidays.filter((holiday) => holiday.date >= asOfDate()),
     [holidays],
   );
   const upcoming = upcomingList.length;
@@ -86,7 +85,7 @@ export default function HolidaysPage() {
       <PageHeader
         eyebrow="Leave"
         title="Holiday calendar"
-        description={`${upcoming} holidays still ahead in 2026. Optional days can be swapped against a restricted holiday.`}
+        description={`${upcoming} holidays still ahead. Optional days can be swapped against a restricted holiday.`}
         breadcrumbs={[
           { label: "Home", href: "/dashboard" },
           { label: "Leave", href: "/leave" },
@@ -175,7 +174,7 @@ export default function HolidaysPage() {
 
                   <ul className="relative mt-4 divide-y divide-slate-100 dark:divide-neutral-800">
                     {items.map((holiday, itemIndex) => {
-                      const past = holiday.date < AS_OF;
+                      const past = holiday.date < asOfDate();
                       const day = Number(holiday.date.slice(8, 10));
                       return (
                         <li

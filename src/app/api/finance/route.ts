@@ -1,5 +1,5 @@
 import { findEmployee, presentEmployee } from "@/lib/data";
-import { latestFor } from "@/lib/payroll";
+import { latestFor, slipsFor } from "@/lib/payroll";
 import { jsonError, jsonOk, requireUser, simulateLatency } from "@/lib/api";
 
 export async function GET() {
@@ -45,6 +45,14 @@ export async function GET() {
             paymentDate: latest.paymentDate,
           }
         : null,
+      payHistory: slipsFor(auth.user.employeeId).map((slip) => ({
+        id: slip.id,
+        payPeriod: slip.payPeriod,
+        month: slip.month,
+        netPay: slip.netPay,
+        paymentDate: slip.paymentDate,
+        status: slip.status,
+      })),
       statutory: {
         pf: record.pfNumber
           ? { status: "available", number: record.pfNumber, uan: record.uan }

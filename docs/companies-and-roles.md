@@ -59,6 +59,10 @@ The original 27 plus 10 more (and Gaurav Yadav, added through Users & roles): HR
 
 Every person has their own employee record, so they appear in the company's employee list, org chart, My Team and payroll.
 
+## Logins created in Users & roles
+
+Creating a user also creates their sign-in. In local development they sign in with the work email and password `password`, and they appear in the login page quick-pick list. The menu, pages and actions use **every** assigned role together: Employee + Performance Manager sees employee self-service and the performance pages. A page outside those roles shows "This page is not part of your roles". The sidebar and profile menu list every assigned role.
+
 ## How isolation is enforced
 
 `src/lib/tenant.ts` is the single place that answers "may this viewer touch this person?":

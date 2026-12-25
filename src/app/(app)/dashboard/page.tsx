@@ -38,6 +38,7 @@ import {
   roleIdsOf,
 } from "@/lib/permissions/engine";
 import { roleBlurb, roleLabel, isAdminRole } from "@/lib/roles";
+import { asOfDate, shortMonthLabel } from "@/lib/clock";
 import { cn, formatCurrency, formatDate, fullName } from "@/lib/utils";
 import type {
   AttendanceSummary,
@@ -49,7 +50,6 @@ import type {
   Payslip,
 } from "@/lib/types";
 
-const AS_OF = "2026-03-18";
 
 type BoardNote = {
   id: string;
@@ -337,7 +337,7 @@ export default function DashboardPage() {
           href="/leave"
         />
         <Metric
-          label="Your March"
+          label={`Your ${shortMonthLabel().split(" ")[0]}`}
           value={String(data.attendance.presentDays)}
           hint={`${data.attendance.leaveDays} leave · ${data.attendance.lateDays} late`}
           href="/attendance"
@@ -794,9 +794,10 @@ function buildView(data: OverviewResponse, scope: string) {
             ? "Waiting for your approval"
             : `With ${item.approverName}`,
     }));
-  const today = data.attendance.days.find((day) => day.date === AS_OF);
+  const asOf = asOfDate();
+  const today = data.attendance.days.find((day) => day.date === asOf);
   const timeToday = describeToday(today);
-  const upcoming = data.holidays.filter((holiday) => holiday.date >= AS_OF);
+  const upcoming = data.holidays.filter((holiday) => holiday.date >= asOf);
   const birthdays = people
     .map((person) => ({ person, delta: daysUntil(person.dateOfBirth) }))
     .filter((item) => item.delta >= 0 && item.delta <= 45)
@@ -836,36 +837,46 @@ function buildView(data: OverviewResponse, scope: string) {
       day: "numeric",
       month: "long",
       year: "numeric",
-    }).format(new Date(`${AS_OF}T12:00:00`)),
+    }).format(new Date(`${asOf}T12:00:00`)),
   };
 }
 
 function coversToday(requests: LeaveRequest[], employeeId: string) {
+  const asOf = asOfDate();
   return requests.some(
     (item) =>
       item.status === "approved" &&
       item.employeeId === employeeId &&
-      item.from <= AS_OF &&
-      item.to >= AS_OF,
+      item.from <= asOf &&
+      item.to >= asOf,
   );
 }
 
+function nextOccurrence(iso: string) {
+  const asOf = asOfDate();
+  const year = Number(asOf.slice(0, 4));
+  const monthDay = iso.slice(5, 10);
+  const thisYear = `${year}-${monthDay}`;
+  return thisYear >= asOf ? thisYear : `${year + 1}-${monthDay}`;
+}
+
 function daysUntil(iso: string) {
-  const target = new Date(`2026-${iso.slice(5, 10)}T12:00:00`);
-  const today = new Date(`${AS_OF}T12:00:00`);
+  const target = new Date(`${nextOccurrence(iso)}T12:00:00`);
+  const today = new Date(`${asOfDate()}T12:00:00`);
   return Math.round((target.getTime() - today.getTime()) / 86_400_000);
 }
 
 function yearsOn(joinDate: string) {
-  return 2026 - Number(joinDate.slice(0, 4));
+  return Number(asOfDate().slice(0, 4)) - Number(joinDate.slice(0, 4));
 }
 
 function whenLabel(delta: number, iso: string) {
+  const shown = formatDate(nextOccurrence(iso));
   if (delta === 0) return "Today";
   if (delta === 1) return "Tomorrow";
-  if (delta > 1) return `In ${delta} days · ${formatDate(`2026-${iso.slice(5, 10)}`)}`;
+  if (delta > 1) return `In ${delta} days · ${shown}`;
   if (delta === -1) return "Yesterday";
-  return `${Math.abs(delta)} days ago · ${formatDate(`2026-${iso.slice(5, 10)}`)}`;
+  return `${Math.abs(delta)} days ago · ${shown}`;
 }
 
 function describeToday(day: AttendanceSummary["days"][number] | undefined) {

@@ -43,6 +43,8 @@ import { UserProfileMenu, useDisplaySettings } from "@/components/user-profile-m
 import { companyForUser, portalBrand } from "@/lib/companies";
 import { DEFAULT_DISPLAY_SETTINGS } from "@/lib/display-settings";
 import { can, navItemsFor, roleIdsOf } from "@/lib/permissions/engine";
+import { canAccessPath } from "@/lib/permissions/routes";
+import { homePathForUser, roleLabel } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 import type { AuthUser, Employee } from "@/lib/types";
 
@@ -92,7 +94,9 @@ export function AppShell({
   const loadedSettings = useDisplaySettings();
   const settings = loadedSettings ?? DEFAULT_DISPLAY_SETTINGS;
   const roleIds = roleIdsOf(user);
-  const visibleNav = useMemo(() => navItemsFor(roleIds), [roleIds]);
+  const visibleNav = useMemo(() => navItemsFor(roleIdsOf(user)), [user]);
+  const roleNames = roleIds.map((role) => roleLabel(role));
+  const allowed = canAccessPath(pathname, user);
   const tenant = useMemo(() => companyForUser(user), [user]);
   const brand = useMemo(() => portalBrand(tenant), [tenant]);
 
@@ -165,6 +169,16 @@ export function AppShell({
             <p className="mt-1 text-xs font-light text-slate-500 dark:text-slate-400">
               {tenant.legalName}
             </p>
+            <div className="mt-3 flex flex-wrap gap-1">
+              {roleNames.map((label) => (
+                <span
+                  key={label}
+                  className="rounded-full border border-orange-200 bg-orange-50 px-2 py-0.5 text-[10px] font-medium text-orange-800 dark:border-orange-900 dark:bg-orange-950/50 dark:text-orange-200"
+                >
+                  {label}
+                </span>
+              ))}
+            </div>
           </div>
           {nav}
           {sidebarFooter}
@@ -214,7 +228,24 @@ export function AppShell({
             </div>
           </header>
 
-          <main className="w-full flex-1 px-4 py-5 lg:px-5 lg:py-6">{children}</main>
+          <main className="w-full flex-1 px-4 py-5 lg:px-5 lg:py-6">
+            {allowed ? (
+              children
+            ) : (
+              <div className="mx-auto max-w-lg rounded-2xl border border-slate-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-950">
+                <p className="text-sm font-medium text-slate-900 dark:text-slate-100">This page is not part of your roles</p>
+                <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                  You are signed in as {roleNames.join(" + ") || "a user"}. Open a page from the menu on the left.
+                </p>
+                <Link
+                  href={homePathForUser(user)}
+                  className="mt-4 inline-flex rounded-lg bg-orange-700 px-3 py-2 text-sm text-white"
+                >
+                  Go to your home page
+                </Link>
+              </div>
+            )}
+          </main>
         </div>
       </div>
 
@@ -233,6 +264,9 @@ export function AppShell({
                 </p>
                 <p className="text-sm font-light text-slate-900 dark:text-slate-100">{brand.hub}</p>
                 <p className="text-xs font-light text-slate-500 dark:text-slate-400">{tenant.legalName}</p>
+                <p className="mt-1 text-[11px] font-medium text-orange-800 dark:text-orange-200">
+                  {roleNames.join(" + ")}
+                </p>
               </div>
               <Button
                 variant="ghost"

@@ -1,5 +1,5 @@
+import { asOfDate, monthLabel, shiftMonth, shortMonthLabel } from "@/lib/clock";
 import {
-  DEMO_AS_OF,
   attendanceRequests,
   holidays,
   leaveRequests,
@@ -64,7 +64,7 @@ function readSet(userId: string) {
 }
 
 function daysFromAsOf(iso: string) {
-  const start = new Date(`${DEMO_AS_OF}T12:00:00`);
+  const start = new Date(`${asOfDate()}T12:00:00`);
   const end = new Date(`${iso}T12:00:00`);
   return Math.round((end.getTime() - start.getTime()) / 86_400_000);
 }
@@ -115,7 +115,7 @@ const STATIC_EVENTS: Omit<AppNotification, "unread">[] = [
     id: "pay-001",
     kind: "payroll",
     title: "Payroll concern · LOP review",
-    body: "3 employees need LOP confirmation before March cycle lock.",
+    body: `Employees need LOP confirmation before the ${monthLabel()} cycle lock.`,
     href: "/payroll",
     createdAt: "2026-03-18T06:45:00.000Z",
     audienceRoles: ["payroll_admin", "payroll_approver", "finance_manager", "hr_head"],
@@ -124,8 +124,8 @@ const STATIC_EVENTS: Omit<AppNotification, "unread">[] = [
   {
     id: "pay-002",
     kind: "payroll",
-    title: "Payslip ready · Feb 2026",
-    body: "Your February payslip is available to download.",
+    title: `Payslip ready · ${shortMonthLabel(shiftMonth(asOfDate().slice(0, 7), -1))}`,
+    body: `Your ${monthLabel(shiftMonth(asOfDate().slice(0, 7), -1))} payslip is available to download.`,
     href: "/payroll",
     createdAt: "2026-03-05T10:00:00.000Z",
     audienceRoles: [
@@ -205,7 +205,7 @@ function fromLeaveLive(user: AuthUser): Omit<AppNotification, "unread">[] {
     if (
       request.employeeId === user.employeeId &&
       request.status === "approved" &&
-      request.from >= DEMO_AS_OF
+      request.from >= asOfDate()
     ) {
       const inDays = Math.max(0, daysFromAsOf(request.from));
       items.push({
@@ -224,8 +224,8 @@ function fromLeaveLive(user: AuthUser): Omit<AppNotification, "unread">[] {
       request.status === "approved" &&
       (isHrStaff(roleIds) || isManagerLike(roleIds)) &&
       request.employeeId !== user.employeeId &&
-      request.from <= DEMO_AS_OF &&
-      request.to >= DEMO_AS_OF
+      request.from <= asOfDate() &&
+      request.to >= asOfDate()
     ) {
       items.push({
         id: `on-leave-${request.id}-${user.id}`,
@@ -233,7 +233,7 @@ function fromLeaveLive(user: AuthUser): Omit<AppNotification, "unread">[] {
         title: `On leave today · ${request.employeeName}`,
         body: `${request.type} leave through ${request.to}.`,
         href: "/team",
-        createdAt: `${DEMO_AS_OF}T08:00:00.000Z`,
+        createdAt: `${asOfDate()}T08:00:00.000Z`,
         audienceUserId: user.id,
         companyId: user.companyId,
       });
@@ -243,7 +243,7 @@ function fromLeaveLive(user: AuthUser): Omit<AppNotification, "unread">[] {
       request.status === "approved" &&
       (isHrStaff(roleIds) || isManagerLike(roleIds)) &&
       request.employeeId !== user.employeeId &&
-      request.from > DEMO_AS_OF &&
+      request.from > asOfDate() &&
       daysFromAsOf(request.from) <= 14
     ) {
       items.push({
@@ -284,7 +284,7 @@ function fromAttendance(user: AuthUser): Omit<AppNotification, "unread">[] {
 
 function fromHolidays(user: AuthUser): Omit<AppNotification, "unread">[] {
   return holidays
-    .filter((holiday) => holiday.date >= DEMO_AS_OF && daysFromAsOf(holiday.date) <= 21)
+    .filter((holiday) => holiday.date >= asOfDate() && daysFromAsOf(holiday.date) <= 21)
     .slice(0, 2)
     .map((holiday) => ({
       id: `holiday-${holiday.id}-${user.id}`,
@@ -292,7 +292,7 @@ function fromHolidays(user: AuthUser): Omit<AppNotification, "unread">[] {
       title: `Holiday coming · ${holiday.name}`,
       body: `${holiday.date} · ${holiday.location} (${holiday.type}).`,
       href: "/holidays",
-      createdAt: `${DEMO_AS_OF}T06:00:00.000Z`,
+      createdAt: `${asOfDate()}T06:00:00.000Z`,
       audienceUserId: user.id,
       companyId: user.companyId,
     }));

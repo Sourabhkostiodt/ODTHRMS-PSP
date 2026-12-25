@@ -61,12 +61,15 @@ export default function PayrollPage() {
     [payslips, selfId],
   );
 
+  const registerMonth = totals?.month ?? payslips[0]?.month ?? "";
+  const registerLabel = totals?.payPeriod ?? "Current month";
+
   const register = useMemo(
     () =>
       payslips
-        .filter((slip) => slip.month === "2026-02")
+        .filter((slip) => slip.month === registerMonth)
         .sort((a, b) => a.employeeName.localeCompare(b.employeeName)),
-    [payslips],
+    [payslips, registerMonth],
   );
 
   const history = canSeeAll && view === "register" ? register : mySlips;
@@ -112,7 +115,7 @@ export default function PayrollPage() {
                   setSelectedId(register[0]?.id ?? null);
                 }}
               >
-                February register
+                {registerLabel} register
               </Button>
             ) : null}
             {canManageRuns ? (
@@ -161,7 +164,7 @@ export default function PayrollPage() {
           <div className="grid items-start gap-4 xl:grid-cols-[280px_minmax(0,1fr)]">
             <div className="no-print overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-soft">
               <div className="border-b border-slate-100 dark:border-slate-800 px-4 py-3 text-xs font-medium uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
-                {view === "register" ? "February 2026" : "Pay history"}
+                {view === "register" ? registerLabel : "Pay history"}
               </div>
               <ul className="max-h-[720px] overflow-y-auto">
                 {history.map((slip) => {

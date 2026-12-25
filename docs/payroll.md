@@ -56,6 +56,7 @@ Rules enforced by `src/lib/salary-structures.ts`:
 - The approver must be a different person from the proposer. A rejection needs a note.
 - A change cannot take effect in a month that already has a non-cancelled pay run (`MONTH_LOCKED`). Cancel that run first.
 - Approving a revision updates payslips from the effective month onward. Earlier months keep their old figures.
+- Payslip cycles run from December 2025 through the current month (Asia/Kolkata). When the month changes, the new cycle is added and earlier payslips, pay runs, and ACH files stay on file.
 
 ### Verify salaries
 

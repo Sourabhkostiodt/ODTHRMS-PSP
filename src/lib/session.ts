@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import type { NextResponse } from "next/server";
-import { demoAccounts } from "@/lib/data";
+import { findManagedAccount, findManagedAccountById, listManagedAccounts } from "@/lib/users";
 import { getAuthenticatedHrmsUser } from "@/lib/supabase/auth-user";
 import { isSupabaseAuthConfigured } from "@/lib/supabase/server";
 import type { AuthUser } from "@/lib/types";
@@ -20,8 +20,7 @@ export function isDemoLoginEnabled() {
 
 export function resolveDemoLogin(email: string, password: string): AuthUser | null {
   if (!isDemoLoginEnabled() || password !== DEMO_PASSWORD) return null;
-  const normalized = email.trim().toLowerCase();
-  return demoAccounts.find((account) => account.email.toLowerCase() === normalized) ?? null;
+  return findManagedAccount(email) ?? null;
 }
 
 export function setDemoSessionCookie(response: NextResponse, user: AuthUser) {
@@ -38,11 +37,11 @@ export function clearDemoSessionCookie(response: NextResponse) {
 }
 
 export function listDemoUsers() {
-  return demoAccounts.map((account) => ({
+  return listManagedAccounts().map((account) => ({
     email: account.email,
     name: account.name,
     role: account.role,
-    roles: account.roles ?? [account.role],
+    roles: account.roles?.length ? account.roles : [account.role],
     companyId: account.companyId,
   }));
 }
@@ -52,7 +51,7 @@ async function demoSessionUser(): Promise<AuthUser | null> {
   const store = await cookies();
   const id = store.get(DEMO_COOKIE)?.value;
   if (!id) return null;
-  return demoAccounts.find((account) => account.id === id) ?? null;
+  return findManagedAccountById(id);
 }
 
 /** Resolve identity: the dev demo session first, otherwise a verified Supabase Auth session. */

@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { addDays, asOfDate } from "@/lib/clock";
 import { apiFetch, ApiRequestError } from "@/lib/client-api";
 import { cn, formatDate } from "@/lib/utils";
 import type {
@@ -42,7 +43,7 @@ export default function MeetingsPage() {
   const [form, setForm] = useState({
     participantId: "",
     title: "1:1 meeting",
-    scheduledAt: "2026-03-22T11:00",
+    scheduledAt: "",
     type: "check_in",
     agenda: "",
   });
@@ -60,6 +61,7 @@ export default function MeetingsPage() {
           : {
               ...current,
               participantId: response.data.participants[0]?.id ?? "",
+              scheduledAt: current.scheduledAt || `${addDays(asOfDate(), 1)}T11:00`,
             },
       );
       setActionDraft((current) =>

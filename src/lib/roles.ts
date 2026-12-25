@@ -8,7 +8,24 @@ import {
   primaryRole,
   roleIdsOf,
 } from "@/lib/permissions/engine";
+import { canAccessPath } from "@/lib/permissions/routes";
 import type { AuthUser, UserRole } from "@/lib/types";
+
+/** Landing page for every role the person holds. The highest role is tried first, then any page they can open. */
+export function homePathForUser(user: { role: string; roles?: string[] }): string {
+  const roles = roleIdsOf(user);
+  const ranked = [...roles].sort(
+    (a, b) => (getRoleDefinition(b)?.rank ?? 0) - (getRoleDefinition(a)?.rank ?? 0),
+  );
+  for (const role of ranked) {
+    const path = homePathForRole(role);
+    if (canAccessPath(path, user)) return path;
+  }
+  for (const path of ["/dashboard", "/performance/kras", "/attendance", "/leave", "/documents", "/profile"]) {
+    if (canAccessPath(path, user)) return path;
+  }
+  return "/profile";
+}
 
 export function homePathForRole(role: UserRole | string): string {
   if (role === "super_admin") return "/companies";

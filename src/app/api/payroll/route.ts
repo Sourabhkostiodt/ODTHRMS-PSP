@@ -4,10 +4,11 @@ import { payrollAccess } from "@/lib/payroll-access";
 import {
   canReadPayslip,
   latestFor,
-  LATEST_PAY_MONTH,
+  latestPayMonth,
   payrollTotals,
   payslips,
 } from "@/lib/payroll";
+import { monthLabel } from "@/lib/clock";
 import { canAccessEmployee, companyProfileFor, isPlatformViewer, viewerCompanyId } from "@/lib/tenant";
 
 export async function GET(request: Request) {
@@ -37,12 +38,12 @@ export async function GET(request: Request) {
     latest: latestFor(auth.user.employeeId),
     totals: canSeeAll
       ? payrollTotals(
-          LATEST_PAY_MONTH,
+          latestPayMonth(),
           isPlatformViewer(auth.user) ? undefined : viewerCompanyId(auth.user),
         )
       : null,
     meta: {
-      note: "Payslips are processed for the February 2026 cycle. Figures follow the employee salary structure, with loss of pay applied where attendance was short.",
+      note: `Payslips are processed for the ${monthLabel(latestPayMonth())} cycle. Earlier months stay on file. Figures follow the employee salary structure, with loss of pay applied where attendance was short.`,
       currency: "INR",
       canSeeAll,
       canManageRuns: payrollAccess(auth.user).canView,

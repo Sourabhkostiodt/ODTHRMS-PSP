@@ -15,7 +15,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { apiFetch, ApiRequestError } from "@/lib/client-api";
-import { homePathForRole, roleLabel } from "@/lib/roles";
+import { homePathForUser, roleLabel } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 import type { AuthUser } from "@/lib/types";
 
@@ -151,7 +151,7 @@ function LoginForm() {
   const theme = PORTAL_THEMES[activeCompany?.slug ?? "default"] ?? PORTAL_THEMES.default;
 
   function goHome(user: AuthUser, homePath?: string) {
-    const fallback = homePathForRole(user.role);
+    const fallback = homePathForUser(user);
     const next = searchParams.get("next") || homePath || fallback;
     router.replace(next);
     router.refresh();

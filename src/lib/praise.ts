@@ -1,4 +1,5 @@
-import { DEMO_AS_OF, employees, findEmployee } from "@/lib/data";
+import { asOfDate } from "@/lib/clock";
+import { employees, findEmployee } from "@/lib/data";
 import { canAccessEmployee, tenantEmployees } from "@/lib/tenant";
 import type { AuthUser } from "@/lib/types";
 
@@ -182,7 +183,7 @@ export function createPraise(
     tag: input.tag?.trim() || self?.department || "Team",
     department: to.department,
     scope: input.scope === "department" ? "department" : "organization",
-    createdAt: `${DEMO_AS_OF}T${new Date().toISOString().slice(11, 19)}.000Z`,
+    createdAt: `${asOfDate()}T${new Date().toISOString().slice(11, 19)}.000Z`,
     likedBy: [],
     comments: [],
   };
@@ -212,7 +213,7 @@ export function addPraiseComment(viewer: AuthUser, id: string, body: string) {
     authorId: viewer.employeeId,
     authorName: viewer.name,
     body: text,
-    createdAt: `${DEMO_AS_OF}T${new Date().toISOString().slice(11, 19)}.000Z`,
+    createdAt: `${asOfDate()}T${new Date().toISOString().slice(11, 19)}.000Z`,
   });
   return row;
 }

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiFetch, ApiRequestError } from "@/lib/client-api";
+import { asOfDate } from "@/lib/clock";
 import { formatDate } from "@/lib/utils";
 import type { LeaveBalance, LeaveRequest, LeaveType } from "@/lib/types";
 
@@ -32,8 +33,8 @@ export default function LeavePage() {
   const [tab, setTab] = useState<"apply" | "mine" | "approve">("apply");
   const [form, setForm] = useState({
     type: "casual" as LeaveType,
-    from: "2026-03-25",
-    to: "2026-03-25",
+    from: asOfDate(),
+    to: asOfDate(),
     reason: "",
   });
   const [comments, setComments] = useState<Record<string, string>>({});

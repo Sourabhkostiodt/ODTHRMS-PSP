@@ -47,13 +47,11 @@ export function UserProfileMenu({
       .slice(0, 2)
       .toUpperCase();
 
-  const extraCount = Math.max(0, user.roles.length - 1);
-  const roleLine = [
-    settings.showPrimaryRole ? roleLabel(user.role) : null,
-    settings.showExtraRoleCount && extraCount > 0 ? `+${extraCount}` : null,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const assignedRoles = user.roles?.length ? user.roles : [user.role];
+  const roleLine =
+    settings.showPrimaryRole || settings.showAllRolesInProfile
+      ? assignedRoles.map((role) => roleLabel(role)).join(" + ")
+      : null;
   const showUsersAdmin = canManageUsers(roleIdsOf(user));
 
   async function handleSignOut() {

@@ -8,7 +8,7 @@ import { ErrorState, LoadingState } from "@/components/states";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { apiFetch, ApiRequestError } from "@/lib/client-api";
-import { TEAM_MONTH, shiftTeamMonth } from "@/lib/team-demo";
+import { shiftTeamMonth, teamMonth } from "@/lib/team-demo";
 import { cn, formatDate, fullName } from "@/lib/utils";
 
 type TeamPerson = {
@@ -124,7 +124,7 @@ const card =
   "rounded-2xl border border-slate-200 bg-white p-4 shadow-soft dark:border-slate-700 dark:bg-slate-900";
 
 export default function TeamPage() {
-  const [month, setMonth] = useState(TEAM_MONTH);
+  const [month, setMonth] = useState(teamMonth);
   const [data, setData] = useState<TeamResponse["data"] | null>(null);
   const [loading, setLoading] = useState(true);
   const [switching, setSwitching] = useState(false);

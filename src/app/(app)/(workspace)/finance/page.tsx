@@ -39,6 +39,14 @@ type FinanceResponse = {
       status: string;
       paymentDate: string;
     } | null;
+    payHistory: {
+      id: string;
+      payPeriod: string;
+      month: string;
+      netPay: number;
+      paymentDate: string;
+      status: string;
+    }[];
     statutory: {
       pf: { status: string; number: string | null; uan: string | null };
       esi: { status: "not_eligible" };
@@ -93,9 +101,17 @@ export default function FinancePage() {
       : data.identity.pan;
 
   const cycleLabel = data.payroll
-    ? data.payroll.month === "2026-02"
-      ? "01 Feb – 28 Feb"
-      : data.payroll.payPeriod
+    ? `${data.payroll.month}-01`.replace(
+        /^(\d{4})-(\d{2})-01$/,
+        (_, year: string, month: string) => {
+          const last = new Date(Date.UTC(Number(year), Number(month), 0)).getUTCDate();
+          const name = new Date(Date.UTC(Number(year), Number(month) - 1, 1)).toLocaleString("en-IN", {
+            month: "short",
+            timeZone: "UTC",
+          });
+          return `01 ${name} – ${String(last).padStart(2, "0")} ${name}`;
+        },
+      )
     : "—";
 
   return (
@@ -304,6 +320,25 @@ export default function FinancePage() {
               >
                 Open full payslip
               </Link>
+              {data.payHistory.length > 0 ? (
+                <ul className="mt-5 divide-y divide-slate-100 dark:divide-slate-800">
+                  {data.payHistory.map((slip) => (
+                    <li key={slip.id} className="flex items-center justify-between gap-3 py-3 text-sm">
+                      <span>
+                        <span className="block font-medium text-slate-900 dark:text-slate-100">
+                          {slip.payPeriod}
+                        </span>
+                        <span className="block text-xs text-slate-500 dark:text-slate-400">
+                          Paid {formatDate(slip.paymentDate)} · {slip.status}
+                        </span>
+                      </span>
+                      <span className="font-medium text-slate-900 dark:text-slate-100">
+                        {formatCurrency(slip.netPay)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </>
           ) : (
             <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">No payslip available.</p>
@@ -315,7 +350,7 @@ export default function FinancePage() {
         <section className={card}>
           <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Manage tax</h3>
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-            Tax declarations for FY 2025-26 stay with payroll. PAN {panDisplay} is linked to this
+            Tax declarations stay with payroll. PAN {panDisplay} is linked to this
             account. Professional tax is registered for {data.statutory.pt.state}.
           </p>
           <dl className="mt-4 grid gap-3 sm:grid-cols-2">

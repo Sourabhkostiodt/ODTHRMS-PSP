@@ -10,6 +10,7 @@ import {
 } from "@/lib/data";
 import { jsonError, jsonOk, requireUser, simulateLatency } from "@/lib/api";
 import { canAccessEmployee } from "@/lib/tenant";
+import { asOfDate, monthLabel, weekContaining } from "@/lib/clock";
 import type { AttendanceRequest, AuthUser } from "@/lib/types";
 
 function requestsFor(user: AuthUser) {
@@ -19,6 +20,42 @@ function requestsFor(user: AuthUser) {
     if (item.employeeId === user.employeeId) return true;
     return findEmployee(item.employeeId)?.managerId === user.employeeId;
   });
+}
+
+/** Same shape for load, clock actions, requests, and approvals. The page reads meta.asOf. */
+function attendancePayload(user: AuthUser, employeeId = user.employeeId) {
+  const summary = getAttendance(employeeId);
+  const today = asOfDate();
+  const weekRange = weekContaining(today);
+  const weekMonths = [...new Set([weekRange.start.slice(0, 7), weekRange.end.slice(0, 7)])];
+  const week = weekMonths
+    .flatMap((month) => getAttendance(employeeId, month).days)
+    .filter((day) => day.date >= weekRange.start && day.date <= weekRange.end)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const onTime =
+    summary.presentDays === 0
+      ? 0
+      : Math.round(
+          ((summary.presentDays - summary.lateDays) / Math.max(1, summary.presentDays)) * 100,
+        );
+  return {
+    data: summary,
+    clock: getClockSession(employeeId),
+    requests: requestsFor(user),
+    meta: {
+      monthLabel: monthLabel(summary.month),
+      timezone: "Asia/Kolkata",
+      asOf: today,
+      week,
+      stats: {
+        avgHours: summary.averageHours,
+        onTimeArrival: onTime,
+        presentDays: summary.presentDays,
+        lateDays: summary.lateDays,
+      },
+      canApprove: isAdminRole(user.role) || Boolean(findEmployee(user.employeeId)),
+    },
+  };
 }
 
 export async function GET(request: Request) {
@@ -39,33 +76,7 @@ export async function GET(request: Request) {
     return jsonError(403, "FORBIDDEN", "You can only view your own attendance.");
   }
 
-  const summary = getAttendance(employeeId);
-  const week = summary.days.filter((day) => day.date >= "2026-03-16" && day.date <= "2026-03-22");
-  const onTime =
-    summary.presentDays === 0
-      ? 0
-      : Math.round(
-          ((summary.presentDays - summary.lateDays) / Math.max(1, summary.presentDays)) * 100,
-        );
-
-  return jsonOk({
-    data: summary,
-    clock: getClockSession(employeeId),
-    requests: requestsFor(auth.user),
-    meta: {
-      monthLabel: "March 2026",
-      timezone: "Asia/Kolkata",
-      asOf: "2026-03-18",
-      week,
-      stats: {
-        avgHours: summary.averageHours,
-        onTimeArrival: onTime,
-        presentDays: summary.presentDays,
-        lateDays: summary.lateDays,
-      },
-      canApprove: isAdminRole(auth.user.role) || Boolean(findEmployee(auth.user.employeeId)),
-    },
-  });
+  return jsonOk(attendancePayload(auth.user, employeeId));
 }
 
 export async function POST(request: Request) {
@@ -86,22 +97,20 @@ export async function POST(request: Request) {
     if (body?.action === "request") {
       const created = submitAttendanceRequest({
         employeeId: auth.user.employeeId,
-        date: body.date ?? "2026-03-18",
+        date: body.date ?? asOfDate(),
         kind: body.kind ?? "regularization",
         note: body.note ?? "",
         requestedIn: body.requestedIn,
         requestedOut: body.requestedOut,
       });
       return jsonOk({
-        data: getAttendance(auth.user.employeeId),
-        clock: getClockSession(auth.user.employeeId),
-        requests: requestsFor(auth.user),
+        ...attendancePayload(auth.user),
         request: created,
         message: "Attendance request submitted.",
       });
     }
 
-    const result = clockAction(
+    clockAction(
       auth.user.employeeId,
       body?.action === "clock_out"
         ? "clock_out"
@@ -112,9 +121,7 @@ export async function POST(request: Request) {
             : "clock_in",
     );
     return jsonOk({
-      data: result.summary,
-      clock: result.session,
-      requests: requestsFor(auth.user),
+      ...attendancePayload(auth.user),
       message:
         body?.action === "clock_out"
           ? "Clocked out."
@@ -156,9 +163,7 @@ export async function PATCH(request: Request) {
       comment: body.comment,
     });
     return jsonOk({
-      data: getAttendance(auth.user.employeeId),
-      clock: getClockSession(auth.user.employeeId),
-      requests: requestsFor(auth.user),
+      ...attendancePayload(auth.user),
       request: updated,
       message: body.decision === "approved" ? "Attendance request approved." : "Attendance request rejected.",
     });

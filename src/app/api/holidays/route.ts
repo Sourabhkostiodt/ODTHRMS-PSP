@@ -1,4 +1,5 @@
-import { DEMO_AS_OF, holidays } from "@/lib/data";
+import { asOfDate } from "@/lib/clock";
+import { holidays } from "@/lib/data";
 import { jsonOk, requireUser, simulateLatency } from "@/lib/api";
 
 export async function GET() {
@@ -8,6 +9,6 @@ export async function GET() {
 
   return jsonOk({
     data: holidays,
-    meta: { asOf: DEMO_AS_OF },
+    meta: { asOf: asOfDate() },
   });
 }

@@ -1,40 +1,75 @@
 import { isAdminRole } from "@/lib/roles";
-import { employees, findEmployee } from "@/lib/data";
+import { employees, findEmployee, getAttendance, holidays } from "@/lib/data";
 import { canAccessEmployee } from "@/lib/tenant";
 import { compensationForMonth } from "@/lib/salary-structures";
+import { asOfDate, asOfMonth, daysInMonth, monthsThrough, shortMonthLabel } from "@/lib/clock";
 import type { AuthUser, Employee, PayrollTotals, Payslip } from "@/lib/types";
 
-const CYCLES = [
-  {
-    month: "2025-12",
-    payPeriod: "Dec 2025",
-    workingDays: 22,
-    paymentDate: "2025-12-31",
-  },
-  {
-    month: "2026-01",
-    payPeriod: "Jan 2026",
-    workingDays: 22,
-    paymentDate: "2026-01-31",
-  },
-  {
-    month: "2026-02",
-    payPeriod: "Feb 2026",
-    workingDays: 20,
-    paymentDate: "2026-02-27",
-  },
-] as const;
+/** First stored cycle. Later months are generated through the current month and kept. */
+export const FIRST_PAY_MONTH = "2025-12";
 
-export const LATEST_PAY_MONTH = "2026-02";
+type PayCycle = {
+  month: string;
+  payPeriod: string;
+  workingDays: number;
+  paymentDate: string;
+};
+
+function weekdayUtc(iso: string) {
+  const [year, month, day] = iso.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+}
+
+function workingDaysFor(month: string) {
+  const last = daysInMonth(month);
+  let count = 0;
+  for (let day = 1; day <= last; day += 1) {
+    const date = `${month}-${String(day).padStart(2, "0")}`;
+    const weekday = weekdayUtc(date);
+    if (weekday === 0 || weekday === 6) continue;
+    if (holidays.some((item) => item.date === date && item.type !== "optional")) continue;
+    count += 1;
+  }
+  return count;
+}
+
+function cycles(): PayCycle[] {
+  return monthsThrough(FIRST_PAY_MONTH, asOfMonth()).map((month) => {
+    const last = String(daysInMonth(month)).padStart(2, "0");
+    return {
+      month,
+      payPeriod: shortMonthLabel(month),
+      workingDays: workingDaysFor(month),
+      paymentDate: month === "2026-02" ? "2026-02-27" : `${month}-${last}`,
+    };
+  });
+}
+
+/** Latest payslip month. Always the real current month. */
+export function latestPayMonth() {
+  return asOfMonth();
+}
+
+/** @deprecated Use latestPayMonth(). Snapshot kept for older imports during the calendar switch. */
+export const LATEST_PAY_MONTH = asOfMonth();
 
 function attendanceFor(employeeId: string, month: string, workingDays: number) {
+  // February 2026 keeps the original demo loss-of-pay so that closed cycle does not change.
   if (employeeId === "emp-004" && month === "2026-02") {
     return { paidDays: 18, lopDays: 2 };
   }
-  return { paidDays: workingDays, lopDays: 0 };
+  const summary = getAttendance(employeeId, month);
+  const today = asOfDate();
+  const counted = summary.days.filter((day) => month < asOfMonth() || day.date <= today);
+  const lopDays =
+    counted.filter((day) => day.status === "absent").length +
+    counted.filter((day) => day.status === "half_day").length * 0.5;
+  const paidDays = Math.max(0, Math.round((workingDays - lopDays) * 10) / 10);
+  return { paidDays, lopDays };
 }
 
 function prorate(amount: number, paidDays: number, workingDays: number) {
+  if (workingDays <= 0) return 0;
   return Math.round((amount * paidDays) / workingDays);
 }
 
@@ -51,7 +86,7 @@ function openingYtd(employee: Employee): Payslip["ytd"] {
 
 function buildSlip(
   employee: Employee,
-  cycle: (typeof CYCLES)[number],
+  cycle: PayCycle,
   ytd: Payslip["ytd"],
 ): { slip: Payslip; ytd: Payslip["ytd"] } {
   const { paidDays, lopDays } = attendanceFor(
@@ -124,10 +159,11 @@ function buildSlip(
 }
 
 function buildPayslips(): Payslip[] {
+  const payCycles = cycles();
   return employees
     .flatMap((employee) => {
       let ytd = openingYtd(employee);
-      return CYCLES.map((cycle) => {
+      return payCycles.map((cycle) => {
         const built = buildSlip(employee, cycle, ytd);
         ytd = built.ytd;
         return built.slip;
@@ -147,17 +183,22 @@ export function getPayslip(id: string) {
   return payslips.find((slip) => slip.id === id) ?? null;
 }
 
+export function slipsFor(employeeId: string) {
+  return payslips
+    .filter((slip) => slip.employeeId === employeeId)
+    .sort((a, b) => b.month.localeCompare(a.month));
+}
+
 export function latestFor(employeeId: string) {
+  const month = latestPayMonth();
   return (
-    payslips.find(
-      (slip) => slip.employeeId === employeeId && slip.month === LATEST_PAY_MONTH,
-    ) ??
+    payslips.find((slip) => slip.employeeId === employeeId && slip.month === month) ??
     payslips.find((slip) => slip.employeeId === employeeId) ??
     null
   );
 }
 
-export function payrollTotals(month = LATEST_PAY_MONTH, companyId?: string): PayrollTotals {
+export function payrollTotals(month = latestPayMonth(), companyId?: string): PayrollTotals {
   const rows = payslips.filter(
     (slip) =>
       slip.month === month &&
@@ -165,7 +206,7 @@ export function payrollTotals(month = LATEST_PAY_MONTH, companyId?: string): Pay
   );
   return {
     month,
-    payPeriod: rows[0]?.payPeriod ?? month,
+    payPeriod: rows[0]?.payPeriod ?? shortMonthLabel(month),
     employees: rows.length,
     gross: rows.reduce((sum, slip) => sum + slip.grossPay, 0),
     deductions: rows.reduce((sum, slip) => sum + slip.deductions, 0),

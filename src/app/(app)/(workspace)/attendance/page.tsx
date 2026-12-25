@@ -53,7 +53,7 @@ export default function AttendancePage() {
   const [hour24, setHour24] = useState(true);
   const [now, setNow] = useState("09:42:00");
   const [requestForm, setRequestForm] = useState({
-    date: "2026-03-17",
+    date: "",
     kind: "missing_punch" as AttendanceRequest["kind"],
     note: "",
     requestedIn: "09:30",
@@ -67,6 +67,10 @@ export default function AttendancePage() {
     try {
       const response = await apiFetch<AttendancePayload>("/api/attendance");
       setData(response);
+      setRequestForm((current) => ({
+        ...current,
+        date: current.date || response.meta?.asOf || "",
+      }));
     } catch (err) {
       setError(err instanceof ApiRequestError ? err.message : "Failed to load attendance.");
     } finally {
@@ -154,15 +158,15 @@ export default function AttendancePage() {
   }
 
   if (loading) return <LoadingState label="Loading attendance…" />;
-  if (error || !data) {
+  if (error || !data?.data?.days || !data.meta) {
     return <ErrorState message={error ?? "Could not load attendance."} onRetry={load} />;
   }
 
   const today = data.data.days.find((day) => day.date === data.meta.asOf);
-  const weekDays = data.meta.week.length
+  const weekDays = data.meta.week?.length
     ? data.meta.week
-    : data.data.days.filter((day) => day.date >= "2026-03-16" && day.date <= "2026-03-22");
-  const clockedIn = Boolean(data.clock.checkIn && !data.clock.checkOut);
+    : data.data.days.filter((day) => day.date === data.meta.asOf);
+  const clockedIn = Boolean(data.clock?.checkIn && !data.clock?.checkOut);
 
   return (
     <WorkspacePage
@@ -249,7 +253,14 @@ export default function AttendancePage() {
           <p className="font-mono text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
             {formatClock(now, hour24) ?? now}
           </p>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Wed, 18 Mar 2026 · Demo day</p>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            {new Intl.DateTimeFormat("en-IN", {
+              weekday: "short",
+              day: "numeric",
+              month: "short",
+              year: "numeric",
+            }).format(new Date(`${data.meta.asOf}T12:00:00`))}
+          </p>
           <div className="mt-4 grid grid-cols-2 gap-2">
             <ActionButton
               icon={<Globe2 className="h-4 w-4" />}

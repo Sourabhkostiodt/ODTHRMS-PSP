@@ -1,6 +1,7 @@
 import { isAdminRole } from "@/lib/roles";
 import { canAccessEmployee, tenantEmployees } from "@/lib/tenant";
-import { DEMO_AS_OF, employees, findEmployee } from "@/lib/data";
+import { asOfDate } from "@/lib/clock";
+import { employees, findEmployee } from "@/lib/data";
 import type { AuthUser } from "@/lib/types";
 
 export type DocumentStatus = "pending" | "approved" | "rejected";
@@ -457,10 +458,10 @@ export function uploadDocument(
     uploadedById: viewer.employeeId,
     uploadedByName: viewer.name,
     uploadedByRole: viewer.role,
-    uploadedAt: DEMO_AS_OF,
+    uploadedAt: asOfDate(),
     reviewedById: isAdminRole(viewer.role) ? viewer.employeeId : null,
     reviewedByName: isAdminRole(viewer.role) ? viewer.name : null,
-    reviewedAt: isAdminRole(viewer.role) ? DEMO_AS_OF : null,
+    reviewedAt: isAdminRole(viewer.role) ? asOfDate() : null,
     reviewNote: isAdminRole(viewer.role) ? "Uploaded by HR" : "",
   });
 
@@ -478,7 +479,7 @@ export function reviewDocument(
   row.status = input.status;
   row.reviewedById = viewer.employeeId;
   row.reviewedByName = viewer.name;
-  row.reviewedAt = DEMO_AS_OF;
+  row.reviewedAt = asOfDate();
   row.reviewNote =
     input.note?.trim() ||
     (input.status === "approved" ? "Approved by HR" : "Needs a clearer scan");

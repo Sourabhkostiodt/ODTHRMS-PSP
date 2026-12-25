@@ -135,7 +135,7 @@ export function PayslipSheet({
         <p>
           Credited to {slip.bankName} {slip.accountMasked} · {slip.ifsc}
         </p>
-        <p>Computer-generated payslip. Year-to-date is FY 2025-26 through this month.</p>
+        <p>Computer-generated payslip. Year-to-date is {fiscalYearLabel(slip.month)} through this month.</p>
       </footer>
     </article>
   );
@@ -148,6 +148,12 @@ function Item({ label, value }: { label: string; value: string }) {
       <dd className="slip-strong mt-0.5 font-medium">{value}</dd>
     </div>
   );
+}
+
+function fiscalYearLabel(month: string) {
+  const [year, mon] = month.split("-").map(Number);
+  const start = mon >= 4 ? year : year - 1;
+  return `FY ${start}-${String(start + 1).slice(-2)}`;
 }
 
 function Ytd({ label, value }: { label: string; value: string }) {
