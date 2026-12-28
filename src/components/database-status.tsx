@@ -53,8 +53,8 @@ export function DatabaseStatus({ compact = false }: { readonly compact?: boolean
     label = "Local SQLite";
     detail = "Local development storage is active; data is not connected to Supabase.";
   } else if (health?.status === "not_configured") {
-    label = "Database not configured";
-    detail = "DATABASE_URL is missing in the deployment environment.";
+    label = "Demo storage";
+    detail = "Temporary demo storage is active. Changes reset when the server restarts.";
   }
 
   return (

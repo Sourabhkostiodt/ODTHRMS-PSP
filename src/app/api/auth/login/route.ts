@@ -20,7 +20,7 @@ export async function POST(request: Request) {
     return jsonError(400, "VALIDATION_ERROR", "Email and password are required.");
   }
 
-  // Local development demo accounts (password "password"). Disabled outside `next dev`.
+  // Demo accounts (password "password") while demo login is enabled.
   const demoUser = resolveDemoLogin(email, password);
   if (demoUser) {
     const response = await jsonOk({

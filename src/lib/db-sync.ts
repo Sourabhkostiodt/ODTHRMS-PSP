@@ -573,8 +573,8 @@ export async function ensureDatabase() {
     return;
   }
   if (hydration) return hydration;
-  if (process.env.VERCEL && !process.env.DATABASE_URL) {
-    throw new Error("DATABASE_URL is required in Vercel; refusing to fall back to ephemeral SQLite.");
+  if (process.env.VERCEL && !process.env.DATABASE_URL && process.env.DISABLE_DEMO_LOGIN === "true") {
+    throw new Error("DATABASE_URL is required in Vercel when demo mode is disabled.");
   }
 
   hydration = (async () => {

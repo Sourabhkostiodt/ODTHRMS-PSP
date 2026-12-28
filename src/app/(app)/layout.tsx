@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { AppShell } from "@/components/app-shell";
 import { findEmployee } from "@/lib/data";
 import { ensureDatabase } from "@/lib/db-sync";
@@ -9,6 +10,8 @@ export default async function AuthenticatedLayout({
 }: {
   readonly children: React.ReactNode;
 }) {
+  // Session and HR data are per request, so never prerender this layout.
+  await connection();
   await ensureDatabase();
   const user = await getSessionUser();
   if (!user) {

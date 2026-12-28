@@ -9,7 +9,7 @@ export const API_GROUPS = [
         method: "POST",
         path: "/api/auth/login",
         auth: "Public",
-        summary: "Sign in. Local demo accounts work only in next dev.",
+        summary: "Sign in. Demo accounts work in next dev and in deployments without Supabase.",
         request: { email: "saji.temre@orangedatatech.com", password: "password" },
         response: {
           user: { id: "user-…", email: "…", role: "company_admin", roles: ["company_admin"], companyId: "co-odt", employeeId: "emp-020" },
@@ -21,8 +21,8 @@ export const API_GROUPS = [
       {
         method: "GET",
         path: "/api/auth/demo-users",
-        auth: "Public in next dev",
-        summary: "Quick-pick list for the login page. Empty outside local development.",
+        auth: "Public",
+        summary: "Quick-pick list for the login page. Empty when demo login is off.",
         request: null,
         response: { enabled: true, password: "password", users: [{ email: "…", name: "…", role: "…" }] },
         errors: [],
@@ -657,7 +657,7 @@ export const API_GROUPS = [
         method: "GET",
         path: "/api/health/database",
         auth: "Public",
-        summary: "Reports SQLite local mode or Supabase Postgres connectivity.",
+        summary: "Reports SQLite local mode, Vercel demo storage, or Supabase Postgres connectivity.",
         request: null,
         response: { status: "local_mode", source: "sqlite", authConfigured: false },
         errors: ["503 unavailable"],

@@ -9,7 +9,7 @@ The initial PostgreSQL schema is in `migrations/20261218000100_initial_schema.sq
 3. Set the Supabase **transaction pooler** connection string as `DATABASE_URL` in local `.env.local` and Vercel Project → Settings → Environment Variables. Keep it server-only; never use a `NEXT_PUBLIC_` prefix or commit the real value. The app expects the private server Postgres connection, not the public anon key.
 4. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from Supabase Project → Connect/API Keys to local `.env.local` and Vercel. The publishable key is okay to expose; do not use or expose a secret/service-role key.
 5. Apply `migrations/20261218000300_auth_profiles.sql` in the SQL Editor. Enable email confirmation in Supabase Auth settings. Accounts must already exist in `user_accounts` and `user_roles` before users activate them.
-6. Configure the same three variables in Vercel for Production, Preview, and Development, then redeploy. A Vercel deployment without `DATABASE_URL` intentionally fails rather than falling back to temporary SQLite.
+6. Configure the same three variables in Vercel for Production, Preview, and Development, then redeploy. A Vercel deployment without `DATABASE_URL` runs in demo mode on temporary SQLite. Set `DISABLE_DEMO_LOGIN=true` to make that deployment fail instead.
 7. Imported demo users do not yet have Supabase Auth passwords. Each matching account must use “Activate an existing HRMS account” and confirm its email before signing in.
 
 ## Important status

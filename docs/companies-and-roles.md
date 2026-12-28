@@ -4,7 +4,7 @@ Every company is its own tenant. **Roles decide what a person may do; the compan
 
 ## Demo companies and logins
 
-Local dev only (`next dev`). Password for every demo login is shown on the login page (`password`). Pick the company with `?company=<slug>` on the login URL, or use the quick-pick list.
+Demo mode: `next dev`, or any deployment without Supabase configured. Password for every demo login is shown on the login page (`password`). Pick the company with `?company=<slug>` on the login URL, or use the quick-pick list.
 
 | Company | Slug | Domain |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ Every person has their own employee record, so they appear in the company's empl
 
 ## Logins created in Users & roles
 
-Creating a user also creates their sign-in. In local development they sign in with the work email and password `password`, and they appear in the login page quick-pick list. The menu, pages and actions use **every** assigned role together: Employee + Performance Manager sees employee self-service and the performance pages. A page outside those roles shows "This page is not part of your roles". The sidebar and profile menu list every assigned role.
+Creating a user also creates their sign-in. In demo mode they sign in with the work email and password `password`, and they appear in the login page quick-pick list. The menu, pages and actions use **every** assigned role together: Employee + Performance Manager sees employee self-service and the performance pages. A page outside those roles shows "This page is not part of your roles". The sidebar and profile menu list every assigned role.
 
 ## IT equipment
 

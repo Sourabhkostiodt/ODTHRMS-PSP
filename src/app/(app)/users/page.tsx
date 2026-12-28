@@ -544,7 +544,7 @@ export default function UsersPage() {
                     />
                   </Field>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    This email is their login. In local development the password is “password”. If you assign two roles, they see the pages of both.
+                    This email is their login. In demo mode the password is “password”. If you assign two roles, they see the pages of both.
                   </p>
                   <Field label="Mobile number">
                     <Input

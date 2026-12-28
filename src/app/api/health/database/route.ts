@@ -10,7 +10,7 @@ export async function GET() {
     return NextResponse.json(
       {
         status: process.env.VERCEL ? "not_configured" : "local_mode",
-        source: process.env.VERCEL ? "none" : "sqlite",
+        source: "sqlite",
         authConfigured: Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY),
       },
       { headers },

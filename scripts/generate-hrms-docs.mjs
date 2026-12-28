@@ -277,14 +277,14 @@ function signInFlowDiagram() {
     ${svgArrow(id, 300, 44, 300, 58)}
     ${svgRect(185, 58, 230, 38, "Load portal branding", "Optional ?company= loads portal API")}
     ${svgArrow(id, 300, 96, 300, 110)}
-    ${svgDiamond(300, 148, 168, 64, "Local next dev?")}
+    ${svgDiamond(300, 148, 168, 64, "Demo login on?")}
     ${svgPath(id, "M216,148 H86 V184", "Yes", 124, 140)}
     ${svgRect(12, 184, 148, 34, "Show demo users", "GET demo-users")}
     ${svgJoin("M86,218 V240 H300")}
     ${svgArrow(id, 300, 180, 300, 240, "No")}
     ${svgRect(185, 240, 230, 36, "Enter email and password", "Or pick a demo account")}
     ${svgArrow(id, 300, 276, 300, 290)}
-    ${svgRect(185, 290, 230, 36, "POST /api/auth/login", "Demo login works only in next dev")}
+    ${svgRect(185, 290, 230, 36, "POST /api/auth/login", "Demo or Supabase credentials")}
     ${svgArrow(id, 300, 326, 300, 340)}
     ${svgDiamond(300, 378, 172, 64, "Credentials valid?")}
     ${svgPath(id, "M214,378 H86 V414", "No", 124, 370)}

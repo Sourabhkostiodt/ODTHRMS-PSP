@@ -6,16 +6,18 @@ import { isSupabaseAuthConfigured } from "@/lib/supabase/server";
 import type { AuthUser } from "@/lib/types";
 
 /**
- * Local-development demo login (the original "pick a user, password = password" flow).
+ * Demo login (the original "pick a user, password = password" flow).
  *
- * Only active when NODE_ENV is "development", so it can never run in a production build.
- * Set DISABLE_DEMO_LOGIN=true in .env.local to turn it off locally too.
+ * Active in `next dev`, and in production builds that have neither Supabase Auth
+ * nor DATABASE_URL configured. Set DISABLE_DEMO_LOGIN=true to turn it off.
  */
 export const DEMO_COOKIE = "hrms_demo_session";
 export const DEMO_PASSWORD = "password";
 
 export function isDemoLoginEnabled() {
-  return process.env.NODE_ENV === "development" && process.env.DISABLE_DEMO_LOGIN !== "true";
+  if (process.env.DISABLE_DEMO_LOGIN === "true") return false;
+  if (process.env.NODE_ENV === "development") return true;
+  return !process.env.DATABASE_URL && !isSupabaseAuthConfigured();
 }
 
 export function resolveDemoLogin(email: string, password: string): AuthUser | null {
@@ -26,6 +28,7 @@ export function resolveDemoLogin(email: string, password: string): AuthUser | nu
 export function setDemoSessionCookie(response: NextResponse, user: AuthUser) {
   response.cookies.set(DEMO_COOKIE, user.id, {
     httpOnly: true,
+    secure: Boolean(process.env.VERCEL),
     sameSite: "lax",
     path: "/",
     maxAge: 60 * 60 * 24 * 7,
@@ -54,7 +57,7 @@ async function demoSessionUser(): Promise<AuthUser | null> {
   return findManagedAccountById(id);
 }
 
-/** Resolve identity: the dev demo session first, otherwise a verified Supabase Auth session. */
+/** Resolve identity: the demo session first, otherwise a verified Supabase Auth session. */
 export async function getSessionUser(): Promise<AuthUser | null> {
   const demo = await demoSessionUser();
   if (demo) return demo;

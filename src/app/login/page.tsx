@@ -533,7 +533,7 @@ function LoginForm() {
               <div className="mt-4 border-t border-white/10 pt-4">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-[10px] uppercase tracking-[0.14em] text-white/40">
-                    Demo users (local dev)
+                    Demo users
                   </p>
                   <p className="text-[11px] text-white/45">
                     Password: <span className="font-medium text-white/80">{demo.password}</span>
