@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { FormEvent, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
 import { EmptyState, ErrorState, LoadingState } from "@/components/states";
 import { WorkspacePage } from "@/components/workspace-page";
 import { Badge } from "@/components/ui/badge";
@@ -18,21 +19,37 @@ type LeavePayload = {
   mine: LeaveRequest[];
   team: LeaveRequest[];
   pendingForMe: LeaveRequest[];
-  meta: { pendingCount: number; canApprove?: boolean };
+  decided: LeaveRequest[];
+  meta: { pendingCount: number; canApply: boolean; canApprove: boolean };
+  request?: LeaveRequest;
   message?: string;
 };
+
+type LeaveTab = "apply" | "mine" | "approve";
+type Notice = { kind: "success" | "error"; text: string };
+
+const RECENT_DECISIONS = 10;
 
 const card =
   "rounded-2xl border border-slate-200 bg-white p-4 shadow-soft dark:border-slate-800 dark:bg-slate-900";
 
 export default function LeavePage() {
+  return (
+    <Suspense fallback={<LoadingState label="Loading leave…" />}>
+      <LeaveContent />
+    </Suspense>
+  );
+}
+
+function LeaveContent() {
+  const requestedTab = useSearchParams().get("tab");
   const [data, setData] = useState<LeavePayload | null>(null);
   const [holidays, setHolidays] = useState<Holiday[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-  const [tab, setTab] = useState<"apply" | "mine" | "approve">("apply");
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const noticeRef = useRef<HTMLParagraphElement>(null);
   const [form, setForm] = useState({
     type: "casual" as LeaveType,
     from: asOfDate(),
@@ -72,6 +89,36 @@ export default function LeavePage() {
     void load();
   }, [load]);
 
+  /** Pick up requests and decisions made by other people without replacing the page. */
+  const refresh = useCallback(async () => {
+    try {
+      setData(await apiFetch<LeavePayload>("/api/leave?scope=all"));
+    } catch {
+      // Keep the current list; the next action reports any problem.
+    }
+  }, []);
+
+  useEffect(() => {
+    const onFocus = () => void refresh();
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [refresh]);
+
+  // The buttons can sit below the message, so bring each new message into view.
+  useEffect(() => {
+    if (notice) noticeRef.current?.scrollIntoView({ block: "nearest" });
+  }, [notice]);
+
+  function openTab(next: LeaveTab) {
+    window.history.replaceState(null, "", `/leave?tab=${next}`);
+  }
+
+  function selectTab(next: LeaveTab) {
+    setNotice(null);
+    openTab(next);
+    void refresh();
+  }
+
   const daysPreview = useMemo(
     () => countLeaveWorkingDays(form.from, form.to, holidays),
     [form.from, form.to, holidays],
@@ -88,11 +135,17 @@ export default function LeavePage() {
       });
       setData(response);
       setForm((current) => ({ ...current, reason: "" }));
-      setTab("mine");
-      setNotice(response.message ?? "Leave request submitted.");
+      openTab("mine");
+      setNotice({
+        kind: "success",
+        text: `${response.message ?? "Leave request submitted."} Waiting on ${response.request?.approverName ?? "your approver"}.`,
+      });
       refreshNotifications();
     } catch (err) {
-      setNotice(err instanceof ApiRequestError ? err.message : "Could not apply leave.");
+      setNotice({
+        kind: "error",
+        text: err instanceof ApiRequestError ? err.message : "Could not apply leave.",
+      });
     } finally {
       setBusy(false);
     }
@@ -111,10 +164,15 @@ export default function LeavePage() {
         }),
       });
       setData(response);
-      setNotice(response.message ?? "Leave updated.");
+      setComments((current) => ({ ...current, [requestId]: "" }));
+      setNotice({ kind: "success", text: response.message ?? "Leave updated." });
       refreshNotifications();
     } catch (err) {
-      setNotice(err instanceof ApiRequestError ? err.message : "Could not update leave.");
+      setNotice({
+        kind: "error",
+        text: err instanceof ApiRequestError ? err.message : "Could not update leave.",
+      });
+      void refresh();
     } finally {
       setBusy(false);
     }
@@ -123,80 +181,52 @@ export default function LeavePage() {
   if (loading) return <LoadingState label="Loading leave…" />;
   if (error || !data) return <ErrorState message={error ?? "Could not load leave."} onRetry={load} />;
 
-  const list =
-    tab === "mine" ? data.mine : tab === "approve" ? data.pendingForMe : data.mine;
-  const casualLeft = data.balances.find((row) => row.type === "Casual leave")?.remaining ?? 0;
-  const pendingMine = data.mine.filter((row) => row.status === "pending").length;
+  const tabs: { id: LeaveTab; label: string }[] = [
+    ...(data.meta.canApply ? [{ id: "apply" as const, label: "Apply leave" }] : []),
+    { id: "mine", label: "My requests" },
+    ...(data.meta.canApprove
+      ? [{ id: "approve" as const, label: `Approvals (${data.meta.pendingCount})` }]
+      : []),
+  ];
+  const tab = tabs.find((item) => item.id === requestedTab)?.id ?? tabs[0].id;
+  const list = tab === "approve" ? data.pendingForMe : data.mine;
+  const intro = data.meta.canApprove
+    ? "Apply for time off, track balances, and approve team requests."
+    : "Apply for time off and track your balances and requests.";
 
   return (
     <WorkspacePage
       title="Leave"
-      description="Apply for time off, track balances, and approve team requests."
-      hero={{
-        variant: "leave",
-        badge: "Time off",
-        kicker: "Balances",
-        title: "Plan leave with clear balances",
-        description: "Apply for time off, track balances, and approve team requests in one place.",
-        stats: [
-          { label: "Casual left", value: casualLeft },
-          { label: "My pending", value: pendingMine },
-          { label: "To approve", value: data.meta.pendingCount },
-        ],
-        artStats: data.balances.map((row) => ({
-          label: row.type,
-          value: row.remaining,
-        })),
-      }}
-      action={
-        <div className="flex flex-wrap gap-2">
-          <TabButton active={tab === "apply"} onClick={() => setTab("apply")}>
-            Apply leave
-          </TabButton>
-          <TabButton active={tab === "mine"} onClick={() => setTab("mine")}>
-            My requests
-          </TabButton>
-          <TabButton active={tab === "approve"} onClick={() => setTab("approve")}>
-            Approvals ({data.meta.pendingCount})
-          </TabButton>
-        </div>
-      }
+      description={intro}
     >
+      <div role="tablist" aria-label="Leave sections" className="flex flex-wrap gap-2">
+        {tabs.map((item) => (
+          <TabButton key={item.id} active={tab === item.id} onClick={() => selectTab(item.id)}>
+            {item.label}
+          </TabButton>
+        ))}
+      </div>
+
       {notice ? (
-        <p className="mb-4 rounded-xl bg-orange-50 px-3 py-2 text-sm text-orange-900 dark:bg-orange-950/60 dark:text-orange-100">
-          {notice}
+        <p
+          ref={noticeRef}
+          role={notice.kind === "error" ? "alert" : "status"}
+          className={
+            notice.kind === "error"
+              ? "mt-3 scroll-mt-36 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-900 dark:bg-rose-950/60 dark:text-rose-100"
+              : "mt-3 scroll-mt-36 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-100"
+          }
+        >
+          {notice.text}
         </p>
       ) : null}
-
-      <div className="grid gap-3 sm:grid-cols-3">
-        {data.balances.map((balance) => {
-          const usedShare = Math.min(100, Math.round((balance.used / balance.entitled) * 100));
-          return (
-            <div key={balance.type} className={card}>
-              <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{balance.type}</p>
-              <p className="mt-2 text-3xl font-semibold text-slate-900 dark:text-slate-100">
-                {balance.remaining}
-                <span className="ml-1 text-base font-medium text-slate-500 dark:text-slate-400">left</span>
-              </p>
-              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                {balance.used} used of {balance.entitled}
-                {balance.remaining < balance.entitled - balance.used
-                  ? ` · ${balance.entitled - balance.used - balance.remaining} pending`
-                  : ""}
-              </p>
-              <div className="mt-3 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800">
-                <div className="h-1.5 rounded-full bg-orange-700" style={{ width: `${usedShare}%` }} />
-              </div>
-            </div>
-          );
-        })}
-      </div>
 
       {tab === "apply" ? (
         <form onSubmit={submit} className={`mt-4 grid gap-3 md:grid-cols-2 ${card}`}>
           <div className="space-y-1.5">
-            <Label>Leave type</Label>
+            <Label htmlFor="leave-type">Leave type</Label>
             <select
+              id="leave-type"
               value={form.type}
               onChange={(event) => setForm({ ...form, type: event.target.value as LeaveType })}
               className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
@@ -214,17 +244,22 @@ export default function LeavePage() {
             </p>
           </div>
           <div className="space-y-1.5">
-            <Label>From</Label>
+            <Label htmlFor="leave-from">From</Label>
             <Input
+              id="leave-from"
               type="date"
               value={form.from}
-              onChange={(event) => setForm({ ...form, from: event.target.value })}
+              onChange={(event) => {
+                const from = event.target.value;
+                setForm({ ...form, from, to: form.to < from ? from : form.to });
+              }}
               required
             />
           </div>
           <div className="space-y-1.5">
-            <Label>To</Label>
+            <Label htmlFor="leave-to">To</Label>
             <Input
+              id="leave-to"
               type="date"
               value={form.to}
               min={form.from}
@@ -233,12 +268,14 @@ export default function LeavePage() {
             />
           </div>
           <div className="space-y-1.5 md:col-span-2">
-            <Label>Reason</Label>
+            <Label htmlFor="leave-reason">Reason</Label>
             <textarea
+              id="leave-reason"
               value={form.reason}
               onChange={(event) => setForm({ ...form, reason: event.target.value })}
               rows={3}
               required
+              minLength={5}
               placeholder="Why do you need this leave?"
               className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
             />
@@ -259,7 +296,9 @@ export default function LeavePage() {
               description={
                 tab === "approve"
                   ? "When someone on your team applies, their request shows up here."
-                  : "Apply leave to see it in this list."
+                  : data.meta.canApply
+                    ? "Apply leave to see it in this list."
+                    : "Your roles are read-only here, so there is nothing to apply for."
               }
             />
           ) : (
@@ -343,6 +382,54 @@ export default function LeavePage() {
           )}
         </section>
       ) : null}
+
+      {tab === "approve" && data.decided.length > 0 ? (
+        <section className={`mt-4 ${card}`}>
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Recent decisions</h3>
+          <ul className="mt-2 divide-y divide-slate-100 dark:divide-slate-800">
+            {data.decided.slice(0, RECENT_DECISIONS).map((item) => (
+              <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
+                <div className="min-w-0">
+                  <p className="font-medium text-slate-900 dark:text-slate-100">{item.employeeName}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    <span className="capitalize">{item.type}</span> leave · {formatDate(item.from)}
+                    {item.from !== item.to ? ` → ${formatDate(item.to)}` : ""}
+                    {item.status === "cancelled" ? "" : ` · by ${item.approverName}`}
+                    {item.approverComment ? ` — ${item.approverComment}` : ""}
+                  </p>
+                </div>
+                <Badge variant={item.status === "approved" ? "success" : "danger"}>{item.status}</Badge>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+        {data.balances.map((balance) => {
+          const usedShare = balance.entitled
+            ? Math.min(100, Math.round((balance.used / balance.entitled) * 100))
+            : 0;
+          return (
+            <div key={balance.type} className={card}>
+              <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{balance.type}</p>
+              <p className="mt-2 text-3xl font-semibold text-slate-900 dark:text-slate-100">
+                {balance.remaining}
+                <span className="ml-1 text-base font-medium text-slate-500 dark:text-slate-400">left</span>
+              </p>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+                {balance.used} used of {balance.entitled}
+                {balance.remaining < balance.entitled - balance.used
+                  ? ` · ${balance.entitled - balance.used - balance.remaining} pending`
+                  : ""}
+              </p>
+              <div className="mt-3 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800">
+                <div className="h-1.5 rounded-full bg-orange-700" style={{ width: `${usedShare}%` }} />
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </WorkspacePage>
   );
 }
@@ -359,11 +446,13 @@ function TabButton({
   return (
     <button
       type="button"
+      role="tab"
+      aria-selected={active}
       onClick={onClick}
       className={
         active
-          ? "rounded-full bg-orange-800 px-3 py-1.5 text-xs font-medium text-white dark:bg-orange-700"
-          : "rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+          ? "rounded-full border border-orange-800 bg-orange-800 px-4 py-2 text-sm font-medium text-white dark:border-orange-700 dark:bg-orange-700"
+          : "rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
       }
     >
       {children}

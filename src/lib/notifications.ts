@@ -2,7 +2,7 @@ import { asOfDate } from "@/lib/clock";
 import { attendanceRequests, findEmployee, holidaysForCompany, leaveRequests } from "@/lib/data";
 import { listManagedDocuments } from "@/lib/documents";
 import { companyServiceEnabled } from "@/lib/platform";
-import { canDecideLeave } from "@/lib/leave-access";
+import { canDecideLeave, leaveApproverName } from "@/lib/leave-access";
 import { canManageCompanyAssets, listModuleAssetUpdates, listModuleExpenses, listModuleOnboarding, listModuleTickets } from "@/lib/modules";
 import { latestFor } from "@/lib/payroll";
 import {
@@ -113,19 +113,15 @@ function fromLeaveLive(user: AuthUser): Omit<AppNotification, "unread">[] {
   for (const request of leaveRequests) {
     if (!canAccessEmployee(user, request.employeeId)) continue;
     const own = request.employeeId === user.employeeId;
-    const approver =
-      !own &&
-      (canDecideLeave(user, request.employeeId) ||
-        request.approverId === user.employeeId ||
-        isManagerOf(user, request.employeeId));
+    const approver = canDecideLeave(user, request.employeeId);
 
     if (request.status === "pending" && own) {
       items.push({
         id: `leave-submitted-${request.id}`,
         kind: "leave_decision",
         title: "Leave request submitted",
-        body: `Your ${request.type} leave (${request.from} → ${request.to}) is waiting on ${request.approverName}.`,
-        href: "/leave",
+        body: `Your ${request.type} leave (${request.from} → ${request.to}) is waiting on ${leaveApproverName(request)}.`,
+        href: "/leave?tab=mine",
         createdAt: request.submittedAt,
         audienceUserId: user.id,
         companyId: user.companyId,
@@ -138,7 +134,7 @@ function fromLeaveLive(user: AuthUser): Omit<AppNotification, "unread">[] {
         kind: "leave_approval",
         title: `Leave approval · ${request.employeeName}`,
         body: `${request.type} leave ${request.from} → ${request.to} (${request.days} day${request.days === 1 ? "" : "s"}). ${request.reason.slice(0, 90)}`,
-        href: "/leave",
+        href: "/leave?tab=approve",
         createdAt: request.submittedAt,
         audienceUserId: user.id,
         companyId: user.companyId,
@@ -155,7 +151,7 @@ function fromLeaveLive(user: AuthUser): Omit<AppNotification, "unread">[] {
         kind: "leave_decision",
         title: `Leave ${request.status}`,
         body: `Your ${request.type} leave (${request.from} → ${request.to}) was ${request.status}${request.approverName ? ` by ${request.approverName}` : ""}.`,
-        href: "/leave",
+        href: "/leave?tab=mine",
         createdAt: request.decidedAt,
         audienceUserId: user.id,
         companyId: user.companyId,
@@ -169,7 +165,7 @@ function fromLeaveLive(user: AuthUser): Omit<AppNotification, "unread">[] {
         kind: "leave_upcoming",
         title: inDays === 0 ? "Leave starts today" : `Upcoming leave in ${inDays} day${inDays === 1 ? "" : "s"}`,
         body: `Approved ${request.type} leave starts ${request.from}.`,
-        href: "/leave",
+        href: "/leave?tab=mine",
         createdAt: request.decidedAt ?? request.submittedAt,
         audienceUserId: user.id,
         companyId: user.companyId,

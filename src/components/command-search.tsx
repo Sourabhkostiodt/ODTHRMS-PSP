@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { apiFetch } from "@/lib/client-api";
 import {
   can,
+  canApplyLeave,
   canManageUsers,
   canSeeMyTeam,
   canSeeOrgChart,
@@ -25,10 +26,10 @@ const actions: {
   href: string;
   module: ModuleId;
   action?: "view" | "approve" | "create";
-  gate?: "peoples" | "org" | "team" | "users" | "companies";
+  gate?: "peoples" | "org" | "team" | "users" | "companies" | "apply-leave";
 }[] = [
-  { label: "Apply leave", hint: "Leave", href: "/leave", module: "leave", action: "create" },
-  { label: "Approve leave", hint: "Leave", href: "/leave", module: "leave", action: "approve" },
+  { label: "Apply leave", hint: "Leave", href: "/leave?tab=apply", module: "workspace", gate: "apply-leave" },
+  { label: "Approve leave", hint: "Leave", href: "/leave?tab=approve", module: "leave", action: "approve" },
   { label: "Web clock-in", hint: "Attendance", href: "/attendance", module: "attendance", action: "create" },
   { label: "My finances", hint: "Workspace", href: "/finance", module: "workspace" },
   { label: "Documents", hint: "Workspace", href: "/documents", module: "workspace" },
@@ -100,6 +101,7 @@ export function CommandSearch({
 
     const actionHits = actions
       .filter((action) => {
+        if (action.gate === "apply-leave") return canApplyLeave(roleIds);
         if (!can(roleIds, action.module, action.action ?? "view")) return false;
         if (action.gate === "peoples") return canSeePeoplesDirectory(roleIds);
         if (action.gate === "org") return canSeeOrgChart(roleIds);

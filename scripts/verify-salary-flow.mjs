@@ -65,7 +65,7 @@ assert.equal(salary.listRevisions(companyId).find((r) => r.id === second.id).sta
 
 // Multi-role: payroll staff are also employees. Nobody may verify or change their own pay.
 const { demoAccounts } = await import("../src/lib/data.ts");
-const { can } = await import("../src/lib/permissions/engine.ts");
+const { can, canApplyLeave } = await import("../src/lib/permissions/engine.ts");
 const { assignManagedRoles } = await import("../src/lib/users.ts");
 const piyush = demoAccounts.find((a) => a.email === "piyush.bijwey@orangedatatech.com");
 const preet = demoAccounts.find((a) => a.email === "preet.hora@orangedatatech.com");
@@ -73,7 +73,7 @@ assert.deepEqual([...piyush.roles].sort(), ["employee", "payroll_admin"], "Piyus
 assert.equal(piyush.role, "payroll_admin", "primary role is the highest ranked");
 assert.ok(can(piyush.roles, "payroll", "edit"), "payroll rights from Payroll Admin");
 assert.ok(can(piyush.roles, "leave", "create"), "self-service leave from Employee");
-assert.ok(!can(["payroll_admin"], "leave", "create"), "Payroll Admin alone cannot apply for leave");
+assert.ok(canApplyLeave(["payroll_admin"]), "Payroll Admin alone applies for own leave through My Workspace");
 
 assert.throws(() => salary.proposeRevision(piyush, { employeeId: piyush.employeeId, basic: 99999, hra: 1, specialAllowance: 1, monthlyTds: 0, monthlyPt: 0, effectiveMonth: "2026-04", reason: "self raise" }), /your own salary/);
 assert.throws(() => salary.verifyEmployee(preet, preet.employeeId), /your own salary/);

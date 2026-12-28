@@ -2,6 +2,7 @@ import type { ModuleId, PermissionAction } from "@/lib/permissions/catalog";
 import {
   can,
   canManageUsers,
+  canOpenLeave,
   canSeeMyTeam,
   canSeeOrgChart,
   canSeePeoplesDirectory,
@@ -50,9 +51,8 @@ export function canAccessPath(
   if (pathname.startsWith("/performance")) return can(roleIds, "performance", "view");
   if (pathname.startsWith("/payroll")) return can(roleIds, "payroll", "view");
   if (pathname.startsWith("/attendance")) return can(roleIds, "attendance", "view");
-  if (pathname.startsWith("/leave") || pathname.startsWith("/holidays")) {
-    return can(roleIds, "leave", "view");
-  }
+  if (pathname.startsWith("/leave")) return canOpenLeave(roleIds);
+  if (pathname.startsWith("/holidays")) return can(roleIds, "leave", "view");
   if (
     pathname.startsWith("/finance") ||
     pathname.startsWith("/documents") ||

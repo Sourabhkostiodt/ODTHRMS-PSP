@@ -343,7 +343,7 @@ export default function DashboardPage() {
           label={isEmployeeOnly ? "My leave" : "Needs you"}
           value={String(view.inbox.length)}
           hint={isEmployeeOnly ? "Pending requests" : "Leave waiting on you"}
-          href="/leave"
+          href={data.leave.pendingForMe?.length ? "/leave?tab=approve" : "/leave?tab=mine"}
         />
         <Metric
           label={`Your ${shortMonthLabel().split(" ")[0]}`}
@@ -376,7 +376,7 @@ export default function DashboardPage() {
         <div className="space-y-4">
           <SectionTitle>Today</SectionTitle>
           <section className={card}>
-            <CardTitle icon={<Inbox className="h-4 w-4" />} title="Inbox" href="/leave" action="Open leave" />
+            <CardTitle icon={<Inbox className="h-4 w-4" />} title="Inbox" href={data.leave.pendingForMe?.length ? "/leave?tab=approve" : "/leave?tab=mine"} action="Open leave" />
             {view.inbox.length === 0 ? (
               <EmptyLine title="You're caught up" detail="No leave is waiting on you." />
             ) : (
@@ -459,7 +459,7 @@ export default function DashboardPage() {
           <SectionTitle>Your workspace</SectionTitle>
           <section className={card}>
             <div className="grid gap-2 sm:grid-cols-2">
-              <ActionLink href="/leave" icon={<Palmtree className="h-4 w-4" />} label="Apply leave" />
+              <ActionLink href="/leave?tab=apply" icon={<Palmtree className="h-4 w-4" />} label="Apply leave" />
               <ActionLink href="/payroll" icon={<Wallet className="h-4 w-4" />} label="Payslip" />
               <ActionLink href="/attendance" icon={<Clock3 className="h-4 w-4" />} label="Attendance" />
               {showOrg ? (

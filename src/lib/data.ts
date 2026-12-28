@@ -1804,13 +1804,13 @@ export function decideLeave(input: {
   const request = leaveRequests.find((item) => item.id === input.requestId);
   if (!request) throw new Error("Leave request not found.");
   assertSameTenant(input.actor, request.employeeId, "Leave request not found.");
-  if (request.status !== "pending") throw new Error("That request is already closed.");
+  if (!["approved", "rejected", "cancelled"].includes(input.decision)) {
+    throw new Error("Choose approve, reject, or cancel.");
+  }
+  if (request.status !== "pending") throw new Error(`That request is already ${request.status}.`);
 
   if (input.decision === "cancelled") {
-    if (
-      request.employeeId !== input.actor.employeeId &&
-      !isAdminRole(input.actor.role, input.actor.roles)
-    ) {
+    if (request.employeeId !== input.actor.employeeId) {
       throw new Error("Only the requester can cancel this leave.");
     }
     request.status = "cancelled";
@@ -1820,11 +1820,12 @@ export function decideLeave(input: {
     return request;
   }
 
-  const employee = findEmployee(request.employeeId);
-  const canDecide =
-    canDecideLeave(input.actor, request.employeeId) ||
-    input.actor.employeeId === request.approverId;
-  if (!canDecide) throw new Error("You are not the approver for this leave.");
+  if (request.employeeId === input.actor.employeeId) {
+    throw new Error("Someone else must approve your own leave.");
+  }
+  if (!canDecideLeave(input.actor, request.employeeId)) {
+    throw new Error("You are not the approver for this leave.");
+  }
 
   if (input.decision === "approved") {
     const label = leaveBalanceLabel(request.type);

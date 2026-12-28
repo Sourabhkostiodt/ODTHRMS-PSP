@@ -5,40 +5,42 @@ import {
   leaveRequests,
   syncLeaveStatuses,
 } from "@/lib/data";
-import { canDecideLeave, canSeeLeaveRequest } from "@/lib/leave-access";
+import {
+  canApproveAnyLeave,
+  canDecideLeave,
+  canSeeLeaveRequest,
+  leaveApproverName,
+} from "@/lib/leave-access";
 import { jsonError, jsonOk, requireUser, requireWritableUser, simulateLatency } from "@/lib/api";
 import { rebuildPayslips } from "@/lib/payroll";
-import { userCan } from "@/lib/roles";
+import { canApplyLeave, roleIdsOf } from "@/lib/permissions/engine";
 import type { AuthUser, LeaveType } from "@/lib/types";
 
 function payloadFor(user: AuthUser) {
   syncLeaveStatuses();
-  const mine = leaveRequests.filter((item) => item.employeeId === user.employeeId);
-  const team = leaveRequests.filter(
-    (item) => item.employeeId !== user.employeeId && canSeeLeaveRequest(user, item.employeeId),
-  );
-  const pendingForMe = leaveRequests.filter(
-    (item) =>
-      item.status === "pending" &&
-      item.employeeId !== user.employeeId &&
-      canDecideLeave(user, item.employeeId),
-  );
+  const visible = leaveRequests
+    .filter((item) => canSeeLeaveRequest(user, item.employeeId))
+    .map((item) => ({ ...item, approverName: leaveApproverName(item) }))
+    .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
+  const mine = visible.filter((item) => item.employeeId === user.employeeId);
+  const team = visible.filter((item) => item.employeeId !== user.employeeId);
+  const forMe = team.filter((item) => canDecideLeave(user, item.employeeId));
+  const pendingForMe = forMe.filter((item) => item.status === "pending");
+  const decided = forMe
+    .filter((item) => item.status !== "pending")
+    .sort((a, b) => (b.decidedAt ?? "").localeCompare(a.decidedAt ?? ""));
   return {
     balances: availableBalancesFor(user.employeeId),
     mine,
     team,
     pendingForMe,
+    decided,
     meta: {
       pendingCount: pendingForMe.length,
-      canApprove: pendingForMe.length > 0 || canDecideLeaveScope(user),
+      canApply: canApplyLeave(roleIdsOf(user)),
+      canApprove: canApproveAnyLeave(user),
     },
   };
-}
-
-function canDecideLeaveScope(user: AuthUser) {
-  return leaveRequests.some(
-    (item) => item.employeeId !== user.employeeId && canDecideLeave(user, item.employeeId),
-  );
 }
 
 export async function GET(request: Request) {
@@ -61,6 +63,7 @@ export async function GET(request: Request) {
     mine: data.mine,
     team: data.team,
     pendingForMe: data.pendingForMe,
+    decided: data.decided,
     meta: data.meta,
   });
 }
@@ -69,8 +72,8 @@ export async function POST(request: Request) {
   await simulateLatency(40);
   const auth = await requireWritableUser();
   if (auth.error) return auth.error;
-  if (!userCan(auth.user, "leave", "create")) {
-    return jsonError(403, "FORBIDDEN", "You cannot apply for leave.");
+  if (!canApplyLeave(roleIdsOf(auth.user))) {
+    return jsonError(403, "FORBIDDEN", "Your roles are read-only, so you cannot apply for leave.");
   }
 
   const body = (await request.json().catch(() => null)) as {

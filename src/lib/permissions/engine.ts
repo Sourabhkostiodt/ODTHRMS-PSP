@@ -101,6 +101,34 @@ export function dataScopeFor(roleIds: RoleId[], moduleId: ModuleId): DataScope {
   return resolveAccess(roleIds)[moduleId]?.dataScope ?? "own";
 }
 
+/**
+ * Widest scope among the roles that grant this exact action, or null when none does.
+ * Keeps a wide view scope from one role from widening an approval granted by another.
+ */
+export function scopeGranting(
+  roleIds: RoleId[],
+  moduleId: ModuleId,
+  action: PermissionAction,
+): DataScope | null {
+  let widest: DataScope | null = null;
+  for (const roleId of roleIds) {
+    const permission = getRoleDefinition(roleId)?.modules[moduleId];
+    if (!permission?.actions[action]) continue;
+    if (!widest || SCOPE_RANK[permission.dataScope] > SCOPE_RANK[widest]) widest = permission.dataScope;
+  }
+  return widest;
+}
+
+/** Apply for own leave: part of My Workspace self-service, or granted by the leave module. */
+export function canApplyLeave(roleIds: RoleId[]): boolean {
+  return can(roleIds, "workspace", "create") || can(roleIds, "leave", "create");
+}
+
+/** Open the Leave page: own requests for everyone with a workspace, plus every leave role. */
+export function canOpenLeave(roleIds: RoleId[]): boolean {
+  return can(roleIds, "workspace", "view") || can(roleIds, "leave", "view");
+}
+
 function expandLegacy(role: string): RoleId[] {
   if (role === "admin" || role === "hr_admin") return ["hr_head"];
   if (role === "manager") return ["reporting_manager"];
@@ -268,6 +296,14 @@ const SUPER_ADMIN_PLATFORM_NAV: NavItem[] = [
     group: "Core",
   },
   {
+    // Own leave, and approvals for direct reports.
+    id: "leave",
+    label: "Leave",
+    href: "/leave",
+    module: "workspace",
+    group: "Core",
+  },
+  {
     id: "companies",
     label: "Companies",
     href: "/companies",
@@ -362,7 +398,8 @@ export function navItemsFor(roleIds: RoleId[]): NavItem[] {
     ModuleId,
     (typeof MODULE_META)[ModuleId],
   ][]) {
-    if (!access[moduleId]?.actions.view) continue;
+    const visible = moduleId === "leave" ? canOpenLeave(roleIds) : access[moduleId]?.actions.view;
+    if (!visible) continue;
     // Covered by Attendance / Documents / Finances extras — avoid duplicate links.
     if (moduleId === "workspace" || moduleId === "engagement") continue;
     // Peoples only for department+ people scope (not reporting-only managers).

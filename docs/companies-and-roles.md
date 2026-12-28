@@ -67,6 +67,26 @@ Creating a user also creates their sign-in. In demo mode they sign in with the w
 
 Each company has one **IT Admin**. Only that role manages company equipment: add, assign, return, repair, edit device details, and ask an employee to update device details. The Assets page lists every employee with their assigned devices. IT Admin can save serial, model, OS, and notes on assigned gear and on spare stock before or during assignment. Employees see their own equipment and get a notification when IT asks them to update device details.
 
+## Leave: who can do what
+
+The Leave page shows only the tabs a person can use. The rules live in `src/lib/leave-access.ts` and `src/lib/permissions/engine.ts`, and the menu, page, API and notifications all use them.
+
+| Tab | Who gets it |
+| --- | --- |
+| Apply leave | Everyone with My Workspace self-service or `leave.create`. This includes managers, admins and IT without a separate Employee role. A login that is only Auditor is read-only. |
+| My requests | Everyone who can open Leave. A pending request can be cancelled only by the person who made it. |
+| Approvals | Anyone who approves for at least one person, even when nothing is waiting. |
+
+A pending request can be approved or rejected by:
+
+- the person's direct manager, whatever roles that manager holds;
+- a role with `leave.approve`, inside that role's own scope: HR Head, HR Manager and Leave Administrator (company), Department Head and HR Business Partner (department), Team Lead (department), Reporting Manager (direct reports), Branch HR (location);
+- Company Admin, only when the person has no manager.
+
+Nobody can decide their own leave. Seeing the company leave register (for example Payroll Admin or HR Executive) does not allow approving it.
+
+`node scripts/verify-leave.mjs <server URL>` runs apply, approve, reject and cancel for every demo login. It writes leave requests, so use a server with throwaway storage.
+
 ## How isolation is enforced
 
 `src/lib/tenant.ts` is the single place that answers "may this viewer touch this person?":

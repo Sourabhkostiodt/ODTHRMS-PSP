@@ -1,15 +1,11 @@
-import { findEmployee } from "@/lib/data";
-import { can, dataScopeFor, isHrStaff, roleIdsOf } from "@/lib/permissions/engine";
-import { isAdminRole } from "@/lib/roles";
+import { employees, findEmployee } from "@/lib/data";
+import { roleIdsOf, scopeGranting } from "@/lib/permissions/engine";
 import { canAccessEmployee } from "@/lib/tenant";
-import type { AuthUser } from "@/lib/types";
+import type { AuthUser, LeaveRequest } from "@/lib/types";
 
-/** HR, leave admin, and elevated roles can see the company leave register. */
+/** Roles that hold leave view for the whole company can read the company leave register. */
 export function canOverseeCompanyLeave(user: AuthUser) {
-  const roles = roleIdsOf(user);
-  if (isAdminRole(user.role, user.roles) || isHrStaff(roles)) return true;
-  if (!can(roles, "leave", "view") && !can(roles, "leave", "approve")) return false;
-  const scope = dataScopeFor(roles, "leave");
+  const scope = scopeGranting(roleIdsOf(user), "leave", "view");
   return scope === "organization" || scope === "entity";
 }
 
@@ -20,26 +16,40 @@ export function canSeeLeaveRequest(user: AuthUser, employeeId: string) {
   return canDecideLeave(user, employeeId);
 }
 
-/** Approve or reject someone else's pending leave. */
+/**
+ * Approve or reject someone else's pending leave. Allowed for:
+ * - the person's direct manager, whatever roles that manager holds
+ * - roles with leave.approve, inside the scope of the role that grants it
+ * - the leave policy owner (leave.configure), only when the person has no manager
+ */
 export function canDecideLeave(user: AuthUser, employeeId: string) {
   if (employeeId === user.employeeId) return false;
   if (!canAccessEmployee(user, employeeId)) return false;
 
-  const roles = roleIdsOf(user);
   const employee = findEmployee(employeeId);
   const me = findEmployee(user.employeeId);
+  if (!employee) return false;
+  if (employee.managerId && employee.managerId === user.employeeId) return true;
 
-  if (employee?.managerId === user.employeeId) return true;
-  if (isAdminRole(user.role, user.roles) && can(roles, "leave", "view")) return true;
-  if (!can(roles, "leave", "approve")) return false;
-
-  const scope = dataScopeFor(roles, "leave");
+  const roles = roleIdsOf(user);
+  const scope = scopeGranting(roles, "leave", "approve");
   if (scope === "organization" || scope === "entity") return true;
-  if (!employee || !me) return false;
-  if (scope === "department") return employee.department === me.department;
-  if (scope === "location") return employee.location === me.location;
-  if (scope === "reporting" || scope === "team") {
-    return employee.managerId === user.employeeId || (scope === "team" && employee.department === me.department);
-  }
-  return false;
+  if (me && (scope === "department" || scope === "team") && employee.department === me.department) return true;
+  if (me && scope === "location" && employee.location === me.location) return true;
+
+  const hasManager = Boolean(employee.managerId && findEmployee(employee.managerId));
+  return !hasManager && scopeGranting(roles, "leave", "configure") === "organization";
+}
+
+/** Whether this person approves leave for anyone, even when nothing is waiting right now. */
+export function canApproveAnyLeave(user: AuthUser) {
+  return employees.some((employee) => canDecideLeave(user, employee.id));
+}
+
+/** Pending requests follow the current manager; closed requests keep whoever decided. */
+export function leaveApproverName(request: LeaveRequest) {
+  if (request.status !== "pending") return request.approverName;
+  const managerId = findEmployee(request.employeeId)?.managerId;
+  const manager = managerId ? findEmployee(managerId) : null;
+  return manager ? `${manager.firstName} ${manager.lastName}` : "People Operations";
 }
