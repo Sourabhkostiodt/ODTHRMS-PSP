@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ChevronDown, LogOut, Settings, Shield, UserRound } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -13,7 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { apiFetch } from "@/lib/client-api";
+import { apiFetch, switchSession } from "@/lib/client-api";
 import type { DisplaySettings } from "@/lib/display-settings";
 import { canManageUsers, roleIdsOf } from "@/lib/permissions/engine";
 import { roleLabel } from "@/lib/roles";
@@ -35,7 +34,6 @@ export function UserProfileMenu({
   tenantName?: string;
   showRbacHint?: boolean;
 }) {
-  const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
 
   const initials =
@@ -58,9 +56,8 @@ export function UserProfileMenu({
     setSigningOut(true);
     try {
       await apiFetch("/api/auth/logout", { method: "POST" });
-      router.replace("/login");
-      router.refresh();
-    } finally {
+      switchSession("/login");
+    } catch {
       setSigningOut(false);
     }
   }

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { EmployeeProfileView } from "@/components/employee-profile-view";
+import { useSessionUser } from "@/components/session-user";
 import { EmptyState, ErrorState, LoadingState } from "@/components/states";
 import { WorkspacePage } from "@/components/workspace-page";
 import { apiFetch, ApiRequestError } from "@/lib/client-api";
@@ -17,6 +18,8 @@ type ProfileResponse = {
 
 export default function ProfilePage() {
   const router = useRouter();
+  const sessionUser = useSessionUser();
+  const employeeId = sessionUser.employeeId;
   const [profile, setProfile] = useState<ProfileResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -26,16 +29,19 @@ export default function ProfilePage() {
     setError(null);
     try {
       const me = await apiFetch<{ user: AuthUser }>("/api/auth/me");
-      const person = await apiFetch<ProfileResponse>(
-        `/api/employees/${me.user.employeeId}`,
-      );
+      if (me.user.employeeId !== employeeId) {
+        // The account changed in another tab; reload the whole app for it.
+        window.location.reload();
+        return;
+      }
+      const person = await apiFetch<ProfileResponse>(`/api/employees/${employeeId}`);
       setProfile(person);
     } catch (err) {
       setError(err instanceof ApiRequestError ? err.message : "Failed to load profile.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [employeeId]);
 
   useEffect(() => {
     void load();
@@ -71,6 +77,7 @@ export default function ProfilePage() {
       ) : null}
       {!loading && !error && profile ? (
         <EmployeeProfileView
+          key={profile.data.id}
           employee={profile.data}
           manager={profile.manager}
           editable

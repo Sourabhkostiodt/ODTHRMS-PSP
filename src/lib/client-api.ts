@@ -19,6 +19,24 @@ export function refreshNotifications() {
   window.dispatchEvent(new Event(NOTIFICATIONS_REFRESH_EVENT));
 }
 
+export const SESSION_CHANGE_KEY = "hrms:session-change";
+
+/**
+ * Switch pages with a full load after sign-in or sign-out, so no data or cached
+ * routes from the previous account survive. Other open tabs are told to reload.
+ */
+export function switchSession(path: string) {
+  try {
+    localStorage.setItem(SESSION_CHANGE_KEY, `${Date.now()}-${Math.random()}`);
+  } catch {
+    /* storage may be unavailable */
+  }
+  const target = new URL(path, window.location.origin);
+  window.location.replace(
+    target.origin === window.location.origin ? `${target.pathname}${target.search}${target.hash}` : "/",
+  );
+}
+
 export async function apiFetch<T>(
   path: string,
   init?: RequestInit,

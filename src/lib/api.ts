@@ -5,9 +5,17 @@ import { isSuperAdminRole } from "@/lib/roles";
 import { getSessionUser } from "@/lib/session";
 import type { AuthUser } from "@/lib/types";
 
+function privateJson<T>(data: T, init?: ResponseInit) {
+  const response = NextResponse.json(data, init);
+  if (!response.headers.has("Cache-Control")) {
+    response.headers.set("Cache-Control", "private, no-store, max-age=0");
+  }
+  return response;
+}
+
 export async function jsonOk<T>(data: T, init?: ResponseInit) {
   await schedulePersist();
-  return NextResponse.json(data, init);
+  return privateJson(data, init);
 }
 
 export function jsonError(
@@ -16,7 +24,7 @@ export function jsonError(
   message: string,
   init?: ResponseInit,
 ) {
-  return NextResponse.json(
+  return privateJson(
     { error: { code, message } },
     { status, ...init },
   );

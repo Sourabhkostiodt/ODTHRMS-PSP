@@ -9,12 +9,12 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { apiFetch, ApiRequestError } from "@/lib/client-api";
+import { apiFetch, ApiRequestError, switchSession } from "@/lib/client-api";
 import { homePathForUser, roleLabel } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 import type { AuthUser } from "@/lib/types";
@@ -61,7 +61,6 @@ const DEFAULT_BRAND: PortalBrand = {
 };
 
 function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const companyParam = searchParams.get("company")?.trim() || "";
 
@@ -153,8 +152,7 @@ function LoginForm() {
   function goHome(user: AuthUser, homePath?: string) {
     const fallback = homePathForUser(user);
     const next = searchParams.get("next") || homePath || fallback;
-    router.replace(next);
-    router.refresh();
+    switchSession(next);
   }
 
   async function signIn(nextEmail: string, nextPassword = password) {
@@ -174,7 +172,6 @@ function LoginForm() {
           ? err.message
           : "Unable to sign in. Check your account and try again.",
       );
-    } finally {
       setLoading(false);
     }
   }
