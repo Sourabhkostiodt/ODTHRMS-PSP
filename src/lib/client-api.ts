@@ -11,6 +11,14 @@ export class ApiRequestError extends Error {
   }
 }
 
+export const NOTIFICATIONS_REFRESH_EVENT = "hrms:notifications-refresh";
+
+/** Ask the header bell to reload after leave, attendance, or module actions. */
+export function refreshNotifications() {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new Event(NOTIFICATIONS_REFRESH_EVENT));
+}
+
 export async function apiFetch<T>(
   path: string,
   init?: RequestInit,

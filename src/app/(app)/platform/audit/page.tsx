@@ -5,6 +5,7 @@ import { ScrollText } from "lucide-react";
 import { FeatureHero } from "@/components/feature-hero";
 import { PageHeader } from "@/components/page-header";
 import { ErrorState, LoadingState } from "@/components/states";
+import { Button } from "@/components/ui/button";
 import { apiFetch, ApiRequestError } from "@/lib/client-api";
 import type { AuditEvent } from "@/lib/platform";
 
@@ -30,6 +31,25 @@ export default function PlatformAuditPage() {
     void load();
   }, [load]);
 
+  function exportCsv() {
+    const header = ["When", "Actor", "Action", "Target", "Detail"];
+    const lines = [
+      header.join(","),
+      ...rows.map((event) =>
+        [event.at, event.actor, event.action, event.target, event.detail]
+          .map((value) => `"${String(value).replaceAll('"', '""')}"`)
+          .join(","),
+      ),
+    ];
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "platform-audit.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <div className="animate-fade-in space-y-5">
       <PageHeader
@@ -52,9 +72,17 @@ export default function PlatformAuditPage() {
         stats={[
           { label: "Events", value: loading ? "…" : rows.length },
           { label: "Scope", value: "All" },
-          { label: "Export", value: "Soon" },
+          { label: "Export", value: rows.length ? "CSV" : "—" },
         ]}
       />
+
+      {!loading && !error ? (
+        <div className="flex justify-end">
+          <Button type="button" variant="outline" disabled={rows.length === 0} onClick={exportCsv}>
+            Export CSV
+          </Button>
+        </div>
+      ) : null}
 
       {loading ? <LoadingState label="Loading audit…" /> : null}
       {!loading && error ? <ErrorState message={error} onRetry={load} /> : null}

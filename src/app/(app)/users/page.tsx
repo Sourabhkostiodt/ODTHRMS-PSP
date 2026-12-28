@@ -266,9 +266,9 @@ export default function UsersPage() {
         title="Logins and role assignments"
         description="Create accounts and assign roles without scrolling a wall of checkboxes."
         stats={[
-          { label: "Users", value: "Live" },
-          { label: "Roles", value: "RBAC" },
-          { label: "Scope", value: "Tenant" },
+          { label: "Users", value: users.length },
+          { label: "Roles", value: meta?.roles.length ?? 0 },
+          { label: "Companies", value: meta?.companies.length ?? 1 },
         ]}
       />
 

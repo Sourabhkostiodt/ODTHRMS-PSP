@@ -203,6 +203,11 @@ export function listPlatformServices() {
   return PLATFORM_SERVICES;
 }
 
+export function companyServiceEnabled(companyId: string, serviceId: PlatformServiceId) {
+  const row = listCompanyServiceMatrix().find((item) => item.companyId === companyId);
+  return Boolean(row?.services[serviceId]);
+}
+
 export function listCompanyServiceMatrix() {
   const companies = listCompanies();
   return companies.map((company) => {

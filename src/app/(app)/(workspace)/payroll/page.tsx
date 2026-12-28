@@ -87,9 +87,12 @@ export default function PayrollPage() {
         title: "Itemised pay, ready to download",
         description: "Earnings, deductions, employer contributions, and year-to-date totals.",
         stats: [
-          { label: "Slips", value: "YTD" },
-          { label: "Net", value: "Live" },
-          { label: "Print", value: "PDF" },
+          { label: "Slips", value: payslips.length },
+          {
+            label: "Net",
+            value: payslips[0] ? formatCurrency(payslips.find((slip) => slip.id === selectedId)?.netPay ?? payslips[0].netPay) : "—",
+          },
+          { label: "Month", value: registerLabel },
         ],
       }}
     >

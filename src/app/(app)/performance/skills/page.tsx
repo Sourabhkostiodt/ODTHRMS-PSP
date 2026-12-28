@@ -11,9 +11,11 @@ import { Label } from "@/components/ui/label";
 import { apiFetch, ApiRequestError } from "@/lib/client-api";
 import { cn } from "@/lib/utils";
 import type { Skill } from "@/lib/performance";
+import type { UserRole } from "@/lib/types";
 
 type Payload = {
   role: string;
+  roles?: UserRole[];
   viewerName: string;
   data: {
     skills: Skill[];
@@ -341,7 +343,10 @@ export default function SkillsPage() {
                   </td>
                   <td className="px-4 py-3">
                     {skill.approval === "pending" &&
-                    (isAdminRole(data.role) || data.role === "manager") ? (
+                    (isAdminRole(data.role, data.roles) ||
+                    (data.roles ?? [data.role]).some((role) =>
+                      ["reporting_manager", "team_lead", "department_head", "hr_head", "hr_manager"].includes(role),
+                    )) ? (
                       <div className="flex gap-2">
                         <Button size="sm" variant="outline" disabled={busy} onClick={() => void decide(skill.id, "approved")}>
                           Approve

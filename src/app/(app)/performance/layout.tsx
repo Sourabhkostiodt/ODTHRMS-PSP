@@ -24,9 +24,9 @@ export default function PerformanceLayout({ children }: { children: React.ReactN
         title="Align goals, skills, and growth"
         description="Track KRAs, run 1:1s, rate skills, and keep growth plans moving."
         stats={[
-          { label: "KRAs", value: "Live" },
-          { label: "1:1s", value: "Open" },
-          { label: "Skills", value: "Rated" },
+          { label: "Goals", value: "KRAs" },
+          { label: "1:1s", value: "Meet" },
+          { label: "Skills", value: "Rate" },
         ]}
       />
       <PerformanceTabs />

@@ -67,7 +67,7 @@ type PraisePeer = {
 
 type OverviewResponse = {
   employees: EmployeeRecord[];
-  leave: { requests: LeaveRequest[] };
+  leave: { requests: LeaveRequest[]; pendingForMe?: LeaveRequest[] };
   attendance: AttendanceSummary;
   payroll: { latest: Payslip | null; totals: PayrollTotals | null };
   holidays: Holiday[];
@@ -316,9 +316,13 @@ export default function DashboardPage() {
         }
         meta={<p className="text-sm text-slate-500 dark:text-neutral-400">{view.timeToday}</p>}
         stats={[
-          { label: "Inbox", value: "Open", icon: Inbox },
-          { label: "Time", value: "Today", icon: Clock3 },
-          { label: "Pay", value: "Ready", icon: Wallet },
+          { label: "Inbox", value: view.inbox.length, icon: Inbox },
+          { label: "Present", value: data.attendance.presentDays, icon: Clock3 },
+          {
+            label: "Net pay",
+            value: data.payroll.latest ? formatCurrency(data.payroll.latest.netPay) : "—",
+            icon: Wallet,
+          },
         ]}
       />
 
@@ -326,9 +330,14 @@ export default function DashboardPage() {
         {showPeoples ? (
           <Metric label="Peoples" value={String(data.employees.length)} hint="Company directory" href="/employees" />
         ) : showTeam ? (
-          <Metric label="My team" value="Open" hint="Reports calendar" href="/team" />
+          <Metric
+            label="My team"
+            value={String(data.employees.length)}
+            hint="Reports calendar"
+            href="/team"
+          />
         ) : (
-          <Metric label="My profile" value="Open" hint="Self service" href="/profile" />
+          <Metric label="My profile" value={data.me.name.split(" ")[0]} hint="Self service" href="/profile" />
         )}
         <Metric
           label={isEmployeeOnly ? "My leave" : "Needs you"}
@@ -777,22 +786,16 @@ function buildView(data: OverviewResponse, scope: string) {
   const onLeave = people.filter((person) => coversToday(data.leave.requests, person.id) || person.status === "on_leave");
   const away = new Set(onLeave.map((person) => person.id));
   const remote = people.filter((person) => person.workMode === "Remote" && !away.has(person.id));
+  const pendingIds = new Set((data.leave.pendingForMe ?? []).map((item) => item.id));
   const inbox = data.leave.requests
     .filter((item) => item.status === "pending")
-    .filter(
-      (item) =>
-        isAdminRole(data.me.role) ||
-        item.approverName === data.me.name ||
-        item.employeeId === data.me.employeeId,
-    )
+    .filter((item) => item.employeeId === data.me.employeeId || pendingIds.has(item.id))
     .map((item) => ({
       ...item,
       hint:
         item.employeeId === data.me.employeeId
           ? `Waiting on ${item.approverName}`
-          : item.approverName === data.me.name
-            ? "Waiting for your approval"
-            : `With ${item.approverName}`,
+          : "Waiting for your approval",
     }));
   const asOf = asOfDate();
   const today = data.attendance.days.find((day) => day.date === asOf);

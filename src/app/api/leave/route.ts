@@ -1,49 +1,44 @@
-import { isAdminRole } from "@/lib/roles";
 import {
   applyLeave,
-  balancesFor,
+  availableBalancesFor,
   decideLeave,
-  findEmployee,
   leaveRequests,
+  syncLeaveStatuses,
 } from "@/lib/data";
-import { jsonError, jsonOk, requireUser, simulateLatency } from "@/lib/api";
-import { canAccessEmployee } from "@/lib/tenant";
+import { canDecideLeave, canSeeLeaveRequest } from "@/lib/leave-access";
+import { jsonError, jsonOk, requireUser, requireWritableUser, simulateLatency } from "@/lib/api";
+import { rebuildPayslips } from "@/lib/payroll";
+import { userCan } from "@/lib/roles";
 import type { AuthUser, LeaveType } from "@/lib/types";
 
-function canSeeRequest(actorId: string, role: string, requestEmployeeId: string) {
-  if (isAdminRole(role)) return true;
-  if (requestEmployeeId === actorId) return true;
-  const employee = findEmployee(requestEmployeeId);
-  return employee?.managerId === actorId;
-}
-
 function payloadFor(user: AuthUser) {
+  syncLeaveStatuses();
   const mine = leaveRequests.filter((item) => item.employeeId === user.employeeId);
   const team = leaveRequests.filter(
-    (item) =>
-      item.employeeId !== user.employeeId &&
-      canAccessEmployee(user, item.employeeId) &&
-      canSeeRequest(user.employeeId, user.role, item.employeeId),
+    (item) => item.employeeId !== user.employeeId && canSeeLeaveRequest(user, item.employeeId),
   );
-  const pendingForMe = leaveRequests.filter((item) => {
-    if (item.status !== "pending" || item.employeeId === user.employeeId) return false;
-    if (!canAccessEmployee(user, item.employeeId)) return false;
-    if (isAdminRole(user.role)) return true;
-    return (
-      item.approverId === user.employeeId ||
-      findEmployee(item.employeeId)?.managerId === user.employeeId
-    );
-  });
+  const pendingForMe = leaveRequests.filter(
+    (item) =>
+      item.status === "pending" &&
+      item.employeeId !== user.employeeId &&
+      canDecideLeave(user, item.employeeId),
+  );
   return {
-    balances: balancesFor(user.employeeId),
+    balances: availableBalancesFor(user.employeeId),
     mine,
     team,
     pendingForMe,
     meta: {
       pendingCount: pendingForMe.length,
-      canApprove: isAdminRole(user.role) || pendingForMe.length > 0 || Boolean(findEmployee(user.employeeId)),
+      canApprove: pendingForMe.length > 0 || canDecideLeaveScope(user),
     },
   };
+}
+
+function canDecideLeaveScope(user: AuthUser) {
+  return leaveRequests.some(
+    (item) => item.employeeId !== user.employeeId && canDecideLeave(user, item.employeeId),
+  );
 }
 
 export async function GET(request: Request) {
@@ -72,8 +67,11 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   await simulateLatency(40);
-  const auth = await requireUser();
+  const auth = await requireWritableUser();
   if (auth.error) return auth.error;
+  if (!userCan(auth.user, "leave", "create")) {
+    return jsonError(403, "FORBIDDEN", "You cannot apply for leave.");
+  }
 
   const body = (await request.json().catch(() => null)) as {
     type?: LeaveType;
@@ -82,13 +80,17 @@ export async function POST(request: Request) {
     reason?: string;
   } | null;
 
+  if (!body?.type || !body.from) {
+    return jsonError(400, "LEAVE_APPLY_FAILED", "Leave type and start date are required.");
+  }
+
   try {
     const created = applyLeave({
       employeeId: auth.user.employeeId,
-      type: body?.type ?? "casual",
-      from: body?.from ?? "",
-      to: body?.to ?? "",
-      reason: body?.reason ?? "",
+      type: body.type,
+      from: body.from,
+      to: body.to ?? body.from,
+      reason: body.reason ?? "",
     });
     return jsonOk({
       ...payloadFor(auth.user),
@@ -106,7 +108,7 @@ export async function POST(request: Request) {
 
 export async function PATCH(request: Request) {
   await simulateLatency(40);
-  const auth = await requireUser();
+  const auth = await requireWritableUser();
   if (auth.error) return auth.error;
 
   const body = (await request.json().catch(() => null)) as {
@@ -126,6 +128,7 @@ export async function PATCH(request: Request) {
       actor: auth.user,
       comment: body.comment,
     });
+    rebuildPayslips();
     return jsonOk({
       ...payloadFor(auth.user),
       request: updated,

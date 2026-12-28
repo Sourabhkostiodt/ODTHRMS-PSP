@@ -7,17 +7,18 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { apiFetch, ApiRequestError } from "@/lib/client-api";
+import { apiFetch, ApiRequestError, refreshNotifications } from "@/lib/client-api";
 import { asOfDate } from "@/lib/clock";
+import { countLeaveWorkingDays, nextLeaveWorkingDay } from "@/lib/leave-days";
 import { formatDate } from "@/lib/utils";
-import type { LeaveBalance, LeaveRequest, LeaveType } from "@/lib/types";
+import type { Holiday, LeaveBalance, LeaveRequest, LeaveType } from "@/lib/types";
 
 type LeavePayload = {
   balances: LeaveBalance[];
   mine: LeaveRequest[];
   team: LeaveRequest[];
   pendingForMe: LeaveRequest[];
-  meta: { pendingCount: number };
+  meta: { pendingCount: number; canApprove?: boolean };
   message?: string;
 };
 
@@ -26,6 +27,7 @@ const card =
 
 export default function LeavePage() {
   const [data, setData] = useState<LeavePayload | null>(null);
+  const [holidays, setHolidays] = useState<Holiday[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -43,9 +45,22 @@ export default function LeavePage() {
     setLoading(true);
     setError(null);
     try {
-      const response = await apiFetch<LeavePayload>("/api/leave?scope=all");
+      const [response, holidayResponse] = await Promise.all([
+        apiFetch<LeavePayload>("/api/leave?scope=all"),
+        apiFetch<{ data: Holiday[] }>("/api/holidays"),
+      ]);
       setData(response);
-      if (response.pendingForMe.length > 0) setTab((current) => current);
+      setHolidays(holidayResponse.data);
+      const start = nextLeaveWorkingDay(asOfDate(), holidayResponse.data);
+      setForm((current) =>
+        current.reason
+          ? current
+          : {
+              ...current,
+              from: countLeaveWorkingDays(current.from, current.to, holidayResponse.data) > 0 ? current.from : start,
+              to: countLeaveWorkingDays(current.from, current.to, holidayResponse.data) > 0 ? current.to : start,
+            },
+      );
     } catch (err) {
       setError(err instanceof ApiRequestError ? err.message : "Failed to load leave.");
     } finally {
@@ -57,7 +72,10 @@ export default function LeavePage() {
     void load();
   }, [load]);
 
-  const daysPreview = useMemo(() => workingDays(form.from, form.to), [form.from, form.to]);
+  const daysPreview = useMemo(
+    () => countLeaveWorkingDays(form.from, form.to, holidays),
+    [form.from, form.to, holidays],
+  );
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -72,6 +90,7 @@ export default function LeavePage() {
       setForm((current) => ({ ...current, reason: "" }));
       setTab("mine");
       setNotice(response.message ?? "Leave request submitted.");
+      refreshNotifications();
     } catch (err) {
       setNotice(err instanceof ApiRequestError ? err.message : "Could not apply leave.");
     } finally {
@@ -93,6 +112,7 @@ export default function LeavePage() {
       });
       setData(response);
       setNotice(response.message ?? "Leave updated.");
+      refreshNotifications();
     } catch (err) {
       setNotice(err instanceof ApiRequestError ? err.message : "Could not update leave.");
     } finally {
@@ -105,6 +125,8 @@ export default function LeavePage() {
 
   const list =
     tab === "mine" ? data.mine : tab === "approve" ? data.pendingForMe : data.mine;
+  const casualLeft = data.balances.find((row) => row.type === "Casual leave")?.remaining ?? 0;
+  const pendingMine = data.mine.filter((row) => row.status === "pending").length;
 
   return (
     <WorkspacePage
@@ -117,10 +139,14 @@ export default function LeavePage() {
         title: "Plan leave with clear balances",
         description: "Apply for time off, track balances, and approve team requests in one place.",
         stats: [
-          { label: "Apply", value: "Ready" },
-          { label: "Approve", value: "Team" },
-          { label: "Policy", value: "Live" },
+          { label: "Casual left", value: casualLeft },
+          { label: "My pending", value: pendingMine },
+          { label: "To approve", value: data.meta.pendingCount },
         ],
+        artStats: data.balances.map((row) => ({
+          label: row.type,
+          value: row.remaining,
+        })),
       }}
       action={
         <div className="flex flex-wrap gap-2">
@@ -154,6 +180,9 @@ export default function LeavePage() {
               </p>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
                 {balance.used} used of {balance.entitled}
+                {balance.remaining < balance.entitled - balance.used
+                  ? ` · ${balance.entitled - balance.used - balance.remaining} pending`
+                  : ""}
               </p>
               <div className="mt-3 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800">
                 <div className="h-1.5 rounded-full bg-orange-700" style={{ width: `${usedShare}%` }} />
@@ -215,7 +244,7 @@ export default function LeavePage() {
             />
           </div>
           <div className="md:col-span-2">
-            <Button type="submit" disabled={busy}>
+            <Button type="submit" disabled={busy || daysPreview < 1}>
               {busy ? "Submitting…" : "Submit leave request"}
             </Button>
           </div>
@@ -316,20 +345,6 @@ export default function LeavePage() {
       ) : null}
     </WorkspacePage>
   );
-}
-
-function workingDays(from: string, to: string) {
-  const start = new Date(`${from}T12:00:00`);
-  const end = new Date(`${to}T12:00:00`);
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end < start) return 0;
-  let days = 0;
-  const cursor = new Date(start);
-  while (cursor <= end) {
-    const weekday = cursor.getDay();
-    if (weekday !== 0 && weekday !== 6) days += 1;
-    cursor.setDate(cursor.getDate() + 1);
-  }
-  return days;
 }
 
 function TabButton({

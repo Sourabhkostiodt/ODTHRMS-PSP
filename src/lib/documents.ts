@@ -84,105 +84,16 @@ function buildPreview(input: {
     { label: "Status", value: input.status },
   ];
 
-  if (input.category === "Identity") {
-    return {
-      heading: input.title,
-      subtitle: "Dummy identity document · Orange Star HRMS demo",
-      sections: [
-        ...baseSections,
-        { label: "ID number (masked)", value: "XXXX XXXX 4412" },
-        { label: "Issued by", value: "UIDAI / Income Tax Dept (demo)" },
-      ],
-      body: [
-        "This is a demo scan preview for HR review.",
-        "Photograph / scan quality: clear",
-        "Name on document matches employee master data.",
-        "Do not use these values outside the Orange Star demo workspace.",
-      ],
-      footer: "Confidential · For HR verification only",
-    };
-  }
-
-  if (input.category === "Employment") {
-    return {
-      heading: input.title,
-      subtitle: "Employment record · Orange Star Technologies Pvt. Ltd.",
-      sections: [
-        ...baseSections,
-        { label: "Employer", value: "Orange Star Technologies Pvt. Ltd." },
-        { label: "Location", value: "Bengaluru / Hyderabad (demo)" },
-      ],
-      body: [
-        `This letter confirms employment terms for ${input.employeeName}.`,
-        "Role, compensation, and notice period follow company policy.",
-        "Signed digitally for demo purposes — not a legal instrument.",
-      ],
-      footer: "HR Operations · OrangeHRM demo",
-    };
-  }
-
-  if (input.category === "Payroll") {
-    return {
-      heading: input.title,
-      subtitle: "Payroll / bank document preview",
-      sections: [
-        ...baseSections,
-        { label: "Bank", value: "HDFC Bank (demo)" },
-        { label: "Account (masked)", value: "XXXX XX2194" },
-        { label: "IFSC", value: "HDFC0000123" },
-      ],
-      body: [
-        "Cancelled cheque / mandate preview for salary credit verification.",
-        "Account holder name matches employee record in the demo file.",
-      ],
-      footer: "Payroll desk · Demo vault",
-    };
-  }
-
-  if (input.category === "Tax") {
-    return {
-      heading: input.title,
-      subtitle: "Tax document preview · FY 2024-25",
-      sections: [
-        ...baseSections,
-        { label: "Assessment year", value: "2025-26" },
-        { label: "TAN", value: "BLRN08421F" },
-      ],
-      body: [
-        "Form 16 / tax statement dummy content for HR and employee viewing.",
-        "Figures are illustrative and not filed with any authority.",
-      ],
-      footer: "Finance · Tax demo archive",
-    };
-  }
-
-  if (input.category === "Education") {
-    return {
-      heading: input.title,
-      subtitle: "Education certificate preview",
-      sections: [
-        ...baseSections,
-        { label: "Institution", value: "Demo Institute of Technology" },
-        { label: "Year of passing", value: "2018" },
-        { label: "Grade", value: "First Class (demo)" },
-      ],
-      body: [
-        "This certificate preview is uploaded by the employee for HR verification.",
-        "Seal and signature marks are simulated for the OrangeHRM demo.",
-      ],
-      footer: "Talent · Background verification demo",
-    };
-  }
-
   return {
     heading: input.title,
-    subtitle: "General document preview",
+    subtitle: `${input.category} record for ${input.employeeName}`,
     sections: baseSections,
     body: [
-      "Dummy document content for in-app viewing.",
-      "HR admins can open any employee upload from the Documents vault.",
+      `${input.fileName} is stored on ${input.employeeName}'s employee record.`,
+      `Category: ${input.category}. Current status: ${input.status}.`,
+      "Open this preview to confirm the title, owner, and review status before approving.",
     ],
-    footer: "OrangeHRM · Demo file",
+    footer: "Confidential · Employee document vault",
   };
 }
 
@@ -374,6 +285,10 @@ function seedFromEmployees(): ManagedDocument[] {
 
 export let managedDocuments: ManagedDocument[] = seedFromEmployees();
 
+export function listManagedDocuments() {
+  return managedDocuments;
+}
+
 export function snapshotDocuments() {
   return { docSeq, rows: managedDocuments.map((row) => ({ ...row })) };
 }
@@ -386,7 +301,7 @@ export function restoreDocuments(snapshot: { docSeq?: number; rows?: ManagedDocu
 export const documentCategories = CATEGORIES;
 
 export function listDocumentsFor(viewer: AuthUser) {
-  if (isAdminRole(viewer.role)) {
+  if (isAdminRole(viewer.role, viewer.roles)) {
     return managedDocuments
       .filter((doc) => canAccessEmployee(viewer, doc.employeeId))
       .sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt));
@@ -399,7 +314,7 @@ export function listDocumentsFor(viewer: AuthUser) {
 export function getDocumentFor(viewer: AuthUser, id: string) {
   const row = managedDocuments.find((doc) => doc.id === id);
   if (!row) return null;
-  if (!isAdminRole(viewer.role) && row.employeeId !== viewer.employeeId) return null;
+  if (!isAdminRole(viewer.role, viewer.roles) && row.employeeId !== viewer.employeeId) return null;
   if (!canAccessEmployee(viewer, row.employeeId)) return null;
   return row;
 }
@@ -433,7 +348,7 @@ export function uploadDocument(
   if (!title) throw new Error("Document title is required.");
 
   let employeeId = viewer.employeeId;
-  if (isAdminRole(viewer.role) && input.employeeId) {
+  if (isAdminRole(viewer.role, viewer.roles) && input.employeeId) {
     employeeId = input.employeeId;
   }
 
@@ -444,7 +359,7 @@ export function uploadDocument(
   const fileName =
     input.fileName?.trim() ||
     `${title.replace(/\s+/g, "_").toLowerCase()}.pdf`;
-  const status: DocumentStatus = isAdminRole(viewer.role) ? "approved" : "pending";
+  const status: DocumentStatus = isAdminRole(viewer.role, viewer.roles) ? "approved" : "pending";
 
   docSeq += 1;
   const row = makeDoc({
@@ -459,10 +374,10 @@ export function uploadDocument(
     uploadedByName: viewer.name,
     uploadedByRole: viewer.role,
     uploadedAt: asOfDate(),
-    reviewedById: isAdminRole(viewer.role) ? viewer.employeeId : null,
-    reviewedByName: isAdminRole(viewer.role) ? viewer.name : null,
-    reviewedAt: isAdminRole(viewer.role) ? asOfDate() : null,
-    reviewNote: isAdminRole(viewer.role) ? "Uploaded by HR" : "",
+    reviewedById: isAdminRole(viewer.role, viewer.roles) ? viewer.employeeId : null,
+    reviewedByName: isAdminRole(viewer.role, viewer.roles) ? viewer.name : null,
+    reviewedAt: isAdminRole(viewer.role, viewer.roles) ? asOfDate() : null,
+    reviewNote: isAdminRole(viewer.role, viewer.roles) ? "Uploaded by HR" : "",
   });
 
   managedDocuments = [row, ...managedDocuments];
@@ -473,7 +388,7 @@ export function reviewDocument(
   viewer: AuthUser,
   input: { id: string; status: "approved" | "rejected"; note?: string },
 ) {
-  if (!isAdminRole(viewer.role)) throw new Error("Only HR can review documents.");
+  if (!isAdminRole(viewer.role, viewer.roles)) throw new Error("Only HR can review documents.");
   const row = managedDocuments.find((doc) => doc.id === input.id);
   if (!row || !canAccessEmployee(viewer, row.employeeId)) throw new Error("Document not found.");
   row.status = input.status;
@@ -499,10 +414,10 @@ export function reviewDocument(
 export function deleteDocument(viewer: AuthUser, id: string) {
   const row = managedDocuments.find((doc) => doc.id === id);
   if (!row || !canAccessEmployee(viewer, row.employeeId)) throw new Error("Document not found.");
-  if (!isAdminRole(viewer.role) && row.employeeId !== viewer.employeeId) {
+  if (!isAdminRole(viewer.role, viewer.roles) && row.employeeId !== viewer.employeeId) {
     throw new Error("You can only remove your own documents.");
   }
-  if (!isAdminRole(viewer.role) && row.status === "approved") {
+  if (!isAdminRole(viewer.role, viewer.roles) && row.status === "approved") {
     throw new Error("Approved documents can only be removed by HR.");
   }
   managedDocuments = managedDocuments.filter((doc) => doc.id !== id);

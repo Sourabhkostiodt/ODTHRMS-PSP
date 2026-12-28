@@ -11,6 +11,7 @@ import {
   findAccountByPhone as findSeedAccountByPhone,
   findEmployee,
 } from "@/lib/data";
+import { openJoinerOnboarding } from "@/lib/modules";
 import { ROLE_CONFLICTS, getRoleDefinition, type RoleId } from "@/lib/permissions/catalog";
 import {
   canEditUsers,
@@ -301,6 +302,7 @@ export function createManagedUser(
       codePrefix: companyCodePrefix(companyId),
     });
     employeeId = employee.id;
+    openJoinerOnboarding(employee);
     rebuildPayslips();
   }
 

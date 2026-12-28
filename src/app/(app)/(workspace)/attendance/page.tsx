@@ -17,7 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { apiFetch, ApiRequestError } from "@/lib/client-api";
+import { apiFetch, ApiRequestError, refreshNotifications } from "@/lib/client-api";
 import { formatDate } from "@/lib/utils";
 import type { AttendanceDay, AttendanceRequest, AttendanceSummary } from "@/lib/types";
 
@@ -36,6 +36,8 @@ type AttendancePayload = {
     asOf: string;
     week: AttendanceDay[];
     stats: { avgHours: number; onTimeArrival: number; presentDays: number; lateDays: number };
+    canApprove?: boolean;
+    viewerEmployeeId?: string;
   };
   message?: string;
 };
@@ -109,6 +111,7 @@ export default function AttendancePage() {
       });
       setData(response);
       setNotice(response.message ?? "Attendance updated.");
+      refreshNotifications();
     } catch (err) {
       setNotice(err instanceof ApiRequestError ? err.message : "Could not update attendance.");
     } finally {
@@ -129,6 +132,7 @@ export default function AttendancePage() {
       setRequestForm((current) => ({ ...current, note: "" }));
       setView("requests");
       setNotice(response.message ?? "Attendance request submitted.");
+      refreshNotifications();
     } catch (err) {
       setNotice(err instanceof ApiRequestError ? err.message : "Could not submit request.");
     } finally {
@@ -150,6 +154,7 @@ export default function AttendancePage() {
       });
       setData(response);
       setNotice(response.message ?? "Request updated.");
+      refreshNotifications();
     } catch (err) {
       setNotice(err instanceof ApiRequestError ? err.message : "Could not update request.");
     } finally {
@@ -179,9 +184,12 @@ export default function AttendancePage() {
         title: "Stay clocked and covered",
         description: "Punch office or remote days, review the log, and raise missing-punch requests.",
         stats: [
-          { label: "Modes", value: 3 },
-          { label: "Log", value: "Live" },
-          { label: "Requests", value: "Open" },
+          { label: "Present", value: data.meta.stats.presentDays },
+          { label: "Late", value: data.meta.stats.lateDays },
+          {
+            label: "Requests",
+            value: data.requests.filter((row) => row.status === "pending").length,
+          },
         ],
       }}
     >
@@ -513,7 +521,9 @@ export default function AttendancePage() {
                       {item.requestedIn ?? "—"} – {item.requestedOut ?? "—"}
                       {item.approverComment ? ` · ${item.approverComment}` : ""}
                     </p>
-                    {item.status === "pending" ? (
+                    {item.status === "pending" &&
+                    data.meta.canApprove &&
+                    item.employeeId !== data.meta.viewerEmployeeId ? (
                       <div className="mt-3 space-y-2">
                         <Input
                           value={comments[item.id] ?? ""}
@@ -536,6 +546,8 @@ export default function AttendancePage() {
                           </Button>
                         </div>
                       </div>
+                    ) : item.status === "pending" ? (
+                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Waiting for approval.</p>
                     ) : null}
                   </article>
                 ))

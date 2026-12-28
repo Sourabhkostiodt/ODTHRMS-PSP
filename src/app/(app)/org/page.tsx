@@ -230,7 +230,7 @@ export default function OrgPage() {
         stats={[
           { label: "Scope", value: scope === "mine" ? "Mine" : "Company" },
           { label: "Edit", value: canEdit ? "On" : "View" },
-          { label: "Tree", value: "Live" },
+          { label: "People", value: countPeople(roots) },
         ]}
       />
 

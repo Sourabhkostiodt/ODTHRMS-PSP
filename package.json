@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start -p 3847 -H 0.0.0.0",
     "lint": "next lint",
-    "db:seed:rbac": "node --experimental-strip-types scripts/seed-supabase-rbac.mjs"
+    "db:seed:rbac": "node --experimental-strip-types scripts/seed-supabase-rbac.mjs",
+    "docs": "node --import ./scripts/alias-loader.mjs --experimental-strip-types scripts/generate-hrms-docs.mjs"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.3.1",

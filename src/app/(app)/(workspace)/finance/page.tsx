@@ -38,6 +38,7 @@ type FinanceResponse = {
       grossPay: number;
       status: string;
       paymentDate: string;
+      tds?: number | null;
     } | null;
     payHistory: {
       id: string;
@@ -49,7 +50,7 @@ type FinanceResponse = {
     }[];
     statutory: {
       pf: { status: string; number: string | null; uan: string | null };
-      esi: { status: "not_eligible" };
+      esi: { status: "eligible" | "not_eligible"; wageLimit?: number };
       pt: { state: string; registeredLocation: string };
     };
     identity: {
@@ -125,9 +126,9 @@ export default function FinancePage() {
         title: "Pay, bank, and statutory details",
         description: "Payroll summary, bank details, statutory accounts, and identity documents.",
         stats: [
-          { label: "Bank", value: "Linked" },
-          { label: "PF/ESI", value: "On file" },
-          { label: "Pay", value: "Summary" },
+          { label: "Bank", value: data.employee.bank.name || "Missing" },
+          { label: "PF", value: data.statutory.pf.status === "available" ? "On file" : "Missing" },
+          { label: "Net pay", value: data.payroll ? formatCurrency(data.payroll.netPay) : "—" },
         ],
       }}
     >
@@ -220,7 +221,9 @@ export default function FinancePage() {
                     ESI account information
                   </p>
                   <p className="mt-2 text-sm text-slate-800 dark:text-slate-100">
-                    ESI status · Not eligible
+                    {data.statutory.esi.status === "eligible"
+                      ? `ESI status · Eligible (gross up to ₹${data.statutory.esi.wageLimit ?? 21000})`
+                      : "ESI status · Not eligible"}
                   </p>
                 </div>
                 <div>
@@ -292,7 +295,7 @@ export default function FinancePage() {
                       </span>
                     </span>
                     <Link
-                      href={`/employees/${data.employee.id}`}
+                      href="/documents"
                       className="text-xs font-medium text-orange-800 dark:text-orange-300"
                     >
                       View
@@ -354,8 +357,11 @@ export default function FinancePage() {
             account. Professional tax is registered for {data.statutory.pt.state}.
           </p>
           <dl className="mt-4 grid gap-3 sm:grid-cols-2">
-            <Item label="Regime" value="New tax regime (demo)" />
-            <Item label="TDS this cycle" value={data.payroll ? "Included in payslip" : "—"} />
+            <Item label="Regime" value="New tax regime" />
+            <Item
+              label="TDS this cycle"
+              value={data.payroll?.tds != null ? formatCurrency(data.payroll.tds) : "—"}
+            />
           </dl>
         </section>
       ) : null}

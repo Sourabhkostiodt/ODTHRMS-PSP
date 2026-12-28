@@ -5,6 +5,7 @@ import {
   updateDisplaySettings,
   type DisplaySettings,
 } from "@/lib/display-settings";
+import { getPlatformSettings } from "@/lib/platform";
 import { isSuperAdminRole, userCan } from "@/lib/roles";
 
 export async function GET() {
@@ -19,6 +20,8 @@ export async function GET() {
       canConfigure:
         isSuperAdminRole(auth.user.role, auth.user.roles) ||
         userCan(auth.user, "administration", "configure"),
+      maintenanceMode: getPlatformSettings().maintenanceMode,
+      supportEmail: getPlatformSettings().supportEmail,
     },
   });
 }

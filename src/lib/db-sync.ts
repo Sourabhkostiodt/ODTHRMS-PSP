@@ -27,6 +27,7 @@ import {
 } from "@/lib/notifications";
 import { restorePlatform, snapshotPlatform } from "@/lib/platform";
 import { restorePerformance, snapshotPerformance } from "@/lib/performance";
+import { restoreModules, snapshotModules } from "@/lib/modules";
 import { rebuildPayslips } from "@/lib/payroll";
 import {
   restoreSalaryStructures,
@@ -65,6 +66,7 @@ type SnapshotSet = {
   performance: ReturnType<typeof snapshotPerformance>;
   payrollRuns: PayrollRunsSnapshot;
   salaryStructures: SalaryStructuresSnapshot;
+  modules: ReturnType<typeof snapshotModules>;
 };
 
 function snapshots(): SnapshotSet {
@@ -81,6 +83,7 @@ function snapshots(): SnapshotSet {
     performance: snapshotPerformance(),
     payrollRuns: snapshotPayrollRuns(),
     salaryStructures: snapshotSalaryStructures(),
+    modules: snapshotModules(),
   };
 }
 
@@ -99,6 +102,7 @@ function restoreSnapshots(data: Partial<SnapshotSet>) {
   if (data.performance) restorePerformance(data.performance);
   if (data.payrollRuns) restorePayrollRuns(data.payrollRuns);
   if (data.salaryStructures) restoreSalaryStructures(data.salaryStructures);
+  if (data.modules) restoreModules(data.modules);
   // Older logins shared their creator's employee record; give each its own.
   repairManagedAccountLinks();
   // Payslips are derived from employees and approved salary structures.
@@ -249,10 +253,15 @@ async function persistToPostgres() {
       [JSON.stringify(leaveRequests)],
     );
 
-    const holidays = state.hr.holidays.flatMap((holiday) => state.companies.map((company) => ({
-      id: `${company.id}:${holiday.id}`, company_id: company.id, holiday_date: holiday.date,
-      name: holiday.name, holiday_type: holiday.type, location: holiday.location,
-    })));
+    const holidays = state.hr.holidays.flatMap((holiday) => {
+      const companies = holiday.companyId
+        ? state.companies.filter((company) => company.id === holiday.companyId)
+        : state.companies;
+      return companies.map((company) => ({
+        id: `${company.id}:${holiday.id}`, company_id: company.id, holiday_date: holiday.date,
+        name: holiday.name, holiday_type: holiday.type, location: holiday.location,
+      }));
+    });
     await client.query(
       `insert into public.holidays (id, company_id, holiday_date, name, holiday_type, location)
        select id, company_id, holiday_date::date, name, holiday_type, location
@@ -485,6 +494,7 @@ function hydrateFromSqlite() {
     performance: readCollection<ReturnType<typeof snapshotPerformance>>("performance") ?? undefined,
     payrollRuns: readCollection<PayrollRunsSnapshot>("payrollRuns") ?? undefined,
     salaryStructures: readCollection<SalaryStructuresSnapshot>("salaryStructures") ?? undefined,
+    modules: readCollection<ReturnType<typeof snapshotModules>>("modules") ?? undefined,
   });
   return true;
 }

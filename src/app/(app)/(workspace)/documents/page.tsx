@@ -20,7 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { apiFetch, ApiRequestError } from "@/lib/client-api";
+import { apiFetch, ApiRequestError, refreshNotifications } from "@/lib/client-api";
 import { formatDate } from "@/lib/utils";
 import type {
   DocumentCategory,
@@ -141,6 +141,7 @@ export default function DocumentsPage() {
       setForm((current) => ({ ...current, title: "", fileName: "" }));
       setShowUpload(false);
       setNotice(response.message);
+      refreshNotifications();
       await load();
     } catch (err) {
       setNotice(err instanceof ApiRequestError ? err.message : "Could not upload document.");
@@ -158,6 +159,7 @@ export default function DocumentsPage() {
         body: JSON.stringify({ id, status }),
       });
       setNotice(response.message);
+      refreshNotifications();
       await load();
       if (viewer?.id === id) {
         const refreshed = await apiFetch<{ data: ManagedDocument }>(`/api/documents/${id}`);
@@ -222,9 +224,9 @@ export default function DocumentsPage() {
           ? "Approve or reject pending uploads and keep identity files organised."
           : "Upload identity, education, and payroll documents for HR review.",
         stats: [
-          { label: "Upload", value: "Ready" },
-          { label: "Review", value: data.canManageAll ? "HR" : "Pending" },
-          { label: "Secure", value: "On" },
+          { label: "Files", value: data.stats.total },
+          { label: "Pending", value: data.stats.pending },
+          { label: "Approved", value: data.stats.approved },
         ],
       }}
       breadcrumbs={[
@@ -313,7 +315,7 @@ export default function DocumentsPage() {
             </select>
           </div>
           <div className="space-y-2 md:col-span-2">
-            <Label htmlFor="file">File name (demo)</Label>
+            <Label htmlFor="file">File name</Label>
             <Input
               id="file"
               value={form.fileName}
@@ -323,7 +325,7 @@ export default function DocumentsPage() {
               placeholder="optional · defaults from title.pdf"
             />
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Demo mode stores metadata only — no binary upload to disk.
+              The file name and details are saved on the employee record.
             </p>
           </div>
           <div className="flex gap-2 md:col-span-2">

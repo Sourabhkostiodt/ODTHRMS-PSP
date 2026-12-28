@@ -76,9 +76,9 @@ export default function PlatformSettingsPage() {
         title="Pricing, trials, and maintenance"
         description="Global seat pricing, trial policy, maintenance mode, and support contact."
         stats={[
-          { label: "Pricing", value: "Seats" },
-          { label: "Trial", value: "Policy" },
-          { label: "Mode", value: "Live" },
+          { label: "Seat price", value: settings ? settings.seatPriceInr : "…" },
+          { label: "Trials", value: settings?.allowNewTrials ? "Open" : "Closed" },
+          { label: "Maintenance", value: settings?.maintenanceMode ? "On" : "Off" },
         ]}
       />
 

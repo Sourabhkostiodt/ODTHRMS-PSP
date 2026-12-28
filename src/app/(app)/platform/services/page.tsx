@@ -89,9 +89,15 @@ export default function PlatformServicesPage() {
         title="Messaging, SSO, and sync toggles"
         description="Turn email, notifications, SMS, WhatsApp, SSO, and integrations on or off per company."
         stats={[
-          { label: "Email", value: "Ready" },
-          { label: "SSO", value: "Ready" },
-          { label: "SMS", value: "Ready" },
+          { label: "Companies", value: companies.length },
+          {
+            label: "Email on",
+            value: companies.filter((company) => company.services.email).length,
+          },
+          {
+            label: "SSO on",
+            value: companies.filter((company) => company.services.sso).length,
+          },
         ]}
       />
 

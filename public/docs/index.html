@@ -1,0 +1,1957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Orange Star HRMS — application guide</title>
+  <style>
+    :root { --ink:#1c1917; --muted:#57534e; --line:#e7e5e4; --paper:#fffaf5; --card:#fff; --accent:#9a3412; --ok:#166534; --no:#9f1239; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 15px/1.5 "Segoe UI", sans-serif; color: var(--ink); background: var(--paper); }
+    header { padding: 22px 28px 16px; border-bottom: 1px solid var(--line); background: #fff; position: sticky; top: 0; z-index: 4; }
+    header h1 { margin: 0 0 6px; font-size: 26px; }
+    header p { margin: 0; color: var(--muted); }
+    nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    nav.toc a { color: var(--accent); text-decoration: none; border: 1px solid #fed7aa; background: #fff7ed; border-radius: 999px; padding: 4px 10px; font-size: 13px; }
+    main { padding: 24px 28px 64px; max-width: 1480px; }
+    section { margin: 28px 0 40px; scroll-margin-top: 168px; }
+    h2 { margin: 0 0 10px; font-size: 22px; }
+    h3 { margin: 18px 0 8px; font-size: 16px; }
+    .muted { color: var(--muted); }
+    .note { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+    .diagrams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .diagram { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 0; overflow: auto; }
+    .diagram.wide { grid-column: 1 / -1; }
+    .diagram figcaption { font-weight: 700; margin-bottom: 6px; font-size: 14px; }
+    .flowsvg { width: min(100%, 520px); height: auto; display: block; margin: 0 auto; background: #fffaf5; border-radius: 10px; }
+    .diagram.wide .flowsvg { width: min(100%, 760px); }
+    .svgtxt { font: 10px/1.2 "Segoe UI", sans-serif; color: #1c1917; text-align: center; }
+    .svgtxt strong { display: block; font-size: 11px; }
+    .svgtxt span { display: block; color: #57534e; margin-top: 1px; }
+    .edgelabel { font: 700 10px "Segoe UI", sans-serif; fill: #9a3412; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 13px; }
+    .swatch { width: 14px; height: 14px; border: 1px solid #9a3412; display: inline-block; }
+    .swatch.oval { border-radius: 999px; background: #ffedd5; }
+    .swatch.proc { border-radius: 3px; background: #fff7ed; }
+    .swatch.dec { transform: rotate(45deg); background: #fffbeb; border-color: #b45309; }
+    .swatch.bad { border-radius: 3px; background: #fff1f2; border-color: #be123c; }
+    .ranklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .ranklist li { display: grid; grid-template-columns: 52px 1fr; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+    .rank { font-weight: 800; color: var(--accent); }
+    .uitree { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px 14px 32px; }
+    .uitree ul { margin: 6px 0 8px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; font-size: 12px; }
+    th, td { border: 1px solid var(--line); padding: 6px 7px; text-align: left; vertical-align: top; }
+    th { background: #fff7ed; }
+    thead th { position: sticky; top: 0; z-index: 2; }
+    tbody th, td.role, th.role { position: sticky; left: 0; background: #fff; z-index: 1; }
+    thead th:first-child { left: 0; z-index: 3; }
+    .yes { color: var(--ok); font-weight: 700; }
+    .no { color: var(--no); }
+    .scroll { overflow: auto; max-height: 70vh; border: 1px solid var(--line); border-radius: 14px; }
+    details { margin: 10px 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    summary { cursor: pointer; font-weight: 650; }
+    pre { overflow: auto; background: #1c1917; color: #fafaf9; padding: 12px; border-radius: 10px; font-size: 12px; }
+    .pill { display: inline-block; border-radius: 999px; padding: 1px 8px; background: #ffedd5; color: #9a3412; font-size: 12px; margin-right: 6px; }
+    input[type="search"] { width: min(420px, 100%); padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
+    code { font-family: Consolas, monospace; font-size: 12px; }
+    @media (max-width: 900px) { header { position: static; } .diagrams { grid-template-columns: 1fr; } .flowsvg, .diagram.wide .flowsvg { width: min(100%, 520px); } }
+    @media print { header { position: static; } .scroll { max-height: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Orange Star HRMS application guide</h1>
+    <p>Generated 2026-12-25T12:36:40.813Z from live role gates, page routes, and 68 API methods. Rebuild with <code>npm run docs</code> after a permission, page, or API change. Open this file at <code>/docs</code> or <code>docs/hrms-guide.html</code>.</p>
+    <nav class="toc">
+      <a href="#flows">Flow diagrams</a>
+      <a href="#ui">UI hierarchy</a>
+      <a href="#screens">Screen APIs</a>
+      <a href="#roles">Role hierarchy</a>
+      <a href="#pages">Page access</a>
+      <a href="#modules">Module permissions</a>
+      <a href="#api">API hierarchy</a>
+      <a href="#contracts">API contracts</a>
+    </nav>
+  </header>
+  <main>
+    <section id="flows">
+      <h2>Application flow diagrams</h2>
+      <p class="muted">Read each chart from Start to End. A diamond is a decision. Yes continues the happy path. No leaves the flow through the side branch.</p>
+      <div class="legend">
+        <span><i class="swatch oval"></i> Start or end</span>
+        <span><i class="swatch proc"></i> Process step</span>
+        <span><i class="swatch dec"></i> Decision</span>
+        <span><i class="swatch bad"></i> Stop or error</span>
+      </div>
+      <div class="diagrams">
+        <figure class="diagram wide">
+    <figcaption>How the application flows</figcaption>
+    <svg class="flowsvg" viewBox="0 0 880 910" role="img" aria-label="How the application flows">
+      <defs><marker id="arr-master" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9a3412"/></marker></defs>
+      
+    <ellipse cx="430" cy="26" rx="90" ry="18" fill="#ffedd5" stroke="#9a3412" stroke-width="1.3"/><foreignObject x="352" y="13" width="156" height="26"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Start</strong><span>Open Orange Star HRMS</span></div></foreignObject>
+    <line x1="430" y1="44" x2="430" y2="58" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-master)"/>
+    <rect x="300" y="58" width="260" height="38" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="306" y="61" width="248" height="32"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Request a page or /api/...</strong><span>Browser sends the session cookie</span></div></foreignObject>
+    <line x1="430" y1="96" x2="430" y2="110" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-master)"/>
+    <polygon points="430,114 525,148 430,182 335,148" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/><foreignObject x="353" y="136" width="154" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Session valid?</strong></div></foreignObject>
+    <path d="M335,148 H118 V184" fill="none" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-master)"/><text x="190" y="140" class="edgelabel">No</text>
+    <rect x="28" y="184" width="180" height="38" rx="7" fill="#fff1f2" stroke="#be123c" stroke-width="1.3"/><foreignObject x="34" y="187" width="168" height="32"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Not signed in</strong><span>Pages go to /login. APIs 401</span></div></foreignObject>
+    <line x1="118" y1="222" x2="118" y2="236" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-master)"/>
+    <rect x="28" y="236" width="180" height="38" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="34" y="239" width="168" height="32"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Sign in at /login</strong><span>POST /api/auth/login sets cookie</span></div></foreignObject>
+    <line x1="118" y1="274" x2="118" y2="290" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-master)"/>
+    <polygon points="118,296 198,328 118,360 38,328" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/><foreignObject x="56" y="316" width="124" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Login accepted?</strong></div></foreignObject>
+    <path d="M38,328 H18 V368" fill="none" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-master)"/><text x="20" y="320" class="edgelabel">No</text>
+    <rect x="12" y="368" width="156" height="34" rx="7" fill="#fff1f2" stroke="#be123c" stroke-width="1.3"/><foreignObject x="18" y="371" width="144" height="28"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Stay on login</strong><span>Show the error message</span></div></foreignObject>
+    <path d="M198,328 H430 V400" fill="none" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-master)"/><text x="280" y="320" class="edgelabel">Yes</text>
+    <line x1="430" y1="182" x2="430" y2="400" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-master)"/><text x="436" y="288" class="edgelabel">Yes</text>
+    <rect x="300" y="400" width="260" height="38" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="306" y="403" width="248" height="32"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Union every assigned role</strong><span>Access is the combination of roles</span></div></foreignObject>
+    <line x1="430" y1="438" x2="430" y2="452" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-master)"/>
+    <polygon points="430,456 522,490 430,524 338,490" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/><foreignObject x="356" y="478" width="148" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Page or API call?</strong></div></foreignObject>
+    <path d="M338,490 H250 V518" fill="none" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-master)"/><text x="268" y="482" class="edgelabel">Page</text>
+    <polygon points="250,522 328,554 250,586 172,554" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/><foreignObject x="190" y="542" width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>canAccessPath?</strong></div></foreignObject>
+    <path d="M172,554 H96 V590" fill="none" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-master)"/><text x="112" y="546" class="edgelabel">No</text>
+    <rect x="12" y="590" width="148" height="36" rx="7" fill="#fff1f2" stroke="#be123c" stroke-width="1.3"/><foreignObject x="18" y="593" width="136" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Blocked page</strong><span>Not part of your roles</span></div></foreignObject>
+    <line x1="250" y1="586" x2="250" y2="606" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-master)"/><text x="256" y="593" class="edgelabel">Yes</text>
+    <rect x="180" y="606" width="168" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="186" y="609" width="156" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Open the screen</strong><span>Sidebar shows allowed menus</span></div></foreignObject>
+    <line x1="264" y1="642" x2="264" y2="656" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-master)"/>
+    <rect x="180" y="656" width="168" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="186" y="659" width="156" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Screen calls its APIs</strong><span>Same session cookie</span></div></foreignObject>
+    <path d="M522,490 H610 V518" fill="none" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-master)"/><text x="548" y="482" class="edgelabel">API</text>
+    <polygon points="610,522 688,554 610,586 532,554" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/><foreignObject x="550" y="542" width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Role allowed?</strong></div></foreignObject>
+    <path d="M688,554 H780 V590" fill="none" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-master)"/><text x="716" y="546" class="edgelabel">No</text>
+    <rect x="716" y="590" width="148" height="36" rx="7" fill="#fff1f2" stroke="#be123c" stroke-width="1.3"/><foreignObject x="722" y="593" width="136" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>403 FORBIDDEN</strong><span>Role cannot use this API</span></div></foreignObject>
+    <line x1="610" y1="586" x2="610" y2="606" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-master)"/><text x="616" y="593" class="edgelabel">Yes</text>
+    <polygon points="610,608 688,640 610,672 532,640" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/><foreignObject x="550" y="628" width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Same company?</strong></div></foreignObject>
+    <path d="M688,640 H780 V676" fill="none" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-master)"/><text x="716" y="632" class="edgelabel">No</text>
+    <rect x="716" y="676" width="148" height="36" rx="7" fill="#fff1f2" stroke="#be123c" stroke-width="1.3"/><foreignObject x="722" y="679" width="136" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>404 NOT_FOUND</strong><span>Other company looks missing</span></div></foreignObject>
+    <line x1="610" y1="672" x2="610" y2="692" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-master)"/><text x="616" y="679" class="edgelabel">Yes</text>
+    <rect x="526" y="692" width="160" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="532" y="695" width="148" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Run the handler</strong><span>Read or write company data</span></div></foreignObject>
+    <path d="M264,692 V756 H430" fill="none" stroke="#9a3412" stroke-width="1.4"/>
+    <path d="M606,728 V756 H430" fill="none" stroke="#9a3412" stroke-width="1.4"/>
+    <line x1="430" y1="756" x2="430" y2="770" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-master)"/>
+    <rect x="300" y="770" width="260" height="38" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="306" y="773" width="248" height="32"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Return the result</strong><span>HTML page, JSON body, or ACH file</span></div></foreignObject>
+    <line x1="430" y1="808" x2="430" y2="822" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-master)"/>
+    <ellipse cx="430" cy="842" rx="90" ry="20" fill="#dcfce7" stroke="#9a3412" stroke-width="1.3"/><foreignObject x="352" y="827" width="156" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>End</strong><span>Response is shown</span></div></foreignObject>
+    
+    </svg>
+  </figure>
+        <figure class="diagram">
+    <figcaption>Sign-in flow</figcaption>
+    <svg class="flowsvg" viewBox="0 0 600 600" role="img" aria-label="Sign-in flow">
+      <defs><marker id="arr-signin" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9a3412"/></marker></defs>
+      
+    <ellipse cx="300" cy="26" rx="85" ry="18" fill="#ffedd5" stroke="#9a3412" stroke-width="1.3"/><foreignObject x="227" y="13" width="146" height="26"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Start</strong><span>Open /login</span></div></foreignObject>
+    <line x1="300" y1="44" x2="300" y2="58" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-signin)"/>
+    <rect x="185" y="58" width="230" height="38" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="191" y="61" width="218" height="32"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Load portal branding</strong><span>Optional ?company= loads portal API</span></div></foreignObject>
+    <line x1="300" y1="96" x2="300" y2="110" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-signin)"/>
+    <polygon points="300,116 384,148 300,180 216,148" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/><foreignObject x="234" y="136" width="132" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Local next dev?</strong></div></foreignObject>
+    <path d="M216,148 H86 V184" fill="none" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-signin)"/><text x="124" y="140" class="edgelabel">Yes</text>
+    <rect x="12" y="184" width="148" height="34" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="18" y="187" width="136" height="28"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Show demo users</strong><span>GET demo-users</span></div></foreignObject>
+    <path d="M86,218 V240 H300" fill="none" stroke="#9a3412" stroke-width="1.4"/>
+    <line x1="300" y1="180" x2="300" y2="240" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-signin)"/><text x="306" y="207" class="edgelabel">No</text>
+    <rect x="185" y="240" width="230" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="191" y="243" width="218" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Enter email and password</strong><span>Or pick a demo account</span></div></foreignObject>
+    <line x1="300" y1="276" x2="300" y2="290" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-signin)"/>
+    <rect x="185" y="290" width="230" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="191" y="293" width="218" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>POST /api/auth/login</strong><span>Demo login works only in next dev</span></div></foreignObject>
+    <line x1="300" y1="326" x2="300" y2="340" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-signin)"/>
+    <polygon points="300,346 386,378 300,410 214,378" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/><foreignObject x="232" y="366" width="136" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Credentials valid?</strong></div></foreignObject>
+    <path d="M214,378 H86 V414" fill="none" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-signin)"/><text x="124" y="370" class="edgelabel">No</text>
+    <rect x="12" y="414" width="148" height="36" rx="7" fill="#fff1f2" stroke="#be123c" stroke-width="1.3"/><foreignObject x="18" y="417" width="136" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Sign-in failed</strong><span>401 or 403 not linked</span></div></foreignObject>
+    <line x1="300" y1="410" x2="300" y2="430" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-signin)"/><text x="306" y="417" class="edgelabel">Yes</text>
+    <rect x="185" y="430" width="230" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="191" y="433" width="218" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Set session cookie</strong><span>Response includes user and homePath</span></div></foreignObject>
+    <line x1="300" y1="466" x2="300" y2="480" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-signin)"/>
+    <rect x="185" y="480" width="230" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="191" y="483" width="218" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Open homePath</strong><span>Highest role that can open a page</span></div></foreignObject>
+    <line x1="300" y1="516" x2="300" y2="530" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-signin)"/>
+    <ellipse cx="300" cy="550" rx="85" ry="20" fill="#dcfce7" stroke="#9a3412" stroke-width="1.3"/><foreignObject x="227" y="535" width="146" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>End</strong><span>Signed-in shell loads</span></div></foreignObject>
+    
+    </svg>
+  </figure>
+        <figure class="diagram">
+    <figcaption>Leave flow</figcaption>
+    <svg class="flowsvg" viewBox="0 0 600 590" role="img" aria-label="Leave flow">
+      <defs><marker id="arr-leave" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9a3412"/></marker></defs>
+      
+    <ellipse cx="300" cy="26" rx="85" ry="18" fill="#ffedd5" stroke="#9a3412" stroke-width="1.3"/><foreignObject x="227" y="13" width="146" height="26"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Start</strong><span>Employee opens Leave</span></div></foreignObject>
+    <line x1="300" y1="44" x2="300" y2="58" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-leave)"/>
+    <rect x="185" y="58" width="230" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="191" y="61" width="218" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>GET /api/leave</strong><span>Balances, requests, and approvals</span></div></foreignObject>
+    <line x1="300" y1="94" x2="300" y2="108" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-leave)"/>
+    <rect x="185" y="108" width="230" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="191" y="111" width="218" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Apply with dates and reason</strong><span>Form defaults to today, Asia/Kolkata</span></div></foreignObject>
+    <line x1="300" y1="144" x2="300" y2="158" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-leave)"/>
+    <rect x="185" y="158" width="230" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="191" y="161" width="218" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>POST /api/leave</strong><span>Creates a pending request</span></div></foreignObject>
+    <line x1="300" y1="194" x2="300" y2="208" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-leave)"/>
+    <polygon points="300,214 384,246 300,278 216,246" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/><foreignObject x="234" y="234" width="132" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Approver decides?</strong></div></foreignObject>
+    <path d="M216,246 H86 V282" fill="none" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-leave)"/><text x="112" y="238" class="edgelabel">Waiting</text>
+    <rect x="12" y="282" width="148" height="34" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="18" y="285" width="136" height="28"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Stays pending</strong><span>Visible in Approvals</span></div></foreignObject>
+    <line x1="300" y1="278" x2="300" y2="298" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-leave)"/><text x="306" y="285" class="edgelabel">Yes</text>
+    <rect x="185" y="298" width="230" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="191" y="301" width="218" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>PATCH /api/leave</strong><span>Approve, reject, or cancel</span></div></foreignObject>
+    <line x1="300" y1="334" x2="300" y2="348" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-leave)"/>
+    <polygon points="300,354 378,386 300,418 222,386" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/><foreignObject x="240" y="374" width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Approved?</strong></div></foreignObject>
+    <path d="M222,386 H86 V422" fill="none" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-leave)"/><text x="124" y="378" class="edgelabel">No</text>
+    <rect x="12" y="422" width="148" height="36" rx="7" fill="#fff1f2" stroke="#be123c" stroke-width="1.3"/><foreignObject x="18" y="425" width="136" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Rejected or cancelled</strong><span>Balance is not consumed</span></div></foreignObject>
+    <line x1="300" y1="418" x2="300" y2="438" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-leave)"/><text x="306" y="425" class="edgelabel">Yes</text>
+    <rect x="185" y="438" width="230" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="191" y="441" width="218" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Mark attendance and calendar</strong><span>Approved dates show as leave</span></div></foreignObject>
+    <line x1="300" y1="474" x2="300" y2="488" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-leave)"/>
+    <ellipse cx="300" cy="508" rx="85" ry="20" fill="#dcfce7" stroke="#9a3412" stroke-width="1.3"/><foreignObject x="227" y="493" width="146" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>End</strong><span>Request stays on file</span></div></foreignObject>
+    
+    </svg>
+  </figure>
+        <figure class="diagram">
+    <figcaption>Attendance flow</figcaption>
+    <svg class="flowsvg" viewBox="0 0 700 600" role="img" aria-label="Attendance flow">
+      <defs><marker id="arr-att" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9a3412"/></marker></defs>
+      
+    <ellipse cx="330" cy="26" rx="85" ry="18" fill="#ffedd5" stroke="#9a3412" stroke-width="1.3"/><foreignObject x="257" y="13" width="146" height="26"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Start</strong><span>Open Attendance</span></div></foreignObject>
+    <line x1="330" y1="44" x2="330" y2="58" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-att)"/>
+    <rect x="215" y="58" width="230" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="221" y="61" width="218" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>GET /api/attendance</strong><span>Current month. meta.asOf is today</span></div></foreignObject>
+    <line x1="330" y1="94" x2="330" y2="108" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-att)"/>
+    <polygon points="330,114 416,146 330,178 244,146" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/><foreignObject x="262" y="134" width="136" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Clock or request?</strong></div></foreignObject>
+    <path d="M244,146 H100 V182" fill="none" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-att)"/><text x="140" y="138" class="edgelabel">Clock</text>
+    <rect x="16" y="182" width="168" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="22" y="185" width="156" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>POST clock in or out</strong><span>Also WFH or on duty</span></div></foreignObject>
+    <path d="M416,146 H500 V182" fill="none" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-att)"/><text x="430" y="138" class="edgelabel">Request</text>
+    <rect x="416" y="182" width="168" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="422" y="185" width="156" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>POST action request</strong><span>Date defaults to today</span></div></foreignObject>
+    <line x1="500" y1="218" x2="500" y2="234" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-att)"/>
+    <polygon points="500,240 582,272 500,304 418,272" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/><foreignObject x="436" y="260" width="128" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Approver decides?</strong></div></foreignObject>
+    <path d="M582,272 H640 V308" fill="none" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-att)"/><text x="596" y="264" class="edgelabel">No</text>
+    <rect x="596" y="308" width="92" height="34" rx="7" fill="#fff1f2" stroke="#be123c" stroke-width="1.3"/><foreignObject x="602" y="311" width="80" height="28"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Pending</strong><span>Wait for review</span></div></foreignObject>
+    <line x1="500" y1="304" x2="500" y2="344" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-att)"/><text x="506" y="321" class="edgelabel">Yes</text>
+    <rect x="416" y="344" width="168" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="422" y="347" width="156" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>PATCH /api/attendance</strong><span>Approve or reject</span></div></foreignObject>
+    <path d="M100,218 V408 H330" fill="none" stroke="#9a3412" stroke-width="1.4"/>
+    <path d="M500,380 V408 H330" fill="none" stroke="#9a3412" stroke-width="1.4"/>
+    <line x1="330" y1="408" x2="330" y2="424" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-att)"/>
+    <rect x="215" y="424" width="230" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="221" y="427" width="218" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Update the month log</strong><span>Counts include days through today</span></div></foreignObject>
+    <line x1="330" y1="460" x2="330" y2="476" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-att)"/>
+    <ellipse cx="330" cy="496" rx="85" ry="20" fill="#dcfce7" stroke="#9a3412" stroke-width="1.3"/><foreignObject x="257" y="481" width="146" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>End</strong><span>Current month is shown</span></div></foreignObject>
+    
+    </svg>
+  </figure>
+        <figure class="diagram wide">
+    <figcaption>Payroll, maker-checker, and ACH flow</figcaption>
+    <svg class="flowsvg" viewBox="0 0 660 780" role="img" aria-label="Payroll, maker-checker, and ACH flow">
+      <defs><marker id="arr-pay" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9a3412"/></marker></defs>
+      
+    <ellipse cx="330" cy="26" rx="90" ry="18" fill="#ffedd5" stroke="#9a3412" stroke-width="1.3"/><foreignObject x="252" y="13" width="156" height="26"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Start</strong><span>Open Payroll</span></div></foreignObject>
+    <line x1="330" y1="44" x2="330" y2="58" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-pay)"/>
+    <rect x="215" y="58" width="230" height="38" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="221" y="61" width="218" height="32"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Maker proposes salary</strong><span>Payroll Admin or Compensation Specialist</span></div></foreignObject>
+    <line x1="330" y1="96" x2="330" y2="110" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-pay)"/>
+    <polygon points="330,115 424,148 330,181 236,148" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/><foreignObject x="254" y="136" width="152" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Checker approves change?</strong></div></foreignObject>
+    <path d="M236,148 H108 V184" fill="none" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-pay)"/><text x="148" y="140" class="edgelabel">No</text>
+    <rect x="12" y="184" width="168" height="34" rx="7" fill="#fff1f2" stroke="#be123c" stroke-width="1.3"/><foreignObject x="18" y="187" width="156" height="28"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Salary unchanged</strong><span>Maker can propose again</span></div></foreignObject>
+    <line x1="330" y1="181" x2="330" y2="200" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-pay)"/><text x="336" y="187.5" class="edgelabel">Yes</text>
+    <rect x="215" y="200" width="230" height="38" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="221" y="203" width="218" height="32"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Salary updated</strong><span>Payroll Approver or Finance Manager</span></div></foreignObject>
+    <line x1="330" y1="238" x2="330" y2="252" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-pay)"/>
+    <polygon points="330,258 422,290 330,322 238,290" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/><foreignObject x="256" y="278" width="148" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Every salary verified?</strong></div></foreignObject>
+    <path d="M238,290 H108 V326" fill="none" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-pay)"/><text x="148" y="282" class="edgelabel">No</text>
+    <rect x="12" y="326" width="176" height="34" rx="7" fill="#fff1f2" stroke="#be123c" stroke-width="1.3"/><foreignObject x="18" y="329" width="164" height="28"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Pay run stays blocked</strong><span>422 SALARY_NOT_VERIFIED</span></div></foreignObject>
+    <line x1="330" y1="322" x2="330" y2="342" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-pay)"/><text x="336" y="329" class="edgelabel">Yes</text>
+    <rect x="215" y="342" width="230" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="221" y="345" width="218" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Maker creates draft run</strong><span>POST /api/payroll/runs</span></div></foreignObject>
+    <line x1="330" y1="378" x2="330" y2="392" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-pay)"/>
+    <polygon points="330,397 432,430 330,463 228,430" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/><foreignObject x="246" y="418" width="168" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Different checker approves?</strong></div></foreignObject>
+    <path d="M228,430 H108 V466" fill="none" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-pay)"/><text x="148" y="422" class="edgelabel">No</text>
+    <rect x="12" y="466" width="176" height="34" rx="7" fill="#fff1f2" stroke="#be123c" stroke-width="1.3"/><foreignObject x="18" y="469" width="164" height="28"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Run stays draft</strong><span>Preparer cannot approve</span></div></foreignObject>
+    <line x1="330" y1="463" x2="330" y2="482" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-pay)"/><text x="336" y="469.5" class="edgelabel">Yes</text>
+    <rect x="215" y="482" width="230" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="221" y="485" width="218" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Status: approved</strong><span>Bank details must be ready</span></div></foreignObject>
+    <line x1="330" y1="518" x2="330" y2="532" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-pay)"/>
+    <rect x="215" y="532" width="230" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="221" y="535" width="218" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Generate NACHA ACH file</strong><span>GET download after generate_ach</span></div></foreignObject>
+    <line x1="330" y1="568" x2="330" y2="582" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-pay)"/>
+    <rect x="215" y="582" width="230" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="221" y="585" width="218" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Mark file sent to bank</strong><span>Record the bank upload reference</span></div></foreignObject>
+    <line x1="330" y1="618" x2="330" y2="632" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-pay)"/>
+    <rect x="215" y="632" width="230" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="221" y="635" width="218" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Checker releases the run</strong><span>Bank confirmation closes the cycle</span></div></foreignObject>
+    <line x1="330" y1="668" x2="330" y2="682" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-pay)"/>
+    <rect x="195" y="682" width="270" height="38" rx="7" fill="#f0fdf4" stroke="#166534" stroke-width="1.3"/><foreignObject x="201" y="685" width="258" height="32"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Payslip and finance history</strong><span>Earlier cycles through this month stay on file</span></div></foreignObject>
+    <line x1="330" y1="720" x2="330" y2="734" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-pay)"/>
+    <ellipse cx="330" cy="752" rx="90" ry="18" fill="#dcfce7" stroke="#9a3412" stroke-width="1.3"/><foreignObject x="252" y="739" width="156" height="26"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>End</strong><span>Pay run status is released</span></div></foreignObject>
+    
+    </svg>
+  </figure>
+        <figure class="diagram">
+    <figcaption>Documents and finance records</figcaption>
+    <svg class="flowsvg" viewBox="0 0 580 560" role="img" aria-label="Documents and finance records">
+      <defs><marker id="arr-doc" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9a3412"/></marker></defs>
+      
+    <ellipse cx="290" cy="26" rx="85" ry="18" fill="#ffedd5" stroke="#9a3412" stroke-width="1.3"/><foreignObject x="217" y="13" width="146" height="26"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Start</strong><span>Open Documents</span></div></foreignObject>
+    <line x1="290" y1="44" x2="290" y2="58" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-doc)"/>
+    <rect x="175" y="58" width="230" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="181" y="61" width="218" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Employee uploads a file</strong><span>POST /api/documents · pending</span></div></foreignObject>
+    <line x1="290" y1="94" x2="290" y2="108" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-doc)"/>
+    <polygon points="290,114 368,146 290,178 212,146" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/><foreignObject x="230" y="134" width="120" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>HR reviews?</strong></div></foreignObject>
+    <path d="M368,146 H470 V184" fill="none" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-doc)"/><text x="400" y="138" class="edgelabel">No</text>
+    <rect x="412" y="184" width="156" height="34" rx="7" fill="#fff1f2" stroke="#be123c" stroke-width="1.3"/><foreignObject x="418" y="187" width="144" height="28"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Stays pending</strong><span>Wait for HR review</span></div></foreignObject>
+    <line x1="290" y1="178" x2="290" y2="198" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-doc)"/><text x="296" y="185" class="edgelabel">Yes</text>
+    <rect x="175" y="198" width="230" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="181" y="201" width="218" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>PATCH /api/documents</strong><span>Approve or reject</span></div></foreignObject>
+    <line x1="290" y1="234" x2="290" y2="248" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-doc)"/>
+    <polygon points="290,254 364,286 290,318 216,286" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/><foreignObject x="234" y="274" width="112" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Approved?</strong></div></foreignObject>
+    <path d="M216,286 H92 V322" fill="none" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-doc)"/><text x="128" y="278" class="edgelabel">No</text>
+    <rect x="12" y="322" width="156" height="36" rx="7" fill="#fff1f2" stroke="#be123c" stroke-width="1.3"/><foreignObject x="18" y="325" width="144" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Rejected</strong><span>Employee can upload again</span></div></foreignObject>
+    <line x1="290" y1="318" x2="290" y2="338" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-doc)"/><text x="296" y="325" class="edgelabel">Yes</text>
+    <rect x="175" y="338" width="230" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="181" y="341" width="218" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>File stays in the vault</strong><span>Records remain after the month</span></div></foreignObject>
+    <line x1="290" y1="374" x2="290" y2="388" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-doc)"/>
+    <rect x="175" y="388" width="230" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="181" y="391" width="218" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>GET /api/finance</strong><span>Current cycle plus earlier payslips</span></div></foreignObject>
+    <line x1="290" y1="424" x2="290" y2="440" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-doc)"/>
+    <ellipse cx="290" cy="458" rx="85" ry="18" fill="#dcfce7" stroke="#9a3412" stroke-width="1.3"/><foreignObject x="217" y="445" width="146" height="26"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>End</strong><span>History stays available</span></div></foreignObject>
+    
+    </svg>
+  </figure>
+        <figure class="diagram">
+    <figcaption>Create a user and combine roles</figcaption>
+    <svg class="flowsvg" viewBox="0 0 620 600" role="img" aria-label="Create a user and combine roles">
+      <defs><marker id="arr-user" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9a3412"/></marker></defs>
+      
+    <ellipse cx="310" cy="26" rx="85" ry="18" fill="#ffedd5" stroke="#9a3412" stroke-width="1.3"/><foreignObject x="237" y="13" width="146" height="26"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Start</strong><span>Open Users and roles</span></div></foreignObject>
+    <line x1="310" y1="44" x2="310" y2="58" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-user)"/>
+    <polygon points="310,64 398,96 310,128 222,96" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/><foreignObject x="240" y="84" width="140" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Can manage users?</strong></div></foreignObject>
+    <path d="M222,96 H86 V134" fill="none" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-user)"/><text x="128" y="88" class="edgelabel">No</text>
+    <rect x="12" y="134" width="148" height="36" rx="7" fill="#fff1f2" stroke="#be123c" stroke-width="1.3"/><foreignObject x="18" y="137" width="136" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Page blocked</strong><span>HR Head or Company Admin</span></div></foreignObject>
+    <line x1="310" y1="128" x2="310" y2="148" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-user)"/><text x="316" y="135" class="edgelabel">Yes</text>
+    <rect x="195" y="148" width="230" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="201" y="151" width="218" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>POST /api/users</strong><span>Creates login and employee if needed</span></div></foreignObject>
+    <line x1="310" y1="184" x2="310" y2="198" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-user)"/>
+    <rect x="195" y="198" width="230" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="201" y="201" width="218" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Assign one or more roles</strong><span>Example: employee + HR</span></div></foreignObject>
+    <line x1="310" y1="234" x2="310" y2="248" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-user)"/>
+    <polygon points="310,253 408,286 310,319 212,286" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/><foreignObject x="230" y="274" width="160" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Maker-checker conflict?</strong></div></foreignObject>
+    <path d="M212,286 H86 V324" fill="none" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-user)"/><text x="124" y="278" class="edgelabel">Yes</text>
+    <rect x="12" y="324" width="160" height="36" rx="7" fill="#fff1f2" stroke="#be123c" stroke-width="1.3"/><foreignObject x="18" y="327" width="148" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Save rejected</strong><span>Maker and checker stay apart</span></div></foreignObject>
+    <line x1="310" y1="319" x2="310" y2="340" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-user)"/><text x="316" y="326.5" class="edgelabel">No</text>
+    <rect x="195" y="340" width="230" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="201" y="343" width="218" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>User can sign in</strong><span>Password login uses the new account</span></div></foreignObject>
+    <line x1="310" y1="376" x2="310" y2="390" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-user)"/>
+    <rect x="195" y="390" width="230" height="36" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="201" y="393" width="218" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Sidebar is the union of roles</strong><span>A page opens if any role allows it</span></div></foreignObject>
+    <line x1="310" y1="426" x2="310" y2="442" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-user)"/>
+    <ellipse cx="310" cy="462" rx="85" ry="20" fill="#dcfce7" stroke="#9a3412" stroke-width="1.3"/><foreignObject x="237" y="447" width="146" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>End</strong><span>Person sees allowed pages</span></div></foreignObject>
+    
+    </svg>
+  </figure>
+      </div>
+    </section>
+
+    <section id="ui">
+      <h2>UI hierarchy</h2>
+      <p class="muted">Pages under the signed-in shell. Work modules under <code>/m/:slug</code> appear in the menu when the role can view that module, and each screen loads live records from <code>/api/modules/:slug</code>.</p>
+      <ul class="uitree">
+    <li><code>/login</code> Sign in, company portal, demo quick-pick</li>
+    <li><code>/dashboard</code> Inbox, today, holidays, praise, announcements</li>
+    <li>Workspace
+      <ul>
+        <li><code>/attendance</code> Clock, log, calendar, requests</li>
+        <li><code>/leave</code> Apply, balances, approvals</li>
+        <li><code>/holidays</code> Holiday calendar</li>
+        <li><code>/payroll</code> Payslips, salary setup, pay run and ACH</li>
+        <li><code>/finance</code> Pay history, bank, statutory, identity files</li>
+        <li><code>/documents</code> Own files or HR vault</li>
+        <li><code>/profile</code> Own employee record</li>
+      </ul>
+    </li>
+    <li>People
+      <ul>
+        <li><code>/employees</code> Directory</li>
+        <li><code>/employees/:id</code> Employee dossier</li>
+        <li><code>/org</code> Org chart</li>
+        <li><code>/team</code> Team attendance calendar</li>
+      </ul>
+    </li>
+    <li>Performance
+      <ul>
+        <li><code>/performance</code> Redirects to KRAs</li>
+        <li><code>/performance/kras</code> KRAs</li>
+        <li><code>/performance/meetings</code> 1:1s</li>
+        <li><code>/performance/skills</code> Skills</li>
+        <li><code>/performance/growth</code> Growth plans</li>
+      </ul>
+    </li>
+    <li>Administration
+      <ul>
+        <li><code>/users</code> Users and roles</li>
+        <li><code>/settings</code> Display settings</li>
+      </ul>
+    </li>
+    <li>Platform, Super Admin only
+      <ul>
+        <li><code>/companies</code></li>
+        <li><code>/platform/services</code></li>
+        <li><code>/platform/billing</code></li>
+        <li><code>/platform/audit</code></li>
+        <li><code>/platform/settings</code></li>
+      </ul>
+    </li>
+    <li>Work modules <code>/m/:slug</code> — recruitment, onboarding, expenses, learning, assets, helpdesk, reports, compliance, workflows, audit</li>
+  </ul>
+    </section>
+
+    <section id="screens">
+      <h2>Which screen calls which API</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Screen</th><th>Path</th><th>API calls</th></tr></thead>
+          <tbody>
+            <tr><th>App shell</th><td><code>every signed-in page</code></td><td><code>GET /api/auth/me</code><br><code>POST /api/auth/logout</code><br><code>GET /api/notifications</code><br><code>PATCH /api/notifications</code><br><code>GET /api/settings</code><br><code>GET /api/employees</code></td></tr><tr><th>Sign in</th><td><code>/login</code></td><td><code>GET /api/companies/portal</code><br><code>GET /api/auth/demo-users</code><br><code>POST /api/auth/login</code><br><code>POST /api/auth/signup</code></td></tr><tr><th>Dashboard</th><td><code>/dashboard</code></td><td><code>GET /api/auth/me</code><br><code>GET /api/leave</code><br><code>GET /api/attendance</code><br><code>GET /api/payroll</code><br><code>GET /api/holidays</code><br><code>GET /api/board</code><br><code>POST /api/board</code><br><code>GET /api/praise</code><br><code>POST /api/praise</code><br><code>GET /api/employees</code></td></tr><tr><th>Attendance</th><td><code>/attendance</code></td><td><code>GET /api/attendance</code><br><code>POST /api/attendance</code><br><code>PATCH /api/attendance</code></td></tr><tr><th>Leave</th><td><code>/leave</code></td><td><code>GET /api/leave</code><br><code>POST /api/leave</code><br><code>PATCH /api/leave</code></td></tr><tr><th>Holidays</th><td><code>/holidays</code></td><td><code>GET /api/holidays</code></td></tr><tr><th>Payroll</th><td><code>/payroll</code></td><td><code>GET /api/payroll</code><br><code>GET /api/payroll/:id</code><br><code>GET /api/payroll/salary</code><br><code>POST /api/payroll/salary</code><br><code>GET /api/payroll/runs</code><br><code>POST /api/payroll/runs</code><br><code>GET /api/payroll/runs/:id</code><br><code>POST /api/payroll/runs/:id</code><br><code>GET /api/payroll/runs/:id/ach</code><br><code>GET /api/payroll/ach/settings</code><br><code>PUT /api/payroll/ach/settings</code><br><code>PUT /api/payroll/ach/bank</code><br><code>POST /api/payroll/ach/sample</code></td></tr><tr><th>My finances</th><td><code>/finance</code></td><td><code>GET /api/finance</code></td></tr><tr><th>Documents</th><td><code>/documents</code></td><td><code>GET /api/documents</code><br><code>POST /api/documents</code><br><code>PATCH /api/documents</code><br><code>DELETE /api/documents</code><br><code>GET /api/documents/:id</code></td></tr><tr><th>Profile</th><td><code>/profile</code></td><td><code>GET /api/auth/me</code><br><code>GET /api/employees/:id</code><br><code>PATCH /api/employees/:id</code></td></tr><tr><th>Peoples</th><td><code>/employees</code></td><td><code>GET /api/employees</code></td></tr><tr><th>Employee profile</th><td><code>/employees/:id</code></td><td><code>GET /api/employees/:id</code><br><code>PATCH /api/employees/:id</code><br><code>GET /api/attendance</code></td></tr><tr><th>Org chart</th><td><code>/org</code></td><td><code>GET /api/org</code><br><code>PATCH /api/org</code><br><code>POST /api/org</code></td></tr><tr><th>My Team</th><td><code>/team</code></td><td><code>GET /api/team</code></td></tr><tr><th>Performance</th><td><code>/performance/*</code></td><td><code>GET /api/performance</code><br><code>POST /api/performance</code><br><code>PATCH /api/performance</code></td></tr><tr><th>Users &amp; roles</th><td><code>/users</code></td><td><code>GET /api/users</code><br><code>POST /api/users</code></td></tr><tr><th>Display settings</th><td><code>/settings</code></td><td><code>GET /api/settings</code><br><code>PATCH /api/settings</code></td></tr><tr><th>Companies</th><td><code>/companies</code></td><td><code>GET /api/companies</code><br><code>POST /api/companies</code><br><code>GET /api/companies/:id</code><br><code>PATCH /api/companies/:id</code><br><code>GET /api/platform/overview</code></td></tr><tr><th>Platform services</th><td><code>/platform/services</code></td><td><code>GET /api/platform/services</code><br><code>POST /api/platform/services</code></td></tr><tr><th>Platform billing</th><td><code>/platform/billing</code></td><td><code>GET /api/platform/overview</code></td></tr><tr><th>Platform audit</th><td><code>/platform/audit</code></td><td><code>GET /api/platform/audit</code></td></tr><tr><th>Platform settings</th><td><code>/platform/settings</code></td><td><code>GET /api/platform/settings</code><br><code>POST /api/platform/settings</code></td></tr><tr><th>Work modules</th><td><code>/m/*</code></td><td><code>GET /api/modules/:slug</code><br><code>POST /api/modules/:slug</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="roles">
+      <h2>Role hierarchy</h2>
+      <p class="muted">Higher rank wins the primary badge. A person may hold several roles; access is the union. Home is the first page that single role can actually open. These pairs cannot be combined: payroll_admin + payroll_approver (prepares and approves payroll); payroll_admin + finance_manager (prepares and approves payroll); compensation_specialist + payroll_approver (proposes and approves salaries); compensation_specialist + finance_manager (proposes and approves salaries).</p>
+      <ol class="ranklist"><li><span class="rank">100</span><div><strong>Super Admin</strong> <code>super_admin</code><div class="muted">Platform control — companies, users, and system configuration. Home: <code>/companies</code></div></div></li><li><span class="rank">95</span><div><strong>Company Admin</strong> <code>company_admin</code><div class="muted">Tenant admin — users, policies, workflows, and org oversight. Day-to-day HR ops stay with HR Head. Home: <code>/users</code></div></div></li><li><span class="rank">90</span><div><strong>HR Head</strong> <code>hr_head</code><div class="muted">HR leadership — people, hiring, leave, performance, and employee services across the company. Home: <code>/dashboard</code></div></div></li><li><span class="rank">88</span><div><strong>Payroll Admin</strong> <code>payroll_admin</code><div class="muted">Payroll preparation and processing (maker). Home: <code>/payroll</code></div></div></li><li><span class="rank">87</span><div><strong>Payroll Approver</strong> <code>payroll_approver</code><div class="muted">Payroll validation and approval (checker). Home: <code>/payroll</code></div></div></li><li><span class="rank">86</span><div><strong>Finance Manager</strong> <code>finance_manager</code><div class="muted">Payroll financial review and payment authorization. Home: <code>/payroll</code></div></div></li><li><span class="rank">85</span><div><strong>HR Manager</strong> <code>hr_manager</code><div class="muted">HR operations and employee lifecycle. Home: <code>/dashboard</code></div></div></li><li><span class="rank">80</span><div><strong>HR Executive</strong> <code>hr_executive</code><div class="muted">Employee records, documents, and HR requests. Home: <code>/dashboard</code></div></div></li><li><span class="rank">78</span><div><strong>Compliance Officer</strong> <code>compliance_officer</code><div class="muted">Statutory and compliance monitoring. Home: <code>/dashboard</code></div></div></li><li><span class="rank">75</span><div><strong>Recruiter</strong> <code>recruiter</code><div class="muted">Hiring and candidate management. Home: <code>/dashboard</code></div></div></li><li><span class="rank">72</span><div><strong>IT Admin</strong> <code>it_admin</code><div class="muted">Assets, devices, and access management. Home: <code>/dashboard</code></div></div></li><li><span class="rank">70</span><div><strong>Department Head</strong> <code>department_head</code><div class="muted">Department-level management and approvals. Home: <code>/team</code></div></div></li><li><span class="rank">68</span><div><strong>Compensation Specialist</strong> <code>compensation_specialist</code><div class="muted">Salary structures and revision workflows. Home: <code>/documents</code></div></div></li><li><span class="rank">65</span><div><strong>Reporting Manager</strong> <code>reporting_manager</code><div class="muted">Direct team management and approvals. Home: <code>/team</code></div></div></li><li><span class="rank">62</span><div><strong>HR Business Partner</strong> <code>hr_business_partner</code><div class="muted">Department partner for people decisions. Home: <code>/dashboard</code></div></div></li><li><span class="rank">60</span><div><strong>Team Lead</strong> <code>team_lead</code><div class="muted">Assigned team operations and light approvals. Home: <code>/team</code></div></div></li><li><span class="rank">58</span><div><strong>Branch HR</strong> <code>branch_hr</code><div class="muted">Location-scoped HR operations. Home: <code>/attendance</code></div></div></li><li><span class="rank">55</span><div><strong>Attendance Administrator</strong> <code>attendance_admin</code><div class="muted">Configure and correct organization attendance. Home: <code>/attendance</code></div></div></li><li><span class="rank">55</span><div><strong>Leave Administrator</strong> <code>leave_admin</code><div class="muted">Leave policies and organization leave administration. Home: <code>/dashboard</code></div></div></li><li><span class="rank">55</span><div><strong>Performance Manager</strong> <code>performance_manager</code><div class="muted">Goals, reviews, and performance cycles. Home: <code>/performance/kras</code></div></div></li><li><span class="rank">50</span><div><strong>Auditor</strong> <code>auditor</code><div class="muted">Read-only audit and compliance access. Home: <code>/dashboard</code></div></div></li><li><span class="rank">48</span><div><strong>Recruitment Coordinator</strong> <code>recruitment_coordinator</code><div class="muted">Coordinate interviews and offers. Home: <code>/documents</code></div></div></li><li><span class="rank">45</span><div><strong>Expense Approver</strong> <code>expense_approver</code><div class="muted">Approve reimbursements within assigned scope. Home: <code>/documents</code></div></div></li><li><span class="rank">42</span><div><strong>Helpdesk Administrator</strong> <code>helpdesk_admin</code><div class="muted">Route and resolve employee HR tickets. Home: <code>/documents</code></div></div></li><li><span class="rank">10</span><div><strong>Employee</strong> <code>employee</code><div class="muted">Personal employee self-service (ESS). Home: <code>/attendance</code></div></div></li></ol>
+      <h3>Sidebar by role</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Rank</th><th>Role</th><th>Kind</th><th>Home</th><th>Sidebar</th></tr></thead>
+          <tbody>
+            <tr>
+                  <td>100</td>
+                  <td>Super Admin<div class="muted">super_admin</div></td>
+                  <td>system</td>
+                  <td><code>/companies</code></td>
+                  <td>Dashboard, Companies, Users &amp; roles, Services, Billing, Audit log, System settings</td>
+                </tr><tr>
+                  <td>95</td>
+                  <td>Company Admin<div class="muted">company_admin</div></td>
+                  <td>system</td>
+                  <td><code>/users</code></td>
+                  <td>Dashboard, Peoples, Time &amp; Attendance, Leave Management, Payroll, Assets, Reports &amp; Analytics, Compliance, Workflows, Administration, Audit Logs, Org chart, Documents, My Finances, Holidays</td>
+                </tr><tr>
+                  <td>90</td>
+                  <td>HR Head<div class="muted">hr_head</div></td>
+                  <td>system</td>
+                  <td><code>/dashboard</code></td>
+                  <td>Dashboard, Peoples, Recruitment, Onboarding, Time &amp; Attendance, Leave Management, Payroll, Expenses &amp; Claims, Performance, Learning &amp; Development, Helpdesk, Reports &amp; Analytics, Compliance, Administration, My Team, Org chart, Documents, My Finances, Holidays</td>
+                </tr><tr>
+                  <td>88</td>
+                  <td>Payroll Admin<div class="muted">payroll_admin</div></td>
+                  <td>system</td>
+                  <td><code>/payroll</code></td>
+                  <td>Dashboard, Peoples, Time &amp; Attendance, Leave Management, Payroll, Reports &amp; Analytics, Compliance, Audit Logs, Org chart, Documents, My Finances, Holidays</td>
+                </tr><tr>
+                  <td>87</td>
+                  <td>Payroll Approver<div class="muted">payroll_approver</div></td>
+                  <td>system</td>
+                  <td><code>/payroll</code></td>
+                  <td>Dashboard, Peoples, Payroll, Reports &amp; Analytics, Compliance, Audit Logs, Org chart, Documents, My Finances</td>
+                </tr><tr>
+                  <td>86</td>
+                  <td>Finance Manager<div class="muted">finance_manager</div></td>
+                  <td>system</td>
+                  <td><code>/payroll</code></td>
+                  <td>Dashboard, Time &amp; Attendance, Leave Management, Payroll, Expenses &amp; Claims, Assets, Reports &amp; Analytics, Compliance, Audit Logs, Org chart, Documents, My Finances, Holidays</td>
+                </tr><tr>
+                  <td>85</td>
+                  <td>HR Manager<div class="muted">hr_manager</div></td>
+                  <td>system</td>
+                  <td><code>/dashboard</code></td>
+                  <td>Dashboard, Peoples, Recruitment, Onboarding, Time &amp; Attendance, Leave Management, Expenses &amp; Claims, Performance, Learning &amp; Development, Assets, Helpdesk, Reports &amp; Analytics, Compliance, My Team, Org chart, Documents, My Finances, Holidays</td>
+                </tr><tr>
+                  <td>80</td>
+                  <td>HR Executive<div class="muted">hr_executive</div></td>
+                  <td>system</td>
+                  <td><code>/dashboard</code></td>
+                  <td>Dashboard, Peoples, Onboarding, Time &amp; Attendance, Leave Management, Assets, Helpdesk, Reports &amp; Analytics, My Team, Org chart, Documents, My Finances, Holidays</td>
+                </tr><tr>
+                  <td>78</td>
+                  <td>Compliance Officer<div class="muted">compliance_officer</div></td>
+                  <td>system</td>
+                  <td><code>/dashboard</code></td>
+                  <td>Dashboard, Peoples, Payroll, Reports &amp; Analytics, Compliance, Audit Logs, Org chart, Documents, My Finances</td>
+                </tr><tr>
+                  <td>75</td>
+                  <td>Recruiter<div class="muted">recruiter</div></td>
+                  <td>system</td>
+                  <td><code>/dashboard</code></td>
+                  <td>Dashboard, Peoples, Recruitment, Onboarding, Reports &amp; Analytics, Org chart, Documents, My Finances</td>
+                </tr><tr>
+                  <td>72</td>
+                  <td>IT Admin<div class="muted">it_admin</div></td>
+                  <td>system</td>
+                  <td><code>/dashboard</code></td>
+                  <td>Dashboard, Peoples, Assets, Administration, Audit Logs, Org chart, Documents, My Finances</td>
+                </tr><tr>
+                  <td>70</td>
+                  <td>Department Head<div class="muted">department_head</div></td>
+                  <td>system</td>
+                  <td><code>/team</code></td>
+                  <td>Dashboard, Recruitment, Time &amp; Attendance, Leave Management, Expenses &amp; Claims, Performance, Reports &amp; Analytics, My Team, Org chart, Documents, My Finances, Holidays</td>
+                </tr><tr>
+                  <td>68</td>
+                  <td>Compensation Specialist<div class="muted">compensation_specialist</div></td>
+                  <td>custom</td>
+                  <td><code>/documents</code></td>
+                  <td>Payroll, Reports &amp; Analytics, Org chart, Documents, My Finances</td>
+                </tr><tr>
+                  <td>65</td>
+                  <td>Reporting Manager<div class="muted">reporting_manager</div></td>
+                  <td>system</td>
+                  <td><code>/team</code></td>
+                  <td>Dashboard, Time &amp; Attendance, Leave Management, Expenses &amp; Claims, Performance, Reports &amp; Analytics, My Team, Org chart, Documents, My Finances, Holidays</td>
+                </tr><tr>
+                  <td>62</td>
+                  <td>HR Business Partner<div class="muted">hr_business_partner</div></td>
+                  <td>custom</td>
+                  <td><code>/dashboard</code></td>
+                  <td>Dashboard, Peoples, Leave Management, Performance, Reports &amp; Analytics, Org chart, Holidays</td>
+                </tr><tr>
+                  <td>60</td>
+                  <td>Team Lead<div class="muted">team_lead</div></td>
+                  <td>system</td>
+                  <td><code>/team</code></td>
+                  <td>Dashboard, Time &amp; Attendance, Leave Management, Performance, My Team, Org chart, Documents, My Finances, Holidays</td>
+                </tr><tr>
+                  <td>58</td>
+                  <td>Branch HR<div class="muted">branch_hr</div></td>
+                  <td>custom</td>
+                  <td><code>/attendance</code></td>
+                  <td>Dashboard, Peoples, Onboarding, Time &amp; Attendance, Leave Management, Helpdesk, My Team, Org chart, Holidays</td>
+                </tr><tr>
+                  <td>55</td>
+                  <td>Attendance Administrator<div class="muted">attendance_admin</div></td>
+                  <td>custom</td>
+                  <td><code>/attendance</code></td>
+                  <td>Dashboard, Time &amp; Attendance, Reports &amp; Analytics, Documents, My Finances</td>
+                </tr><tr>
+                  <td>55</td>
+                  <td>Leave Administrator<div class="muted">leave_admin</div></td>
+                  <td>custom</td>
+                  <td><code>/dashboard</code></td>
+                  <td>Dashboard, Leave Management, Reports &amp; Analytics, Documents, My Finances, Holidays</td>
+                </tr><tr>
+                  <td>55</td>
+                  <td>Performance Manager<div class="muted">performance_manager</div></td>
+                  <td>custom</td>
+                  <td><code>/performance/kras</code></td>
+                  <td>Performance, Reports &amp; Analytics, Documents, My Finances</td>
+                </tr><tr>
+                  <td>50</td>
+                  <td>Auditor<div class="muted">auditor</div></td>
+                  <td>system</td>
+                  <td><code>/dashboard</code></td>
+                  <td>Dashboard, Peoples, Payroll, Reports &amp; Analytics, Compliance, Administration, Audit Logs, Org chart, Documents, My Finances</td>
+                </tr><tr>
+                  <td>48</td>
+                  <td>Recruitment Coordinator<div class="muted">recruitment_coordinator</div></td>
+                  <td>custom</td>
+                  <td><code>/documents</code></td>
+                  <td>Recruitment, Onboarding, Documents, My Finances</td>
+                </tr><tr>
+                  <td>45</td>
+                  <td>Expense Approver<div class="muted">expense_approver</div></td>
+                  <td>custom</td>
+                  <td><code>/documents</code></td>
+                  <td>Expenses &amp; Claims, Documents, My Finances</td>
+                </tr><tr>
+                  <td>42</td>
+                  <td>Helpdesk Administrator<div class="muted">helpdesk_admin</div></td>
+                  <td>custom</td>
+                  <td><code>/documents</code></td>
+                  <td>Helpdesk, Documents, My Finances</td>
+                </tr><tr>
+                  <td>10</td>
+                  <td>Employee<div class="muted">employee</div></td>
+                  <td>system</td>
+                  <td><code>/attendance</code></td>
+                  <td>Dashboard, Onboarding, Time &amp; Attendance, Leave Management, Payroll, Expenses &amp; Claims, Performance, Learning &amp; Development, Assets, Helpdesk, Org chart, Documents, My Finances, Holidays</td>
+                </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="pages">
+      <h2>Which role can open which page</h2>
+      <p class="muted">Checked with the same <code>canAccessPath</code> gate the app uses. Yes means that single role can open the page. A person with two roles can open a page if either role can. Finance, documents, and profile open when the role can view workspace or payroll.</p>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><th>Role</th><th>Dashboard</th><th>Attendance</th><th>Leave</th><th>Holidays</th><th>Payroll</th><th>My finances</th><th>Documents</th><th>Profile</th><th>Peoples</th><th>Employee profile</th><th>Org chart</th><th>My Team</th><th>KRAs</th><th>1:1s</th><th>Skills</th><th>Growth</th><th>Users &amp; roles</th><th>Display settings</th><th>Companies</th><th>Platform services</th><th>Platform billing</th><th>Platform audit</th><th>Platform settings</th><th>Recruitment</th><th>Onboarding</th><th>Expenses</th><th>Learning</th><th>Assets</th><th>Helpdesk</th><th>Reports</th><th>Compliance</th><th>Workflows</th><th>Audit module</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+                  <th>Super Admin</th>
+                  <td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td>
+                </tr><tr>
+                  <th>Company Admin</th>
+                  <td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td>
+                </tr><tr>
+                  <th>HR Head</th>
+                  <td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td>
+                </tr><tr>
+                  <th>Payroll Admin</th>
+                  <td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td>
+                </tr><tr>
+                  <th>Payroll Approver</th>
+                  <td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td>
+                </tr><tr>
+                  <th>Finance Manager</th>
+                  <td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td>
+                </tr><tr>
+                  <th>HR Manager</th>
+                  <td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td>
+                </tr><tr>
+                  <th>HR Executive</th>
+                  <td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td>
+                </tr><tr>
+                  <th>Compliance Officer</th>
+                  <td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td>
+                </tr><tr>
+                  <th>Recruiter</th>
+                  <td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td>
+                </tr><tr>
+                  <th>IT Admin</th>
+                  <td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td>
+                </tr><tr>
+                  <th>Department Head</th>
+                  <td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td>
+                </tr><tr>
+                  <th>Compensation Specialist</th>
+                  <td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td>
+                </tr><tr>
+                  <th>Reporting Manager</th>
+                  <td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td>
+                </tr><tr>
+                  <th>HR Business Partner</th>
+                  <td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td>
+                </tr><tr>
+                  <th>Team Lead</th>
+                  <td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td>
+                </tr><tr>
+                  <th>Branch HR</th>
+                  <td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td>
+                </tr><tr>
+                  <th>Attendance Administrator</th>
+                  <td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td>
+                </tr><tr>
+                  <th>Leave Administrator</th>
+                  <td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td>
+                </tr><tr>
+                  <th>Performance Manager</th>
+                  <td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td>
+                </tr><tr>
+                  <th>Auditor</th>
+                  <td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td>
+                </tr><tr>
+                  <th>Recruitment Coordinator</th>
+                  <td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td>
+                </tr><tr>
+                  <th>Expense Approver</th>
+                  <td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td>
+                </tr><tr>
+                  <th>Helpdesk Administrator</th>
+                  <td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td>
+                </tr><tr>
+                  <th>Employee</th>
+                  <td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td>
+                </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">Work module pages are live. The menu item appears when the role can view that module.</p>
+    </section>
+
+    <section id="modules">
+      <h2>Module permissions</h2>
+      <p class="muted">Actions: view, create, edit, delete, approve, reject, export, import, configure. Scope is how wide the role can see: own, reporting, team, department, location, entity, organization.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Role</th><th>Dashboard</th><th>My Workspace</th><th>Peoples</th><th>Recruitment</th><th>Onboarding</th><th>Time &amp; Attendance</th><th>Leave Management</th><th>Payroll</th><th>Expenses &amp; Claims</th><th>Performance</th><th>Learning &amp; Development</th><th>Assets</th><th>Helpdesk</th><th>Engagement</th><th>Reports &amp; Analytics</th><th>Compliance</th><th>Workflows</th><th>Administration</th><th>Audit Logs</th></tr></thead>
+          <tbody>
+            <tr><th>Super Admin</th><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view, export<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td><td>view, export<div class="muted">organization</div></td><td>view, configure<div class="muted">organization</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td></tr><tr><th>Company Admin</th><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view, export, configure<div class="muted">organization</div></td><td>view, export, configure<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td><td>view, export, configure<div class="muted">organization</div></td><td>view, configure<div class="muted">organization</div></td><td>view, create, edit, configure<div class="muted">organization</div></td><td>view, export<div class="muted">organization</div></td></tr><tr><th>HR Head</th><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td class="muted">—</td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, export<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td>view, create, edit<div class="muted">organization</div></td><td class="muted">—</td></tr><tr><th>Payroll Admin</th><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td></tr><tr><th>Payroll Approver</th><td>view<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, approve, reject, export<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td></tr><tr><th>Finance Manager</th><td>view<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view, create<div class="muted">own</div></td><td>view, create<div class="muted">own</div></td><td>view, approve, export<div class="muted">organization</div></td><td>view, approve, reject, export<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td></tr><tr><th>HR Manager</th><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, approve, reject, export<div class="muted">organization</div></td><td class="muted">—</td><td>view, approve, reject<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, export<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>HR Executive</th><td>view<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td class="muted">—</td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td class="muted">—</td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>Compliance Officer</th><td>view<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td></tr><tr><th>Recruiter</th><td>view<div class="muted">own</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view<div class="muted">organization</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>IT Admin</th><td>view<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, edit<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td></tr><tr><th>Department Head</th><td>view<div class="muted">department</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view<div class="muted">department</div></td><td>view, create<div class="muted">department</div></td><td class="muted">—</td><td>view, approve, reject<div class="muted">department</div></td><td>view, approve, reject<div class="muted">department</div></td><td class="muted">—</td><td>view, approve, reject<div class="muted">department</div></td><td>view, create, edit, export, import<div class="muted">department</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">department</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>Compensation Specialist</th><td class="muted">—</td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, create, edit, export, import<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>Reporting Manager</th><td>view<div class="muted">reporting</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view<div class="muted">reporting</div></td><td class="muted">—</td><td class="muted">—</td><td>view, approve, reject<div class="muted">reporting</div></td><td>view, approve, reject<div class="muted">reporting</div></td><td class="muted">—</td><td>view, approve, reject<div class="muted">reporting</div></td><td>view, create, edit, export, import<div class="muted">reporting</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">reporting</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>HR Business Partner</th><td>view<div class="muted">department</div></td><td class="muted">—</td><td>view, create, edit, export, import<div class="muted">department</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, approve, reject<div class="muted">department</div></td><td class="muted">—</td><td class="muted">—</td><td>view, create, edit, export, import<div class="muted">department</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">department</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>Team Lead</th><td>view<div class="muted">team</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view<div class="muted">team</div></td><td class="muted">—</td><td class="muted">—</td><td>view, approve, reject<div class="muted">team</div></td><td>view, approve, reject<div class="muted">team</div></td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">team</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>Branch HR</th><td>view<div class="muted">location</div></td><td class="muted">—</td><td>view, create, edit, export, import<div class="muted">location</div></td><td class="muted">—</td><td>view, create, edit, export, import<div class="muted">location</div></td><td>view, create, edit, export, import<div class="muted">location</div></td><td>view, approve, reject<div class="muted">location</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, create, edit, export, import<div class="muted">location</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>Attendance Administrator</th><td>view<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>Leave Administrator</th><td>view<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>Performance Manager</th><td class="muted">—</td><td>view, create, edit, export, import<div class="muted">own</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>Auditor</th><td>view<div class="muted">organization</div></td><td>view<div class="muted">own</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td>view<div class="muted">organization</div></td><td>view, export<div class="muted">organization</div></td></tr><tr><th>Recruitment Coordinator</th><td class="muted">—</td><td>view, create, edit, export, import<div class="muted">own</div></td><td class="muted">—</td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>Expense Approver</th><td class="muted">—</td><td>view, create, edit, export, import<div class="muted">own</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, approve, reject<div class="muted">department</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>Helpdesk Administrator</th><td class="muted">—</td><td>view, create, edit, export, import<div class="muted">own</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>Employee</th><td>view<div class="muted">own</div></td><td>view, create, edit<div class="muted">own</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td>view, edit<div class="muted">own</div></td><td>view, create<div class="muted">own</div></td><td>view, create<div class="muted">own</div></td><td>view<div class="muted">own</div></td><td>view, create<div class="muted">own</div></td><td>view, edit<div class="muted">own</div></td><td>view, edit<div class="muted">own</div></td><td>view, edit<div class="muted">own</div></td><td>view, create<div class="muted">own</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="api">
+      <h2>API hierarchy</h2>
+      <p class="muted">Every live route method under <code>src/app/api</code> is listed. Errors use <code>{ "error": { "code": "…", "message": "…" } }</code>. Authenticated calls send the session cookie. Company isolation applies after the role check.</p>
+      <ul class="uitree"><li>Authentication<ul><li><span class="pill">POST</span> <code>/api/auth/login</code> — Sign in. Local demo accounts work only in next dev.</li><li><span class="pill">GET</span> <code>/api/auth/demo-users</code> — Quick-pick list for the login page. Empty outside local development.</li><li><span class="pill">GET</span> <code>/api/auth/me</code> — Current session user and linked employee record.</li><li><span class="pill">POST</span> <code>/api/auth/logout</code> — Clears the demo session cookie and signs out of Supabase when configured.</li><li><span class="pill">POST</span> <code>/api/auth/signup</code> — Activate an HRMS account that HR already created. Password must be at least 12 characters.</li><li><span class="pill">POST</span> <code>/api/auth/otp/send</code> — Disabled until a verified SMS provider is configured.</li><li><span class="pill">POST</span> <code>/api/auth/otp/verify</code> — Disabled until a verified SMS provider is configured.</li><li><span class="pill">GET</span> <code>/api/companies/portal?company=orange-data-tech</code> — Login-page branding for a company slug.</li></ul></li><li>People, org chart, and team<ul><li><span class="pill">GET</span> <code>/api/employees?q=&amp;department=</code> — Company roster. Super Admin sees every company; others see their own tenant.</li><li><span class="pill">GET</span> <code>/api/employees/:id</code> — One employee, manager, direct reports, and reporting chain. Other companies return 404.</li><li><span class="pill">PATCH</span> <code>/api/employees/:id</code> — Update personal and contact fields on your own profile.</li><li><span class="pill">GET</span> <code>/api/org</code> — Org chart forest for the viewer's company.</li><li><span class="pill">PATCH</span> <code>/api/org</code> — Move a person to a new manager, or to the top when managerId is null.</li><li><span class="pill">POST</span> <code>/api/org</code> — Add a person to the chart and the employee directory.</li><li><span class="pill">GET</span> <code>/api/team?month=2026-12</code> — Month calendar of attendance for the company or reporting line. Defaults to the current month.</li></ul></li><li>Attendance, leave, and holidays<ul><li><span class="pill">GET</span> <code>/api/attendance?employeeId=</code> — Current-month attendance, clock session, and requests. meta.asOf is today in Asia/Kolkata.</li><li><span class="pill">POST</span> <code>/api/attendance</code> — Clock in or out, mark WFH or on duty, or raise an attendance request.</li><li><span class="pill">PATCH</span> <code>/api/attendance</code> — Approve or reject an attendance request.</li><li><span class="pill">GET</span> <code>/api/leave?scope=all&amp;status=</code> — Available balances (pending requests reserved) plus own, team, and pending-for-me requests. Dual roles are included. scope=mine or scope=approve narrows the list.</li><li><span class="pill">POST</span> <code>/api/leave</code> — Apply for leave. Requires leave.create. Weekends and holidays are skipped. Invalid types or dates, overlapping pending or approved leave, and insufficient available balance are rejected.</li><li><span class="pill">PATCH</span> <code>/api/leave</code> — Approve, reject, or cancel a leave request.</li><li><span class="pill">GET</span> <code>/api/holidays</code> — Company holiday calendar. meta.asOf is today. meta.canManage is true for HR.</li><li><span class="pill">POST</span> <code>/api/holidays</code> — Add a company holiday. Leave day counts and payroll working days use the updated calendar.</li></ul></li><li>Payroll, salary, pay runs, and ACH<ul><li><span class="pill">GET</span> <code>/api/payroll?scope=mine|all</code> — Payslips from December 2025 through the current month. Latest cycle is the current month.</li><li><span class="pill">GET</span> <code>/api/payroll/:id</code> — One payslip and the employer letterhead.</li><li><span class="pill">GET</span> <code>/api/finance</code> — Pay summary, full pay history, bank, statutory, and identity documents.</li><li><span class="pill">GET</span> <code>/api/payroll/salary</code> — Salary rows, verification summary, revisions, and the caller's payroll access.</li><li><span class="pill">POST</span> <code>/api/payroll/salary</code> — Maker-checker salary changes. The proposer cannot approve their own change or their own salary.</li><li><span class="pill">GET</span> <code>/api/payroll/runs</code> — Pay runs, available months, masked ACH settings, and employee bank readiness.</li><li><span class="pill">POST</span> <code>/api/payroll/runs</code> — Create a draft pay run for one month.</li><li><span class="pill">GET</span> <code>/api/payroll/runs/:id</code> — Pay run detail.</li><li><span class="pill">POST</span> <code>/api/payroll/runs/:id</code> — approve and release need payroll.approve. generate_ach and mark_sent need payroll.export. cancel needs prepare or approve.</li><li><span class="pill">GET</span> <code>/api/payroll/runs/:id/ach</code> — Download the NACHA .ach file as text/plain.</li><li><span class="pill">GET</span> <code>/api/payroll/ach/settings</code> — Masked company ACH settings and validation issues.</li><li><span class="pill">PUT</span> <code>/api/payroll/ach/settings</code> — Save company bank originator settings. Full account numbers are never returned.</li><li><span class="pill">PUT</span> <code>/api/payroll/ach/bank</code> — Save one employee's ACH bank details. Response is masked.</li><li><span class="pill">POST</span> <code>/api/payroll/ach/sample</code> — Load sandbox bank details for trying the ACH flow.</li></ul></li><li>Documents, performance, and workspace<ul><li><span class="pill">GET</span> <code>/api/documents?status=&amp;category=&amp;q=&amp;employeeId=</code> — Documents stay on file across months. Employees see their own files.</li><li><span class="pill">POST</span> <code>/api/documents</code> — Upload metadata for a document. Employee uploads wait for HR review.</li><li><span class="pill">PATCH</span> <code>/api/documents</code> — Approve or reject a document.</li><li><span class="pill">DELETE</span> <code>/api/documents?id=</code> — Remove a document.</li><li><span class="pill">GET</span> <code>/api/documents/:id</code> — Open one document.</li><li><span class="pill">GET</span> <code>/api/performance?section=kras|meetings|skills|growth&amp;scope=me</code> — KRAs, 1:1 meetings, skills, or growth plans for the caller.</li><li><span class="pill">POST</span> <code>/api/performance</code> — Create KRAs, meetings, action items, skills, or growth goals.</li><li><span class="pill">PATCH</span> <code>/api/performance</code> — Update progress, meeting notes, skills, or growth goals.</li><li><span class="pill">GET</span> <code>/api/board</code> — Company announcement notes.</li><li><span class="pill">POST</span> <code>/api/board</code> — Post an announcement.</li><li><span class="pill">GET</span> <code>/api/praise?scope=organization|department</code> — Praise feed and peers in the same company.</li><li><span class="pill">POST</span> <code>/api/praise</code> — Create praise, toggle a like, or add a comment.</li><li><span class="pill">GET</span> <code>/api/notifications</code> — Live notifications for both the person who applied and the approver. Covers leave, attendance, documents, salary changes, holidays, payslips, helpdesk, expenses, onboarding, and IT device-update requests. Returns an empty list when in-app notifications are turned off for the company.</li><li><span class="pill">PATCH</span> <code>/api/notifications</code> — Mark one notification or all as read.</li></ul></li><li>Administration and platform<ul><li><span class="pill">GET</span> <code>/api/users</code> — Users the actor may see, with whether each role set can be edited.</li><li><span class="pill">POST</span> <code>/api/users</code> — Create a login, or assign roles. Creating a user also creates an employee record when none is linked.</li><li><span class="pill">GET</span> <code>/api/settings</code> — Display settings, plus maintenance mode and support email.</li><li><span class="pill">PATCH</span> <code>/api/settings</code> — Update boolean display settings for every role.</li><li><span class="pill">GET</span> <code>/api/companies</code> — Tenant list with seat and billing stats.</li><li><span class="pill">POST</span> <code>/api/companies</code> — Create a company tenant.</li><li><span class="pill">GET</span> <code>/api/companies/:id</code> — One company, its employees, users, and billing.</li><li><span class="pill">PATCH</span> <code>/api/companies/:id</code> — Update company profile, GST, billing cycle, or status.</li><li><span class="pill">GET</span> <code>/api/platform/overview</code> — Platform dashboard totals.</li><li><span class="pill">GET</span> <code>/api/platform/services</code> — Service catalog and per-company enablement.</li><li><span class="pill">POST</span> <code>/api/platform/services</code> — Turn a platform service on or off for one company.</li><li><span class="pill">GET</span> <code>/api/platform/audit</code> — Platform audit events. The audit page can export the same trail as CSV.</li><li><span class="pill">GET</span> <code>/api/platform/settings</code> — Seat price, billing defaults, maintenance mode.</li><li><span class="pill">POST</span> <code>/api/platform/settings</code> — Save platform settings.</li><li><span class="pill">GET</span> <code>/api/modules/:slug</code> — Load one working module. Assets returns every company employee with their equipment list for IT Admin, and only the signed-in employee's devices for employees.</li><li><span class="pill">POST</span> <code>/api/modules/:slug</code> — Run a module action such as start onboarding, submit an expense, assign equipment, save device details, or ask an employee to update device details.</li><li><span class="pill">GET</span> <code>/api/health/database</code> — Reports SQLite local mode or Supabase Postgres connectivity.</li></ul></li></ul>
+    </section>
+
+    <section id="contracts">
+      <h2>API calls, payloads, and responses</h2>
+      <p><input id="api-filter" type="search" placeholder="Filter APIs by path, method, or summary" /></p>
+      <div class="api-group" data-group="Authentication">
+          <h3>Authentication</h3>
+          <details class="api-item" data-search="POST /api/auth/login Sign in. Local demo accounts work only in next dev. Public">
+                <summary><span class="pill">POST</span> <code>/api/auth/login</code></summary>
+                <p>Sign in. Local demo accounts work only in next dev.</p>
+                <p class="muted">Who can call it: Public</p>
+                
+                <h3>Request</h3>
+                <pre>{
+  &quot;email&quot;: &quot;saji.temre@orangedatatech.com&quot;,
+  &quot;password&quot;: &quot;password&quot;
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;user&quot;: {
+    &quot;id&quot;: &quot;user-…&quot;,
+    &quot;email&quot;: &quot;…&quot;,
+    &quot;role&quot;: &quot;company_admin&quot;,
+    &quot;roles&quot;: [
+      &quot;company_admin&quot;
+    ],
+    &quot;companyId&quot;: &quot;co-odt&quot;,
+    &quot;employeeId&quot;: &quot;emp-020&quot;
+  },
+  &quot;homePath&quot;: &quot;/users&quot;,
+  &quot;message&quot;: &quot;Signed in successfully.&quot;
+}</pre>
+                <p class="muted">Errors: 400 VALIDATION_ERROR · 401 INVALID_CREDENTIALS · 403 HRMS_ACCOUNT_NOT_LINKED · 503 AUTH_UNAVAILABLE</p>
+              </details><details class="api-item" data-search="GET /api/auth/demo-users Quick-pick list for the login page. Empty outside local development. Public in next dev">
+                <summary><span class="pill">GET</span> <code>/api/auth/demo-users</code></summary>
+                <p>Quick-pick list for the login page. Empty outside local development.</p>
+                <p class="muted">Who can call it: Public in next dev</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;enabled&quot;: true,
+  &quot;password&quot;: &quot;password&quot;,
+  &quot;users&quot;: [
+    {
+      &quot;email&quot;: &quot;…&quot;,
+      &quot;name&quot;: &quot;…&quot;,
+      &quot;role&quot;: &quot;…&quot;
+    }
+  ]
+}</pre>
+                <p class="muted">Errors: None specific</p>
+              </details><details class="api-item" data-search="GET /api/auth/me Current session user and linked employee record. Signed in">
+                <summary><span class="pill">GET</span> <code>/api/auth/me</code></summary>
+                <p>Current session user and linked employee record.</p>
+                <p class="muted">Who can call it: Signed in</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;user&quot;: {
+    &quot;id&quot;: &quot;…&quot;,
+    &quot;role&quot;: &quot;employee&quot;,
+    &quot;roles&quot;: [
+      &quot;employee&quot;
+    ]
+  },
+  &quot;employee&quot;: {
+    &quot;id&quot;: &quot;emp-…&quot;,
+    &quot;firstName&quot;: &quot;…&quot;
+  }
+}</pre>
+                <p class="muted">Errors: 401 UNAUTHORIZED</p>
+              </details><details class="api-item" data-search="POST /api/auth/logout Clears the demo session cookie and signs out of Supabase when configured. Signed in or anonymous">
+                <summary><span class="pill">POST</span> <code>/api/auth/logout</code></summary>
+                <p>Clears the demo session cookie and signs out of Supabase when configured.</p>
+                <p class="muted">Who can call it: Signed in or anonymous</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;message&quot;: &quot;Signed out.&quot;
+}</pre>
+                <p class="muted">Errors: None specific</p>
+              </details><details class="api-item" data-search="POST /api/auth/signup Activate an HRMS account that HR already created. Password must be at least 12 characters. Public, Supabase required">
+                <summary><span class="pill">POST</span> <code>/api/auth/signup</code></summary>
+                <p>Activate an HRMS account that HR already created. Password must be at least 12 characters.</p>
+                <p class="muted">Who can call it: Public, Supabase required</p>
+                
+                <h3>Request</h3>
+                <pre>{
+  &quot;email&quot;: &quot;new.user@orangedatatech.com&quot;,
+  &quot;password&quot;: &quot;twelve-chars+&quot;
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;message&quot;: &quot;Check your work email to confirm the account, then sign in.&quot;
+}</pre>
+                <p class="muted">Errors: 400 VALIDATION_ERROR · 400 WEAK_PASSWORD · 403 HRMS_ACCOUNT_NOT_FOUND · 503 AUTH_UNAVAILABLE</p>
+              </details><details class="api-item" data-search="POST /api/auth/otp/send Disabled until a verified SMS provider is configured. Public">
+                <summary><span class="pill">POST</span> <code>/api/auth/otp/send</code></summary>
+                <p>Disabled until a verified SMS provider is configured.</p>
+                <p class="muted">Who can call it: Public</p>
+                
+                <h3>Request</h3>
+                <pre>{}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;OTP_LOGIN_DISABLED&quot;,
+    &quot;message&quot;: &quot;Mobile OTP login is disabled…&quot;
+  }
+}</pre>
+                <p class="muted">Errors: 410 OTP_LOGIN_DISABLED</p>
+              </details><details class="api-item" data-search="POST /api/auth/otp/verify Disabled until a verified SMS provider is configured. Public">
+                <summary><span class="pill">POST</span> <code>/api/auth/otp/verify</code></summary>
+                <p>Disabled until a verified SMS provider is configured.</p>
+                <p class="muted">Who can call it: Public</p>
+                
+                <h3>Request</h3>
+                <pre>{}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;OTP_LOGIN_DISABLED&quot;,
+    &quot;message&quot;: &quot;Mobile OTP login is disabled…&quot;
+  }
+}</pre>
+                <p class="muted">Errors: 410 OTP_LOGIN_DISABLED</p>
+              </details><details class="api-item" data-search="GET /api/companies/portal?company=orange-data-tech Login-page branding for a company slug. Public">
+                <summary><span class="pill">GET</span> <code>/api/companies/portal?company=orange-data-tech</code></summary>
+                <p>Login-page branding for a company slug.</p>
+                <p class="muted">Who can call it: Public</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;company&quot;: {
+    &quot;slug&quot;: &quot;orange-data-tech&quot;,
+    &quot;hubName&quot;: &quot;…&quot;
+  },
+  &quot;brand&quot;: {},
+  &quot;options&quot;: []
+}</pre>
+                <p class="muted">Errors: None specific</p>
+              </details>
+        </div><div class="api-group" data-group="People, org chart, and team">
+          <h3>People, org chart, and team</h3>
+          <details class="api-item" data-search="GET /api/employees?q=&amp;department= Company roster. Super Admin sees every company; others see their own tenant. People directory or My Team">
+                <summary><span class="pill">GET</span> <code>/api/employees?q=&amp;department=</code></summary>
+                <p>Company roster. Super Admin sees every company; others see their own tenant.</p>
+                <p class="muted">Who can call it: People directory or My Team</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;data&quot;: [
+    {
+      &quot;id&quot;: &quot;emp-001&quot;,
+      &quot;firstName&quot;: &quot;Harsh&quot;,
+      &quot;managerName&quot;: null
+    }
+  ],
+  &quot;meta&quot;: {
+    &quot;total&quot;: 38,
+    &quot;departments&quot;: [
+      &quot;Data Engineering&quot;
+    ]
+  }
+}</pre>
+                <p class="muted">Errors: 401 UNAUTHORIZED · 403 FORBIDDEN</p>
+              </details><details class="api-item" data-search="GET /api/employees/:id One employee, manager, direct reports, and reporting chain. Other companies return 404. Self, directory, team, or org chart">
+                <summary><span class="pill">GET</span> <code>/api/employees/:id</code></summary>
+                <p>One employee, manager, direct reports, and reporting chain. Other companies return 404.</p>
+                <p class="muted">Who can call it: Self, directory, team, or org chart</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;data&quot;: {
+    &quot;id&quot;: &quot;emp-004&quot;
+  },
+  &quot;manager&quot;: {},
+  &quot;reports&quot;: [],
+  &quot;chain&quot;: []
+}</pre>
+                <p class="muted">Errors: 403 FORBIDDEN · 404 NOT_FOUND</p>
+              </details><details class="api-item" data-search="PATCH /api/employees/:id Update personal and contact fields on your own profile. Own record only">
+                <summary><span class="pill">PATCH</span> <code>/api/employees/:id</code></summary>
+                <p>Update personal and contact fields on your own profile.</p>
+                <p class="muted">Who can call it: Own record only</p>
+                
+                <h3>Request</h3>
+                <pre>{
+  &quot;phone&quot;: &quot;+91 98000 01000&quot;,
+  &quot;address&quot;: &quot;Indore&quot;,
+  &quot;emergencyContact&quot;: {
+    &quot;name&quot;: &quot;…&quot;,
+    &quot;relation&quot;: &quot;…&quot;,
+    &quot;phone&quot;: &quot;…&quot;
+  }
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;data&quot;: {
+    &quot;id&quot;: &quot;emp-…&quot;
+  },
+  &quot;user&quot;: {
+    &quot;name&quot;: &quot;…&quot;
+  },
+  &quot;message&quot;: &quot;Profile updated.&quot;
+}</pre>
+                <p class="muted">Errors: 403 FORBIDDEN · 400 VALIDATION_ERROR</p>
+              </details><details class="api-item" data-search="GET /api/org Org chart forest for the viewer's company. people.view">
+                <summary><span class="pill">GET</span> <code>/api/org</code></summary>
+                <p>Org chart forest for the viewer's company.</p>
+                <p class="muted">Who can call it: people.view</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;roots&quot;: [],
+  &quot;viewer&quot;: {
+    &quot;employeeId&quot;: &quot;emp-…&quot;,
+    &quot;canEdit&quot;: true
+  }
+}</pre>
+                <p class="muted">Errors: 403 FORBIDDEN</p>
+              </details><details class="api-item" data-search="PATCH /api/org Move a person to a new manager, or to the top when managerId is null. Org chart editors">
+                <summary><span class="pill">PATCH</span> <code>/api/org</code></summary>
+                <p>Move a person to a new manager, or to the top when managerId is null.</p>
+                <p class="muted">Who can call it: Org chart editors</p>
+                
+                <h3>Request</h3>
+                <pre>{
+  &quot;employeeId&quot;: &quot;emp-004&quot;,
+  &quot;managerId&quot;: &quot;emp-001&quot;
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;roots&quot;: [],
+  &quot;viewer&quot;: {
+    &quot;canEdit&quot;: true
+  },
+  &quot;message&quot;: &quot;Dhaval Jain now reports to Harsh Dubey.&quot;
+}</pre>
+                <p class="muted">Errors: 403 FORBIDDEN · 400 INVALID</p>
+              </details><details class="api-item" data-search="POST /api/org Add a person to the chart and the employee directory. Org chart editors">
+                <summary><span class="pill">POST</span> <code>/api/org</code></summary>
+                <p>Add a person to the chart and the employee directory.</p>
+                <p class="muted">Who can call it: Org chart editors</p>
+                
+                <h3>Request</h3>
+                <pre>{
+  &quot;firstName&quot;: &quot;Asha&quot;,
+  &quot;lastName&quot;: &quot;Rao&quot;,
+  &quot;designation&quot;: &quot;Engineer&quot;,
+  &quot;department&quot;: &quot;Data Engineering&quot;,
+  &quot;managerId&quot;: &quot;emp-001&quot;,
+  &quot;location&quot;: &quot;Indore&quot;
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;roots&quot;: [],
+  &quot;message&quot;: &quot;Asha Rao is on the chart.&quot;
+}</pre>
+                <p class="muted">Errors: 403 FORBIDDEN · 400 INVALID</p>
+              </details><details class="api-item" data-search="GET /api/team?month=2026-12 Month calendar of attendance for the company or reporting line. Defaults to the current month. My Team roles">
+                <summary><span class="pill">GET</span> <code>/api/team?month=2026-12</code></summary>
+                <p>Month calendar of attendance for the company or reporting line. Defaults to the current month.</p>
+                <p class="muted">Who can call it: My Team roles</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;data&quot;: {
+    &quot;month&quot;: &quot;2026-12&quot;,
+    &quot;asOf&quot;: &quot;2026-12-25&quot;,
+    &quot;rows&quot;: [],
+    &quot;summary&quot;: {
+      &quot;onLeaveToday&quot;: [],
+      &quot;peers&quot;: 15
+    }
+  }
+}</pre>
+                <p class="muted">Errors: 403 FORBIDDEN</p>
+              </details>
+        </div><div class="api-group" data-group="Attendance, leave, and holidays">
+          <h3>Attendance, leave, and holidays</h3>
+          <details class="api-item" data-search="GET /api/attendance?employeeId= Current-month attendance, clock session, and requests. meta.asOf is today in Asia/Kolkata. Self, manager, or admin in the same company">
+                <summary><span class="pill">GET</span> <code>/api/attendance?employeeId=</code></summary>
+                <p>Current-month attendance, clock session, and requests. meta.asOf is today in Asia/Kolkata.</p>
+                <p class="muted">Who can call it: Self, manager, or admin in the same company</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;data&quot;: {
+    &quot;employeeId&quot;: &quot;emp-…&quot;,
+    &quot;month&quot;: &quot;2026-12&quot;,
+    &quot;presentDays&quot;: 17,
+    &quot;days&quot;: []
+  },
+  &quot;clock&quot;: {
+    &quot;mode&quot;: &quot;office&quot;,
+    &quot;checkIn&quot;: null,
+    &quot;checkOut&quot;: null
+  },
+  &quot;requests&quot;: [],
+  &quot;meta&quot;: {
+    &quot;monthLabel&quot;: &quot;December 2026&quot;,
+    &quot;asOf&quot;: &quot;2026-12-25&quot;,
+    &quot;timezone&quot;: &quot;Asia/Kolkata&quot;
+  }
+}</pre>
+                <p class="muted">Errors: 403 FORBIDDEN</p>
+              </details><details class="api-item" data-search="POST /api/attendance Clock in or out, mark WFH or on duty, or raise an attendance request. Signed in">
+                <summary><span class="pill">POST</span> <code>/api/attendance</code></summary>
+                <p>Clock in or out, mark WFH or on duty, or raise an attendance request.</p>
+                <p class="muted">Who can call it: Signed in</p>
+                <p>Request body alternative: { action: &quot;request&quot;, date, kind, note, requestedIn, requestedOut }. date defaults to today.</p>
+                <h3>Request</h3>
+                <pre>{
+  &quot;action&quot;: &quot;clock_in&quot;
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;data&quot;: {
+    &quot;month&quot;: &quot;2026-12&quot;
+  },
+  &quot;message&quot;: &quot;Clocked in.&quot;
+}</pre>
+                <p class="muted">Errors: 400 ATTENDANCE_ACTION_FAILED</p>
+              </details><details class="api-item" data-search="PATCH /api/attendance Approve or reject an attendance request. Approver">
+                <summary><span class="pill">PATCH</span> <code>/api/attendance</code></summary>
+                <p>Approve or reject an attendance request.</p>
+                <p class="muted">Who can call it: Approver</p>
+                
+                <h3>Request</h3>
+                <pre>{
+  &quot;requestId&quot;: &quot;att-req-1&quot;,
+  &quot;decision&quot;: &quot;approved&quot;,
+  &quot;comment&quot;: &quot;Checked the punch.&quot;
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;request&quot;: {
+    &quot;status&quot;: &quot;approved&quot;
+  },
+  &quot;message&quot;: &quot;Attendance request approved.&quot;
+}</pre>
+                <p class="muted">Errors: 400 ATTENDANCE_DECIDE_FAILED</p>
+              </details><details class="api-item" data-search="GET /api/leave?scope=all&amp;status= Available balances (pending requests reserved) plus own, team, and pending-for-me requests. Dual roles are included. scope=mine or scope=approve narrows the list. Signed in">
+                <summary><span class="pill">GET</span> <code>/api/leave?scope=all&amp;status=</code></summary>
+                <p>Available balances (pending requests reserved) plus own, team, and pending-for-me requests. Dual roles are included. scope=mine or scope=approve narrows the list.</p>
+                <p class="muted">Who can call it: Signed in</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;balances&quot;: [],
+  &quot;mine&quot;: [],
+  &quot;team&quot;: [],
+  &quot;pendingForMe&quot;: [],
+  &quot;meta&quot;: {
+    &quot;pendingCount&quot;: 0,
+    &quot;canApprove&quot;: true
+  }
+}</pre>
+                <p class="muted">Errors: 401 UNAUTHORIZED</p>
+              </details><details class="api-item" data-search="POST /api/leave Apply for leave. Requires leave.create. Weekends and holidays are skipped. Invalid types or dates, overlapping pending or approved leave, and insufficient available balance are rejected. Signed in">
+                <summary><span class="pill">POST</span> <code>/api/leave</code></summary>
+                <p>Apply for leave. Requires leave.create. Weekends and holidays are skipped. Invalid types or dates, overlapping pending or approved leave, and insufficient available balance are rejected.</p>
+                <p class="muted">Who can call it: Signed in</p>
+                
+                <h3>Request</h3>
+                <pre>{
+  &quot;type&quot;: &quot;casual&quot;,
+  &quot;from&quot;: &quot;2026-12-28&quot;,
+  &quot;to&quot;: &quot;2026-12-28&quot;,
+  &quot;reason&quot;: &quot;Personal appointment in Indore.&quot;
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;request&quot;: {
+    &quot;id&quot;: &quot;leave-…&quot;,
+    &quot;status&quot;: &quot;pending&quot;
+  },
+  &quot;message&quot;: &quot;Leave request submitted.&quot;
+}</pre>
+                <p class="muted">Errors: 400 LEAVE_APPLY_FAILED · 403 FORBIDDEN · 503 MAINTENANCE</p>
+              </details><details class="api-item" data-search="PATCH /api/leave Approve, reject, or cancel a leave request. Approver or the requester cancelling">
+                <summary><span class="pill">PATCH</span> <code>/api/leave</code></summary>
+                <p>Approve, reject, or cancel a leave request.</p>
+                <p class="muted">Who can call it: Approver or the requester cancelling</p>
+                
+                <h3>Request</h3>
+                <pre>{
+  &quot;requestId&quot;: &quot;leave-002&quot;,
+  &quot;decision&quot;: &quot;approved&quot;,
+  &quot;comment&quot;: &quot;Cover arranged.&quot;
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;request&quot;: {
+    &quot;status&quot;: &quot;approved&quot;
+  },
+  &quot;message&quot;: &quot;Leave approved.&quot;
+}</pre>
+                <p class="muted">Errors: 400 INVALID_BODY · 400 LEAVE_DECIDE_FAILED</p>
+              </details><details class="api-item" data-search="GET /api/holidays Company holiday calendar. meta.asOf is today. meta.canManage is true for HR. Signed in">
+                <summary><span class="pill">GET</span> <code>/api/holidays</code></summary>
+                <p>Company holiday calendar. meta.asOf is today. meta.canManage is true for HR.</p>
+                <p class="muted">Who can call it: Signed in</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;data&quot;: [
+    {
+      &quot;id&quot;: &quot;h12&quot;,
+      &quot;date&quot;: &quot;2026-12-25&quot;,
+      &quot;name&quot;: &quot;Christmas&quot;,
+      &quot;type&quot;: &quot;national&quot;
+    }
+  ],
+  &quot;meta&quot;: {
+    &quot;asOf&quot;: &quot;2026-12-25&quot;,
+    &quot;canManage&quot;: true
+  }
+}</pre>
+                <p class="muted">Errors: 401 UNAUTHORIZED</p>
+              </details><details class="api-item" data-search="POST /api/holidays Add a company holiday. Leave day counts and payroll working days use the updated calendar. HR or leave configure">
+                <summary><span class="pill">POST</span> <code>/api/holidays</code></summary>
+                <p>Add a company holiday. Leave day counts and payroll working days use the updated calendar.</p>
+                <p class="muted">Who can call it: HR or leave configure</p>
+                
+                <h3>Request</h3>
+                <pre>{
+  &quot;date&quot;: &quot;2026-12-31&quot;,
+  &quot;name&quot;: &quot;Year end&quot;,
+  &quot;type&quot;: &quot;optional&quot;,
+  &quot;location&quot;: &quot;All locations&quot;
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;holiday&quot;: {
+    &quot;id&quot;: &quot;hol-…&quot;,
+    &quot;date&quot;: &quot;2026-12-31&quot;
+  },
+  &quot;message&quot;: &quot;Holiday added.&quot;
+}</pre>
+                <p class="muted">Errors: 403 FORBIDDEN · 400 HOLIDAY_SAVE_FAILED · 503 MAINTENANCE</p>
+              </details>
+        </div><div class="api-group" data-group="Payroll, salary, pay runs, and ACH">
+          <h3>Payroll, salary, pay runs, and ACH</h3>
+          <details class="api-item" data-search="GET /api/payroll?scope=mine|all Payslips from December 2025 through the current month. Latest cycle is the current month. Own slips, or admin for the company register">
+                <summary><span class="pill">GET</span> <code>/api/payroll?scope=mine|all</code></summary>
+                <p>Payslips from December 2025 through the current month. Latest cycle is the current month.</p>
+                <p class="muted">Who can call it: Own slips, or admin for the company register</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;data&quot;: [
+    {
+      &quot;id&quot;: &quot;pay-emp-020-2026-12&quot;,
+      &quot;month&quot;: &quot;2026-12&quot;
+    }
+  ],
+  &quot;latest&quot;: {
+    &quot;month&quot;: &quot;2026-12&quot;
+  },
+  &quot;totals&quot;: {
+    &quot;month&quot;: &quot;2026-12&quot;,
+    &quot;employees&quot;: 39
+  },
+  &quot;meta&quot;: {
+    &quot;canSeeAll&quot;: true,
+    &quot;canManageRuns&quot;: false
+  }
+}</pre>
+                <p class="muted">Errors: 401 UNAUTHORIZED</p>
+              </details><details class="api-item" data-search="GET /api/payroll/:id One payslip and the employer letterhead. Own slip or company admin">
+                <summary><span class="pill">GET</span> <code>/api/payroll/:id</code></summary>
+                <p>One payslip and the employer letterhead.</p>
+                <p class="muted">Who can call it: Own slip or company admin</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;data&quot;: {
+    &quot;id&quot;: &quot;pay-…&quot;,
+    &quot;netPay&quot;: 55200
+  },
+  &quot;company&quot;: {
+    &quot;legalName&quot;: &quot;Orange Data Tech Pvt. Ltd.&quot;
+  }
+}</pre>
+                <p class="muted">Errors: 403 FORBIDDEN · 404 NOT_FOUND</p>
+              </details><details class="api-item" data-search="GET /api/finance Pay summary, full pay history, bank, statutory, and identity documents. Signed in, own record">
+                <summary><span class="pill">GET</span> <code>/api/finance</code></summary>
+                <p>Pay summary, full pay history, bank, statutory, and identity documents.</p>
+                <p class="muted">Who can call it: Signed in, own record</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;data&quot;: {
+    &quot;payroll&quot;: {
+      &quot;month&quot;: &quot;2026-12&quot;
+    },
+    &quot;payHistory&quot;: [
+      {
+        &quot;month&quot;: &quot;2026-12&quot;
+      },
+      {
+        &quot;month&quot;: &quot;2026-11&quot;
+      }
+    ],
+    &quot;statutory&quot;: {},
+    &quot;identity&quot;: {}
+  }
+}</pre>
+                <p class="muted">Errors: 404 NOT_FOUND</p>
+              </details><details class="api-item" data-search="GET /api/payroll/salary Salary rows, verification summary, revisions, and the caller's payroll access. Payroll view (prepare, approve, export, or configure)">
+                <summary><span class="pill">GET</span> <code>/api/payroll/salary</code></summary>
+                <p>Salary rows, verification summary, revisions, and the caller's payroll access.</p>
+                <p class="muted">Who can call it: Payroll view (prepare, approve, export, or configure)</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;rows&quot;: [],
+  &quot;summary&quot;: {},
+  &quot;revisions&quot;: [],
+  &quot;access&quot;: {
+    &quot;canPrepare&quot;: true,
+    &quot;canApprove&quot;: false
+  }
+}</pre>
+                <p class="muted">Errors: 403 FORBIDDEN</p>
+              </details><details class="api-item" data-search="POST /api/payroll/salary Maker-checker salary changes. The proposer cannot approve their own change or their own salary. propose needs payroll.edit; review/verify need payroll.approve">
+                <summary><span class="pill">POST</span> <code>/api/payroll/salary</code></summary>
+                <p>Maker-checker salary changes. The proposer cannot approve their own change or their own salary.</p>
+                <p class="muted">Who can call it: propose needs payroll.edit; review/verify need payroll.approve</p>
+                <p>Other actions: review { revisionId, decision, note }, verify { employeeId }, verify_all {}.</p>
+                <h3>Request</h3>
+                <pre>{
+  &quot;action&quot;: &quot;propose&quot;,
+  &quot;employeeId&quot;: &quot;emp-004&quot;,
+  &quot;basic&quot;: 40000,
+  &quot;hra&quot;: 16000,
+  &quot;specialAllowance&quot;: 10000,
+  &quot;monthlyTds&quot;: 2000,
+  &quot;monthlyPt&quot;: 200,
+  &quot;effectiveMonth&quot;: &quot;2026-12&quot;,
+  &quot;reason&quot;: &quot;Annual increment&quot;
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;message&quot;: &quot;Salary change submitted for approval.&quot;,
+  &quot;revisions&quot;: [
+    {
+      &quot;status&quot;: &quot;pending&quot;
+    }
+  ]
+}</pre>
+                <p class="muted">Errors: 403 FORBIDDEN · 409 MONTH_LOCKED · 422 SALARY_NOT_VERIFIED</p>
+              </details><details class="api-item" data-search="GET /api/payroll/runs Pay runs, available months, masked ACH settings, and employee bank readiness. Payroll view">
+                <summary><span class="pill">GET</span> <code>/api/payroll/runs</code></summary>
+                <p>Pay runs, available months, masked ACH settings, and employee bank readiness.</p>
+                <p class="muted">Who can call it: Payroll view</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;runs&quot;: [],
+  &quot;months&quot;: [
+    {
+      &quot;month&quot;: &quot;2026-12&quot;,
+      &quot;payPeriod&quot;: &quot;Dec 2026&quot;
+    }
+  ],
+  &quot;settings&quot;: {},
+  &quot;access&quot;: {}
+}</pre>
+                <p class="muted">Errors: 403 FORBIDDEN</p>
+              </details><details class="api-item" data-search="POST /api/payroll/runs Create a draft pay run for one month. payroll.edit">
+                <summary><span class="pill">POST</span> <code>/api/payroll/runs</code></summary>
+                <p>Create a draft pay run for one month.</p>
+                <p class="muted">Who can call it: payroll.edit</p>
+                
+                <h3>Request</h3>
+                <pre>{
+  &quot;month&quot;: &quot;2026-12&quot;
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;data&quot;: {
+    &quot;id&quot;: &quot;run-…&quot;,
+    &quot;status&quot;: &quot;draft&quot;,
+    &quot;month&quot;: &quot;2026-12&quot;
+  }
+}</pre>
+                <p class="muted">Errors: 400 VALIDATION_ERROR · 403 FORBIDDEN</p>
+              </details><details class="api-item" data-search="GET /api/payroll/runs/:id Pay run detail. Payroll view">
+                <summary><span class="pill">GET</span> <code>/api/payroll/runs/:id</code></summary>
+                <p>Pay run detail.</p>
+                <p class="muted">Who can call it: Payroll view</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;data&quot;: {
+    &quot;id&quot;: &quot;run-…&quot;,
+    &quot;status&quot;: &quot;draft&quot;
+  },
+  &quot;access&quot;: {}
+}</pre>
+                <p class="muted">Errors: 403 FORBIDDEN</p>
+              </details><details class="api-item" data-search="POST /api/payroll/runs/:id approve and release need payroll.approve. generate_ach and mark_sent need payroll.export. cancel needs prepare or approve. Depends on action">
+                <summary><span class="pill">POST</span> <code>/api/payroll/runs/:id</code></summary>
+                <p>approve and release need payroll.approve. generate_ach and mark_sent need payroll.export. cancel needs prepare or approve.</p>
+                <p class="muted">Who can call it: Depends on action</p>
+                <p>mark_sent and release take reference. generate_ach takes effectiveDate. cancel takes reason.</p>
+                <h3>Request</h3>
+                <pre>{
+  &quot;action&quot;: &quot;approve&quot;
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;data&quot;: {
+    &quot;status&quot;: &quot;approved&quot;
+  },
+  &quot;access&quot;: {}
+}</pre>
+                <p class="muted">Errors: 422 SALARY_NOT_VERIFIED · 403 FORBIDDEN</p>
+              </details><details class="api-item" data-search="GET /api/payroll/runs/:id/ach Download the NACHA .ach file as text/plain. payroll.export">
+                <summary><span class="pill">GET</span> <code>/api/payroll/runs/:id/ach</code></summary>
+                <p>Download the NACHA .ach file as text/plain.</p>
+                <p class="muted">Who can call it: payroll.export</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>Raw ACH file, Content-Disposition attachment.</pre>
+                <p class="muted">Errors: 403 FORBIDDEN</p>
+              </details><details class="api-item" data-search="GET /api/payroll/ach/settings Masked company ACH settings and validation issues. Payroll view">
+                <summary><span class="pill">GET</span> <code>/api/payroll/ach/settings</code></summary>
+                <p>Masked company ACH settings and validation issues.</p>
+                <p class="muted">Who can call it: Payroll view</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;settings&quot;: {
+    &quot;companyName&quot;: &quot;…&quot;,
+    &quot;fundingAccountNumber&quot;: &quot;••••&quot;
+  },
+  &quot;issues&quot;: []
+}</pre>
+                <p class="muted">Errors: 403 FORBIDDEN</p>
+              </details><details class="api-item" data-search="PUT /api/payroll/ach/settings Save company bank originator settings. Full account numbers are never returned. payroll.configure">
+                <summary><span class="pill">PUT</span> <code>/api/payroll/ach/settings</code></summary>
+                <p>Save company bank originator settings. Full account numbers are never returned.</p>
+                <p class="muted">Who can call it: payroll.configure</p>
+                
+                <h3>Request</h3>
+                <pre>{
+  &quot;companyName&quot;: &quot;ORANGE DATA&quot;,
+  &quot;companyId&quot;: &quot;1XXXXXXXXX&quot;,
+  &quot;bankRoutingNumber&quot;: &quot;021000021&quot;,
+  &quot;fundingAccountNumber&quot;: &quot;…&quot;,
+  &quot;fundingAccountType&quot;: &quot;checking&quot;
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;settings&quot;: {
+    &quot;fundingAccountNumber&quot;: &quot;••••&quot;
+  },
+  &quot;issues&quot;: []
+}</pre>
+                <p class="muted">Errors: 403 FORBIDDEN</p>
+              </details><details class="api-item" data-search="PUT /api/payroll/ach/bank Save one employee's ACH bank details. Response is masked. payroll.configure">
+                <summary><span class="pill">PUT</span> <code>/api/payroll/ach/bank</code></summary>
+                <p>Save one employee's ACH bank details. Response is masked.</p>
+                <p class="muted">Who can call it: payroll.configure</p>
+                
+                <h3>Request</h3>
+                <pre>{
+  &quot;employeeId&quot;: &quot;emp-004&quot;,
+  &quot;routingNumber&quot;: &quot;021000021&quot;,
+  &quot;accountNumber&quot;: &quot;123456789&quot;,
+  &quot;accountType&quot;: &quot;checking&quot;
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;employeeId&quot;: &quot;emp-004&quot;,
+  &quot;bank&quot;: {
+    &quot;accountMasked&quot;: &quot;••••6789&quot;
+  }
+}</pre>
+                <p class="muted">Errors: 400 VALIDATION_ERROR · 403 FORBIDDEN</p>
+              </details><details class="api-item" data-search="POST /api/payroll/ach/sample Load sandbox bank details for trying the ACH flow. payroll.configure">
+                <summary><span class="pill">POST</span> <code>/api/payroll/ach/sample</code></summary>
+                <p>Load sandbox bank details for trying the ACH flow.</p>
+                <p class="muted">Who can call it: payroll.configure</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;message&quot;: &quot;Sample bank data loaded.&quot;
+}</pre>
+                <p class="muted">Errors: 403 FORBIDDEN</p>
+              </details>
+        </div><div class="api-group" data-group="Documents, performance, and workspace">
+          <h3>Documents, performance, and workspace</h3>
+          <details class="api-item" data-search="GET /api/documents?status=&amp;category=&amp;q=&amp;employeeId= Documents stay on file across months. Employees see their own files. Signed in; admins see the company vault">
+                <summary><span class="pill">GET</span> <code>/api/documents?status=&amp;category=&amp;q=&amp;employeeId=</code></summary>
+                <p>Documents stay on file across months. Employees see their own files.</p>
+                <p class="muted">Who can call it: Signed in; admins see the company vault</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;canManageAll&quot;: true,
+  &quot;stats&quot;: {
+    &quot;total&quot;: 142
+  },
+  &quot;data&quot;: [
+    {
+      &quot;id&quot;: &quot;doc-…&quot;,
+      &quot;status&quot;: &quot;approved&quot;
+    }
+  ]
+}</pre>
+                <p class="muted">Errors: 401 UNAUTHORIZED</p>
+              </details><details class="api-item" data-search="POST /api/documents Upload metadata for a document. Employee uploads wait for HR review. Signed in">
+                <summary><span class="pill">POST</span> <code>/api/documents</code></summary>
+                <p>Upload metadata for a document. Employee uploads wait for HR review.</p>
+                <p class="muted">Who can call it: Signed in</p>
+                
+                <h3>Request</h3>
+                <pre>{
+  &quot;title&quot;: &quot;PAN card&quot;,
+  &quot;category&quot;: &quot;identity&quot;,
+  &quot;fileName&quot;: &quot;pan.pdf&quot;,
+  &quot;employeeId&quot;: &quot;emp-004&quot;
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;message&quot;: &quot;Document uploaded. HR will review it.&quot;,
+  &quot;data&quot;: {
+    &quot;id&quot;: &quot;doc-…&quot;,
+    &quot;status&quot;: &quot;pending&quot;
+  }
+}</pre>
+                <p class="muted">Errors: 400 VALIDATION_ERROR</p>
+              </details><details class="api-item" data-search="PATCH /api/documents Approve or reject a document. HR reviewer">
+                <summary><span class="pill">PATCH</span> <code>/api/documents</code></summary>
+                <p>Approve or reject a document.</p>
+                <p class="muted">Who can call it: HR reviewer</p>
+                
+                <h3>Request</h3>
+                <pre>{
+  &quot;id&quot;: &quot;doc-…&quot;,
+  &quot;status&quot;: &quot;approved&quot;,
+  &quot;note&quot;: &quot;Clear scan.&quot;
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;message&quot;: &quot;Document approved.&quot;,
+  &quot;data&quot;: {
+    &quot;status&quot;: &quot;approved&quot;
+  }
+}</pre>
+                <p class="muted">Errors: 400 VALIDATION_ERROR</p>
+              </details><details class="api-item" data-search="DELETE /api/documents?id= Remove a document. Owner or admin, same company">
+                <summary><span class="pill">DELETE</span> <code>/api/documents?id=</code></summary>
+                <p>Remove a document.</p>
+                <p class="muted">Who can call it: Owner or admin, same company</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;message&quot;: &quot;Document removed.&quot;,
+  &quot;data&quot;: {
+    &quot;id&quot;: &quot;doc-…&quot;
+  }
+}</pre>
+                <p class="muted">Errors: 400 VALIDATION_ERROR</p>
+              </details><details class="api-item" data-search="GET /api/documents/:id Open one document. Viewer allowed for that file">
+                <summary><span class="pill">GET</span> <code>/api/documents/:id</code></summary>
+                <p>Open one document.</p>
+                <p class="muted">Who can call it: Viewer allowed for that file</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;data&quot;: {
+    &quot;id&quot;: &quot;doc-…&quot;,
+    &quot;title&quot;: &quot;Offer letter&quot;
+  }
+}</pre>
+                <p class="muted">Errors: 404 NOT_FOUND</p>
+              </details><details class="api-item" data-search="GET /api/performance?section=kras|meetings|skills|growth&amp;scope=me KRAs, 1:1 meetings, skills, or growth plans for the caller. performance.view">
+                <summary><span class="pill">GET</span> <code>/api/performance?section=kras|meetings|skills|growth&amp;scope=me</code></summary>
+                <p>KRAs, 1:1 meetings, skills, or growth plans for the caller.</p>
+                <p class="muted">Who can call it: performance.view</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;section&quot;: &quot;kras&quot;,
+  &quot;data&quot;: []
+}</pre>
+                <p class="muted">Errors: 400 INVALID_SECTION</p>
+              </details><details class="api-item" data-search="POST /api/performance Create KRAs, meetings, action items, skills, or growth goals. Signed in with performance access">
+                <summary><span class="pill">POST</span> <code>/api/performance</code></summary>
+                <p>Create KRAs, meetings, action items, skills, or growth goals.</p>
+                <p class="muted">Who can call it: Signed in with performance access</p>
+                <p>Actions: add_kra, schedule_meeting, add_action, assign_skill, create_growth_plan, add_growth_goal.</p>
+                <h3>Request</h3>
+                <pre>{
+  &quot;action&quot;: &quot;add_kra&quot;,
+  &quot;title&quot;: &quot;Ship payroll calendar&quot;,
+  &quot;weight&quot;: 20
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;message&quot;: &quot;KRA added.&quot;,
+  &quot;data&quot;: {
+    &quot;id&quot;: &quot;…&quot;
+  }
+}</pre>
+                <p class="muted">Errors: 400 INVALID_ACTION · 400 VALIDATION_ERROR</p>
+              </details><details class="api-item" data-search="PATCH /api/performance Update progress, meeting notes, skills, or growth goals. Signed in with performance access">
+                <summary><span class="pill">PATCH</span> <code>/api/performance</code></summary>
+                <p>Update progress, meeting notes, skills, or growth goals.</p>
+                <p class="muted">Who can call it: Signed in with performance access</p>
+                <p>Actions: update_kra, update_meeting, toggle_action, update_skill, toggle_growth_goal.</p>
+                <h3>Request</h3>
+                <pre>{
+  &quot;action&quot;: &quot;update_kra&quot;,
+  &quot;id&quot;: &quot;kra-…&quot;,
+  &quot;progress&quot;: 40,
+  &quot;status&quot;: &quot;in_progress&quot;
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;message&quot;: &quot;KRA updated.&quot;,
+  &quot;data&quot;: {}
+}</pre>
+                <p class="muted">Errors: 400 INVALID_ACTION</p>
+              </details><details class="api-item" data-search="GET /api/board Company announcement notes. Signed in">
+                <summary><span class="pill">GET</span> <code>/api/board</code></summary>
+                <p>Company announcement notes.</p>
+                <p class="muted">Who can call it: Signed in</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;data&quot;: [
+    {
+      &quot;id&quot;: &quot;note-1&quot;,
+      &quot;body&quot;: &quot;…&quot;,
+      &quot;createdAt&quot;: &quot;…&quot;
+    }
+  ]
+}</pre>
+                <p class="muted">Errors: 401 UNAUTHORIZED</p>
+              </details><details class="api-item" data-search="POST /api/board Post an announcement. Signed in">
+                <summary><span class="pill">POST</span> <code>/api/board</code></summary>
+                <p>Post an announcement.</p>
+                <p class="muted">Who can call it: Signed in</p>
+                
+                <h3>Request</h3>
+                <pre>{
+  &quot;body&quot;: &quot;Christmas is a company holiday on 25 Dec.&quot;
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;note&quot;: {
+    &quot;id&quot;: &quot;note-…&quot;
+  },
+  &quot;message&quot;: &quot;Announcement posted.&quot;
+}</pre>
+                <p class="muted">Errors: 400 INVALID_NOTE</p>
+              </details><details class="api-item" data-search="GET /api/praise?scope=organization|department Praise feed and peers in the same company. Signed in">
+                <summary><span class="pill">GET</span> <code>/api/praise?scope=organization|department</code></summary>
+                <p>Praise feed and peers in the same company.</p>
+                <p class="muted">Who can call it: Signed in</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;data&quot;: [],
+  &quot;peers&quot;: [],
+  &quot;viewerId&quot;: &quot;emp-…&quot;
+}</pre>
+                <p class="muted">Errors: 401 UNAUTHORIZED</p>
+              </details><details class="api-item" data-search="POST /api/praise Create praise, toggle a like, or add a comment. Signed in">
+                <summary><span class="pill">POST</span> <code>/api/praise</code></summary>
+                <p>Create praise, toggle a like, or add a comment.</p>
+                <p class="muted">Who can call it: Signed in</p>
+                
+                <h3>Request</h3>
+                <pre>{
+  &quot;action&quot;: &quot;create&quot;,
+  &quot;toId&quot;: &quot;emp-004&quot;,
+  &quot;body&quot;: &quot;Clear handover.&quot;,
+  &quot;kind&quot;: &quot;kudos&quot;,
+  &quot;scope&quot;: &quot;organization&quot;
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;message&quot;: &quot;Praise posted.&quot;,
+  &quot;data&quot;: []
+}</pre>
+                <p class="muted">Errors: 400 VALIDATION_ERROR</p>
+              </details><details class="api-item" data-search="GET /api/notifications Live notifications for both the person who applied and the approver. Covers leave, attendance, documents, salary changes, holidays, payslips, helpdesk, expenses, onboarding, and IT device-update requests. Returns an empty list when in-app notifications are turned off for the company. Signed in">
+                <summary><span class="pill">GET</span> <code>/api/notifications</code></summary>
+                <p>Live notifications for both the person who applied and the approver. Covers leave, attendance, documents, salary changes, holidays, payslips, helpdesk, expenses, onboarding, and IT device-update requests. Returns an empty list when in-app notifications are turned off for the company.</p>
+                <p class="muted">Who can call it: Signed in</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;data&quot;: [],
+  &quot;meta&quot;: {
+    &quot;unreadCount&quot;: 0,
+    &quot;total&quot;: 0
+  }
+}</pre>
+                <p class="muted">Errors: 401 UNAUTHORIZED</p>
+              </details><details class="api-item" data-search="PATCH /api/notifications Mark one notification or all as read. Signed in">
+                <summary><span class="pill">PATCH</span> <code>/api/notifications</code></summary>
+                <p>Mark one notification or all as read.</p>
+                <p class="muted">Who can call it: Signed in</p>
+                
+                <h3>Request</h3>
+                <pre>{
+  &quot;notificationId&quot;: &quot;leave-pending-leave-002-user-hr&quot;
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;data&quot;: [],
+  &quot;meta&quot;: {
+    &quot;unreadCount&quot;: 0
+  }
+}</pre>
+                <p class="muted">Errors: 400 BAD_REQUEST</p>
+              </details>
+        </div><div class="api-group" data-group="Administration and platform">
+          <h3>Administration and platform</h3>
+          <details class="api-item" data-search="GET /api/users Users the actor may see, with whether each role set can be edited. administration.view">
+                <summary><span class="pill">GET</span> <code>/api/users</code></summary>
+                <p>Users the actor may see, with whether each role set can be edited.</p>
+                <p class="muted">Who can call it: administration.view</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;data&quot;: [
+    {
+      &quot;id&quot;: &quot;…&quot;,
+      &quot;roles&quot;: [
+        &quot;employee&quot;
+      ],
+      &quot;canEditRoles&quot;: true
+    }
+  ],
+  &quot;meta&quot;: {
+    &quot;canEdit&quot;: true
+  }
+}</pre>
+                <p class="muted">Errors: 403 FORBIDDEN</p>
+              </details><details class="api-item" data-search="POST /api/users Create a login, or assign roles. Creating a user also creates an employee record when none is linked. administration.edit or configure">
+                <summary><span class="pill">POST</span> <code>/api/users</code></summary>
+                <p>Create a login, or assign roles. Creating a user also creates an employee record when none is linked.</p>
+                <p class="muted">Who can call it: administration.edit or configure</p>
+                <p>Assign roles with { action: &quot;assign_roles&quot;, userId, roles: [&quot;employee&quot;, &quot;team_lead&quot;] }.</p>
+                <h3>Request</h3>
+                <pre>{
+  &quot;name&quot;: &quot;Gaurav Yadav&quot;,
+  &quot;email&quot;: &quot;gaurav.yadav@orangedatatech.com&quot;,
+  &quot;phone&quot;: &quot;+91 98000 01028&quot;,
+  &quot;roles&quot;: [
+    &quot;employee&quot;,
+    &quot;performance_manager&quot;
+  ]
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;user&quot;: {
+    &quot;email&quot;: &quot;…&quot;,
+    &quot;roleLabels&quot;: [
+      &quot;Employee&quot;,
+      &quot;Performance Manager&quot;
+    ]
+  },
+  &quot;message&quot;: &quot;User created…&quot;
+}</pre>
+                <p class="muted">Errors: 403 FORBIDDEN · 400 VALIDATION_ERROR</p>
+              </details><details class="api-item" data-search="GET /api/settings Display settings, plus maintenance mode and support email. Signed in">
+                <summary><span class="pill">GET</span> <code>/api/settings</code></summary>
+                <p>Display settings, plus maintenance mode and support email.</p>
+                <p class="muted">Who can call it: Signed in</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;data&quot;: {
+    &quot;showPrimaryRole&quot;: true
+  },
+  &quot;meta&quot;: {
+    &quot;canConfigure&quot;: false,
+    &quot;fields&quot;: [],
+    &quot;maintenanceMode&quot;: false,
+    &quot;supportEmail&quot;: &quot;support@orangedatatech.com&quot;
+  }
+}</pre>
+                <p class="muted">Errors: 401 UNAUTHORIZED</p>
+              </details><details class="api-item" data-search="PATCH /api/settings Update boolean display settings for every role. Super Admin or administration.configure">
+                <summary><span class="pill">PATCH</span> <code>/api/settings</code></summary>
+                <p>Update boolean display settings for every role.</p>
+                <p class="muted">Who can call it: Super Admin or administration.configure</p>
+                
+                <h3>Request</h3>
+                <pre>{
+  &quot;showPrimaryRole&quot;: true,
+  &quot;showAllRolesInProfile&quot;: true
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;data&quot;: {},
+  &quot;message&quot;: &quot;Display settings updated for all roles.&quot;
+}</pre>
+                <p class="muted">Errors: 403 FORBIDDEN</p>
+              </details><details class="api-item" data-search="GET /api/companies Tenant list with seat and billing stats. Super Admin">
+                <summary><span class="pill">GET</span> <code>/api/companies</code></summary>
+                <p>Tenant list with seat and billing stats.</p>
+                <p class="muted">Who can call it: Super Admin</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;data&quot;: [],
+  &quot;meta&quot;: {
+    &quot;companies&quot;: 3
+  }
+}</pre>
+                <p class="muted">Errors: 403 FORBIDDEN</p>
+              </details><details class="api-item" data-search="POST /api/companies Create a company tenant. Super Admin">
+                <summary><span class="pill">POST</span> <code>/api/companies</code></summary>
+                <p>Create a company tenant.</p>
+                <p class="muted">Who can call it: Super Admin</p>
+                
+                <h3>Request</h3>
+                <pre>{
+  &quot;legalName&quot;: &quot;Northpeak Systems&quot;,
+  &quot;domain&quot;: &quot;northpeak.demo&quot;,
+  &quot;location&quot;: &quot;Pune&quot;,
+  &quot;billingCycle&quot;: &quot;monthly&quot;,
+  &quot;status&quot;: &quot;trial&quot;
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;company&quot;: {
+    &quot;id&quot;: &quot;co-…&quot;
+  },
+  &quot;message&quot;: &quot;Northpeak Systems added.&quot;
+}</pre>
+                <p class="muted">Errors: 403 FORBIDDEN · 400 VALIDATION_ERROR</p>
+              </details><details class="api-item" data-search="GET /api/companies/:id One company, its employees, users, and billing. Super Admin">
+                <summary><span class="pill">GET</span> <code>/api/companies/:id</code></summary>
+                <p>One company, its employees, users, and billing.</p>
+                <p class="muted">Who can call it: Super Admin</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;company&quot;: {
+    &quot;id&quot;: &quot;co-odt&quot;
+  },
+  &quot;employees&quot;: [],
+  &quot;users&quot;: []
+}</pre>
+                <p class="muted">Errors: 403 FORBIDDEN · 404 NOT_FOUND</p>
+              </details><details class="api-item" data-search="PATCH /api/companies/:id Update company profile, GST, billing cycle, or status. Super Admin">
+                <summary><span class="pill">PATCH</span> <code>/api/companies/:id</code></summary>
+                <p>Update company profile, GST, billing cycle, or status.</p>
+                <p class="muted">Who can call it: Super Admin</p>
+                
+                <h3>Request</h3>
+                <pre>{
+  &quot;status&quot;: &quot;active&quot;,
+  &quot;billingCycle&quot;: &quot;yearly&quot;
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;company&quot;: {
+    &quot;status&quot;: &quot;active&quot;
+  },
+  &quot;message&quot;: &quot;… updated.&quot;
+}</pre>
+                <p class="muted">Errors: 403 FORBIDDEN</p>
+              </details><details class="api-item" data-search="GET /api/platform/overview Platform dashboard totals. Super Admin">
+                <summary><span class="pill">GET</span> <code>/api/platform/overview</code></summary>
+                <p>Platform dashboard totals.</p>
+                <p class="muted">Who can call it: Super Admin</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;companies&quot;: 3
+}</pre>
+                <p class="muted">Errors: 403 FORBIDDEN</p>
+              </details><details class="api-item" data-search="GET /api/platform/services Service catalog and per-company enablement. Super Admin">
+                <summary><span class="pill">GET</span> <code>/api/platform/services</code></summary>
+                <p>Service catalog and per-company enablement.</p>
+                <p class="muted">Who can call it: Super Admin</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;services&quot;: [],
+  &quot;companies&quot;: []
+}</pre>
+                <p class="muted">Errors: 403 FORBIDDEN</p>
+              </details><details class="api-item" data-search="POST /api/platform/services Turn a platform service on or off for one company. Super Admin">
+                <summary><span class="pill">POST</span> <code>/api/platform/services</code></summary>
+                <p>Turn a platform service on or off for one company.</p>
+                <p class="muted">Who can call it: Super Admin</p>
+                
+                <h3>Request</h3>
+                <pre>{
+  &quot;companyId&quot;: &quot;co-odt&quot;,
+  &quot;serviceId&quot;: &quot;payroll&quot;,
+  &quot;enabled&quot;: true
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;message&quot;: &quot;Enabled for Orange Star.&quot;
+}</pre>
+                <p class="muted">Errors: 403 FORBIDDEN · 400 VALIDATION_ERROR</p>
+              </details><details class="api-item" data-search="GET /api/platform/audit Platform audit events. The audit page can export the same trail as CSV. Super Admin">
+                <summary><span class="pill">GET</span> <code>/api/platform/audit</code></summary>
+                <p>Platform audit events. The audit page can export the same trail as CSV.</p>
+                <p class="muted">Who can call it: Super Admin</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;data&quot;: []
+}</pre>
+                <p class="muted">Errors: 403 FORBIDDEN</p>
+              </details><details class="api-item" data-search="GET /api/platform/settings Seat price, billing defaults, maintenance mode. Super Admin">
+                <summary><span class="pill">GET</span> <code>/api/platform/settings</code></summary>
+                <p>Seat price, billing defaults, maintenance mode.</p>
+                <p class="muted">Who can call it: Super Admin</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;settings&quot;: {
+    &quot;seatPriceInr&quot;: 0,
+    &quot;maintenanceMode&quot;: false
+  }
+}</pre>
+                <p class="muted">Errors: 403 FORBIDDEN</p>
+              </details><details class="api-item" data-search="POST /api/platform/settings Save platform settings. Super Admin">
+                <summary><span class="pill">POST</span> <code>/api/platform/settings</code></summary>
+                <p>Save platform settings.</p>
+                <p class="muted">Who can call it: Super Admin</p>
+                
+                <h3>Request</h3>
+                <pre>{
+  &quot;seatPriceInr&quot;: 99,
+  &quot;maintenanceMode&quot;: false,
+  &quot;supportEmail&quot;: &quot;support@example.com&quot;
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;settings&quot;: {},
+  &quot;message&quot;: &quot;Platform settings saved.&quot;
+}</pre>
+                <p class="muted">Errors: 403 FORBIDDEN</p>
+              </details><details class="api-item" data-search="GET /api/modules/:slug Load one working module. Assets returns every company employee with their equipment list for IT Admin, and only the signed-in employee's devices for employees. Signed in, module view permission">
+                <summary><span class="pill">GET</span> <code>/api/modules/:slug</code></summary>
+                <p>Load one working module. Assets returns every company employee with their equipment list for IT Admin, and only the signed-in employee's devices for employees.</p>
+                <p class="muted">Who can call it: Signed in, module view permission</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;slug&quot;: &quot;onboarding&quot;,
+  &quot;stats&quot;: [
+    {
+      &quot;label&quot;: &quot;Active&quot;,
+      &quot;value&quot;: 1
+    }
+  ],
+  &quot;rows&quot;: [],
+  &quot;access&quot;: {
+    &quot;canCreate&quot;: true
+  }
+}</pre>
+                <p class="muted">Errors: 401 UNAUTHORIZED · 403 FORBIDDEN · 404 NOT_FOUND</p>
+              </details><details class="api-item" data-search="POST /api/modules/:slug Run a module action such as start onboarding, submit an expense, assign equipment, save device details, or ask an employee to update device details. Signed in, action permission for that module">
+                <summary><span class="pill">POST</span> <code>/api/modules/:slug</code></summary>
+                <p>Run a module action such as start onboarding, submit an expense, assign equipment, save device details, or ask an employee to update device details.</p>
+                <p class="muted">Who can call it: Signed in, action permission for that module</p>
+                
+                <h3>Request</h3>
+                <pre>{
+  &quot;action&quot;: &quot;update_device&quot;,
+  &quot;id&quot;: &quot;asset-1&quot;,
+  &quot;serial&quot;: &quot;ODT-SN-01&quot;,
+  &quot;model&quot;: &quot;Latitude 5440&quot;,
+  &quot;os&quot;: &quot;Windows 11&quot;,
+  &quot;notes&quot;: &quot;Issued with charger.&quot;
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;slug&quot;: &quot;onboarding&quot;,
+  &quot;message&quot;: &quot;Saved.&quot;
+}</pre>
+                <p class="muted">Errors: 400 VALIDATION_ERROR · 403 FORBIDDEN · 404 NOT_FOUND</p>
+              </details><details class="api-item" data-search="GET /api/health/database Reports SQLite local mode or Supabase Postgres connectivity. Public">
+                <summary><span class="pill">GET</span> <code>/api/health/database</code></summary>
+                <p>Reports SQLite local mode or Supabase Postgres connectivity.</p>
+                <p class="muted">Who can call it: Public</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;status&quot;: &quot;local_mode&quot;,
+  &quot;source&quot;: &quot;sqlite&quot;,
+  &quot;authConfigured&quot;: false
+}</pre>
+                <p class="muted">Errors: 503 unavailable</p>
+              </details>
+        </div>
+    </section>
+  </main>
+  <script>
+    const input = document.getElementById("api-filter");
+    input.addEventListener("input", () => {
+      const q = input.value.trim().toLowerCase();
+      for (const item of document.querySelectorAll(".api-item")) {
+        item.hidden = q.length > 0 && !item.dataset.search.toLowerCase().includes(q);
+      }
+      for (const group of document.querySelectorAll(".api-group")) {
+        group.hidden = ![...group.querySelectorAll(".api-item")].some((item) => !item.hidden);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -6,6 +6,7 @@ import {
   isSuperAdmin,
   roleIdsOf,
 } from "@/lib/permissions/engine";
+import { directReports } from "@/lib/people";
 import { buildTeamRows, normalizeTeamMonth } from "@/lib/team-demo";
 import { viewerCompanyId } from "@/lib/tenant";
 
@@ -21,14 +22,17 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url);
   const month = normalizeTeamMonth(url.searchParams.get("month"));
-  const team = buildTeamRows(month, viewerCompanyId(auth.user));
+  const companyWide = isSuperAdmin(roleIds) || isHrStaff(roleIds);
+  const reportIds = companyWide
+    ? undefined
+    : [auth.user.employeeId, ...directReports(auth.user.employeeId).map((person) => person.id)];
+  const team = buildTeamRows(month, viewerCompanyId(auth.user), reportIds);
 
-  const scope =
-    isSuperAdmin(roleIds) || isHrStaff(roleIds)
-      ? { label: "Peers", kind: "company" as const }
-      : isManagerLike(roleIds)
-        ? { label: "Peers", kind: "reports" as const }
-        : { label: "Peers", kind: "peers" as const };
+  const scope = companyWide
+    ? { label: "Company", kind: "company" as const }
+    : isManagerLike(roleIds)
+      ? { label: "Reports", kind: "reports" as const }
+      : { label: "Team", kind: "peers" as const };
 
   return jsonOk({
     data: {

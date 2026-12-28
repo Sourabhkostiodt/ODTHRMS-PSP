@@ -63,6 +63,10 @@ Every person has their own employee record, so they appear in the company's empl
 
 Creating a user also creates their sign-in. In local development they sign in with the work email and password `password`, and they appear in the login page quick-pick list. The menu, pages and actions use **every** assigned role together: Employee + Performance Manager sees employee self-service and the performance pages. A page outside those roles shows "This page is not part of your roles". The sidebar and profile menu list every assigned role.
 
+## IT equipment
+
+Each company has one **IT Admin**. Only that role manages company equipment: add, assign, return, repair, edit device details, and ask an employee to update device details. The Assets page lists every employee with their assigned devices. IT Admin can save serial, model, OS, and notes on assigned gear and on spare stock before or during assignment. Employees see their own equipment and get a notification when IT asks them to update device details.
+
 ## How isolation is enforced
 
 `src/lib/tenant.ts` is the single place that answers "may this viewer touch this person?":

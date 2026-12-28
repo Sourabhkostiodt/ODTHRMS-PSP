@@ -92,9 +92,12 @@ export default function SettingsPage() {
         title="Control what every role sees"
         description="Profile menu, header chips, and role labels for OrangeHRM."
         stats={[
-          { label: "Header", value: "On" },
-          { label: "Roles", value: "All" },
-          { label: "Save", value: "Ready" },
+          {
+            label: "Enabled",
+            value: Object.values(settings).filter(Boolean).length,
+          },
+          { label: "Fields", value: meta?.fields.length ?? 0 },
+          { label: "Edit", value: meta?.canConfigure ? "On" : "View" },
         ]}
       />
 

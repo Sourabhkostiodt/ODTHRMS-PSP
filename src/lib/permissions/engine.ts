@@ -223,8 +223,8 @@ export function canEditUsers(roleIds: RoleId[]): boolean {
 }
 
 /**
- * Placeholder /m/* modules — shown only when the role has that module's view.
- * Platform Super Admin keeps a curated system menu instead of HR scaffolds.
+ * /m/* work modules — shown only when the role has that module's view.
+ * Platform Super Admin keeps a curated system menu instead of company HR screens.
  */
 export function canSeeScaffoldModules(roleIds: RoleId[]): boolean {
   if (isPlatformSuperAdminOnly(roleIds)) return false;
@@ -336,6 +336,16 @@ const LIVE_HREFS = new Set([
   "/platform/billing",
   "/platform/audit",
   "/platform/settings",
+  "/m/recruitment",
+  "/m/onboarding",
+  "/m/expenses",
+  "/m/learning",
+  "/m/assets",
+  "/m/helpdesk",
+  "/m/reports",
+  "/m/compliance",
+  "/m/workflows",
+  "/m/audit",
 ]);
 
 export function navItemsFor(roleIds: RoleId[]): NavItem[] {
@@ -367,7 +377,7 @@ export function navItemsFor(roleIds: RoleId[]): NavItem[] {
       href: meta.href,
       module: moduleId,
       group: meta.group,
-      comingSoon: isScaffold,
+      comingSoon: false,
     });
   }
 

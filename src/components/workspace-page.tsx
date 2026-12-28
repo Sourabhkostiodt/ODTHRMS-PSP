@@ -34,6 +34,7 @@ export function WorkspacePage({
     title?: string;
     description?: string;
     stats?: FeatureHeroStat[];
+    artStats?: FeatureHeroStat[];
   };
 }) {
   const crumbs =
@@ -63,6 +64,7 @@ export function WorkspacePage({
           title={hero.title ?? title}
           description={hero.description ?? description}
           stats={hero.stats}
+          artStats={hero.artStats}
         />
       ) : null}
       <MeTabs />

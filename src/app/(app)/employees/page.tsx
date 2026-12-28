@@ -78,7 +78,7 @@ export default function EmployeesPage() {
       <PageHeader
         eyebrow="Directory"
         title="Peoples"
-        description="Same Orange Data Tech peers as My Team — Indore roster with role, location, and email."
+        description="Search people in your company by name, role, department, location, or email."
         breadcrumbs={[
           { label: "Home", href: "/dashboard" },
           { label: "Peoples" },
@@ -91,11 +91,14 @@ export default function EmployeesPage() {
         badgeIcon={Users}
         kicker="Roster"
         title="Find people across the company"
-        description="Search the Indore roster by name, role, department, location, or email."
+        description="Search the company directory by name, role, department, location, or email."
         stats={[
           { label: "People", value: loading ? "…" : employees.length },
           { label: "Depts", value: loading ? "…" : departments.length },
-          { label: "Status", value: "Live" },
+          {
+            label: "On leave",
+            value: employees.filter((person) => person.status === "on_leave").length,
+          },
         ]}
       />
 

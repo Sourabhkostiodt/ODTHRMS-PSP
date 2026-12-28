@@ -1,5 +1,11 @@
 import { isAdminRole } from "@/lib/roles";
-import { employees, findEmployee, getAttendance, holidays } from "@/lib/data";
+import {
+  attendanceRecordedInMonth,
+  employees,
+  findEmployee,
+  getAttendance,
+  holidaysForCompany,
+} from "@/lib/data";
 import { canAccessEmployee } from "@/lib/tenant";
 import { compensationForMonth } from "@/lib/salary-structures";
 import { asOfDate, asOfMonth, daysInMonth, monthsThrough, shortMonthLabel } from "@/lib/clock";
@@ -20,14 +26,15 @@ function weekdayUtc(iso: string) {
   return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
 }
 
-function workingDaysFor(month: string) {
+function workingDaysFor(month: string, companyId?: string | null) {
   const last = daysInMonth(month);
+  const calendar = holidaysForCompany(companyId);
   let count = 0;
   for (let day = 1; day <= last; day += 1) {
     const date = `${month}-${String(day).padStart(2, "0")}`;
     const weekday = weekdayUtc(date);
     if (weekday === 0 || weekday === 6) continue;
-    if (holidays.some((item) => item.date === date && item.type !== "optional")) continue;
+    if (calendar.some((item) => item.date === date && item.type !== "optional")) continue;
     count += 1;
   }
   return count;
@@ -54,15 +61,17 @@ export function latestPayMonth() {
 export const LATEST_PAY_MONTH = asOfMonth();
 
 function attendanceFor(employeeId: string, month: string, workingDays: number) {
-  // February 2026 keeps the original demo loss-of-pay so that closed cycle does not change.
-  if (employeeId === "emp-004" && month === "2026-02") {
-    return { paidDays: 18, lopDays: 2 };
+  // Closed months without recorded punches stay fully paid. The open month uses live attendance.
+  if (month < asOfMonth() && !attendanceRecordedInMonth(employeeId, month)) {
+    return { paidDays: workingDays, lopDays: 0 };
   }
   const summary = getAttendance(employeeId, month);
   const today = asOfDate();
-  const counted = summary.days.filter((day) => month < asOfMonth() || day.date <= today);
+  const counted = summary.days.filter(
+    (day) => (month < asOfMonth() || day.date <= today) && day.note !== "Upcoming",
+  );
   const lopDays =
-    counted.filter((day) => day.status === "absent").length +
+    counted.filter((day) => day.status === "absent" && day.note !== "Not in yet").length +
     counted.filter((day) => day.status === "half_day").length * 0.5;
   const paidDays = Math.max(0, Math.round((workingDays - lopDays) * 10) / 10);
   return { paidDays, lopDays };
@@ -89,15 +98,12 @@ function buildSlip(
   cycle: PayCycle,
   ytd: Payslip["ytd"],
 ): { slip: Payslip; ytd: Payslip["ytd"] } {
-  const { paidDays, lopDays } = attendanceFor(
-    employee.id,
-    cycle.month,
-    cycle.workingDays,
-  );
+  const workingDays = workingDaysFor(cycle.month, employee.companyId);
+  const { paidDays, lopDays } = attendanceFor(employee.id, cycle.month, workingDays);
   const pay = compensationForMonth(employee, cycle.month);
-  const basic = prorate(pay.basic, paidDays, cycle.workingDays);
-  const hra = prorate(pay.hra, paidDays, cycle.workingDays);
-  const special = prorate(pay.specialAllowance, paidDays, cycle.workingDays);
+  const basic = prorate(pay.basic, paidDays, workingDays);
+  const hra = prorate(pay.hra, paidDays, workingDays);
+  const special = prorate(pay.specialAllowance, paidDays, workingDays);
   const pf = Math.round(basic * 0.12);
   const professionalTax = paidDays > 0 ? pay.monthlyPt : 0;
   const tax = prorate(pay.monthlyTds, paidDays, cycle.workingDays);
@@ -130,7 +136,7 @@ function buildSlip(
       month: cycle.month,
       payPeriod: cycle.payPeriod,
       paymentDate: cycle.paymentDate,
-      workingDays: cycle.workingDays,
+      workingDays,
       paidDays,
       lopDays,
       grossPay,
@@ -219,5 +225,5 @@ export function canReadPayslip(
   viewer: Pick<AuthUser, "role" | "roles" | "companyId" | "employeeId">,
 ) {
   if (slip.employeeId === viewer.employeeId) return true;
-  return isAdminRole(viewer.role) && canAccessEmployee(viewer, slip.employeeId);
+  return isAdminRole(viewer.role, viewer.roles) && canAccessEmployee(viewer, slip.employeeId);
 }

@@ -125,14 +125,20 @@ function Title({ x, y, text }: { x: Num; y: Num; text: string }) {
   );
 }
 
-function Scene({ variant }: { variant: FeatureArtVariant }) {
+function Scene({
+  variant,
+  stats,
+}: {
+  variant: FeatureArtVariant;
+  stats?: { label: string; value: string | number }[];
+}) {
   switch (variant) {
     case "holidays":
       return <HolidaysScene />;
     case "attendance":
       return <AttendanceScene />;
     case "leave":
-      return <LeaveScene />;
+      return <LeaveScene stats={stats} />;
     case "payroll":
     case "billing":
       return <PayslipScene label={variant === "billing" ? "SEAT BILLING" : "PAYSLIP"} />;
@@ -181,11 +187,12 @@ function Scene({ variant }: { variant: FeatureArtVariant }) {
       return <IdCardScene />;
     case "dashboard":
     default:
-      return <DashboardScene />;
+      return <DashboardScene stats={stats} />;
   }
 }
 
-function DashboardScene() {
+function DashboardScene({ stats }: { stats?: { label: string; value: string | number }[] }) {
+  const cards = [0, 1, 2].map((i) => String(stats?.[i]?.value ?? "—"));
   return (
     <g>
       <Caption x="36" y="48" text="HOME" />
@@ -202,7 +209,7 @@ function DashboardScene() {
             fontWeight="700"
             fontFamily="Segoe UI, Arial, sans-serif"
           >
-            {["12", "94%", "3"][i]}
+            {cards[i]}
           </text>
         </g>
       ))}
@@ -330,7 +337,16 @@ function AttendanceScene() {
   );
 }
 
-function LeaveScene() {
+function LeaveScene({ stats }: { stats?: { label: string; value: string | number }[] }) {
+  const casual = stats?.find((stat) => /casual/i.test(stat.label))?.value ?? stats?.[0]?.value ?? "—";
+  const sick = stats?.find((stat) => /sick/i.test(stat.label))?.value;
+  const earned = stats?.find((stat) => /earned/i.test(stat.label))?.value;
+  const pending = stats?.find((stat) => /pending/i.test(stat.label))?.value;
+  const rows = [
+    { label: "Casual", value: casual },
+    { label: "Sick", value: sick ?? "—" },
+    { label: "Earned", value: earned ?? pending ?? "—" },
+  ];
   return (
     <g>
       <Caption x="36" y="44" text="LEAVE" />
@@ -359,7 +375,7 @@ function LeaveScene() {
           fontWeight="700"
           fontFamily="Segoe UI, Arial, sans-serif"
         >
-          12
+          {casual}
         </text>
         <text
           x="70"
@@ -373,8 +389,8 @@ function LeaveScene() {
         </text>
       </g>
       <Panel x="250" y="118" w="190" h="180" />
-      {["Casual", "Sick", "Earned"].map((label, i) => (
-        <g key={label}>
+      {rows.map((row, i) => (
+        <g key={row.label}>
           <rect x="270" y={146 + i * 46} width="150" height="34" rx="10" fill="var(--fa-panel-2)" stroke="var(--fa-line)" />
           <text
             x="286"
@@ -384,7 +400,7 @@ function LeaveScene() {
             fontWeight="600"
             fontFamily="Segoe UI, Arial, sans-serif"
           >
-            {label}
+            {row.label}
           </text>
           <text
             x="400"
@@ -395,7 +411,7 @@ function LeaveScene() {
             fontWeight="700"
             fontFamily="Segoe UI, Arial, sans-serif"
           >
-            {[5, 3, 4][i]}
+            {row.value}
           </text>
         </g>
       ))}
@@ -647,14 +663,9 @@ function ChecklistScene({ label }: { label: string }) {
             cx="110"
             cy={150 + i * 38}
             r="12"
-            fill={i < 3 ? "var(--fa-ok)" : "var(--fa-panel-2)"}
+            fill="var(--fa-panel-2)"
             stroke="var(--fa-line)"
           />
-          {i < 3 ? (
-            <text x="110" y={155 + i * 38} textAnchor="middle" fill="#fff" fontSize="12" fontWeight="700">
-              ✓
-            </text>
-          ) : null}
           <text
             x="140"
             y={155 + i * 38}
@@ -902,13 +913,15 @@ function IdCardScene() {
 export function FeatureArt({
   variant,
   className,
+  stats,
 }: {
   variant: FeatureArtVariant;
   className?: string;
+  stats?: { label: string; value: string | number }[];
 }) {
   return (
     <ArtShell title={`${variant} illustration`} className={className}>
-      <Scene variant={variant} />
+      <Scene variant={variant} stats={stats} />
     </ArtShell>
   );
 }

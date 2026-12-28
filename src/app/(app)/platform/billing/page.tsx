@@ -67,9 +67,9 @@ export default function PlatformBillingPage() {
         title="Seat pricing across tenants"
         description="Seat-based revenue by company, billing cycles, and plan tiers across the platform."
         stats={[
-          { label: "Monthly", value: "INR" },
-          { label: "Annual", value: "INR" },
-          { label: "Cycles", value: "Live" },
+          { label: "Monthly", value: data ? formatCurrency(data.totals.monthlyRevenueInr) : "…" },
+          { label: "Annual", value: data ? formatCurrency(data.totals.annualRevenueInr) : "…" },
+          { label: "Companies", value: data?.totals.companies ?? "…" },
         ]}
       />
 

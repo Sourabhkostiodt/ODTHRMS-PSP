@@ -27,6 +27,8 @@ import {
 } from "@/lib/phone";
 
 import { asOfDate, asOfMonth, daysInMonth, monthDiff, monthLabel, shiftIsoByMonths } from "@/lib/clock";
+import { countLeaveWorkingDays } from "@/lib/leave-days";
+import { canDecideLeave } from "@/lib/leave-access";
 
 export { asOfDate, asOfMonth };
 
@@ -853,6 +855,7 @@ export function restoreHrData(snapshot: HrDataSnapshot) {
   }
   topUpHolidays();
   rebaseSeedCalendar();
+  syncLeaveStatuses();
 }
 
 export type EmployeeProfilePatch = {
@@ -1163,9 +1166,9 @@ function syncDemoAccountPhones() {
 syncDemoAccountPhones();
 
 const defaultBalances: LeaveBalance[] = [
-  { type: "Casual leave", entitled: 12, used: 1, remaining: 11 },
+  { type: "Casual leave", entitled: 12, used: 0, remaining: 12 },
   { type: "Sick leave", entitled: 10, used: 0, remaining: 10 },
-  { type: "Earned leave", entitled: 18, used: 2, remaining: 16 },
+  { type: "Earned leave", entitled: 18, used: 0, remaining: 18 },
 ];
 
 export const leaveBalancesByEmployee: Record<string, LeaveBalance[]> = {
@@ -1206,6 +1209,20 @@ export function balancesFor(employeeId: string) {
     leaveBalancesByEmployee[employeeId] = defaultBalances.map((row) => ({ ...row }));
   }
   return leaveBalancesByEmployee[employeeId];
+}
+
+/** Remaining days after approved use and days already waiting on a decision. */
+export function availableBalancesFor(employeeId: string) {
+  const rows = balancesFor(employeeId).map((row) => ({ ...row }));
+  for (const request of leaveRequests) {
+    if (request.employeeId !== employeeId || request.status !== "pending") continue;
+    const label = leaveBalanceLabel(request.type);
+    if (!label) continue;
+    const row = rows.find((item) => item.type === label);
+    if (!row) continue;
+    row.remaining = Math.max(0, row.remaining - request.days);
+  }
+  return rows;
 }
 
 export const leaveRequests: LeaveRequest[] = [
@@ -1346,13 +1363,66 @@ function onApprovedLeave(employeeId: string, date: string) {
   );
 }
 
+export function holidaysForCompany(companyId?: string | null) {
+  const company = companyId || DEFAULT_COMPANY_ID;
+  return holidays
+    .filter((holiday) => !holiday.companyId || holiday.companyId === company)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name));
+}
+
+export function addHoliday(input: {
+  companyId: string;
+  date: string;
+  name: string;
+  type: Holiday["type"];
+  location?: string;
+}) {
+  const date = input.date.trim();
+  const name = input.name.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("Pick a valid holiday date.");
+  if (name.length < 2) throw new Error("Add a holiday name.");
+  if (!["national", "regional", "optional"].includes(input.type)) {
+    throw new Error("Pick national, regional, or optional.");
+  }
+  const duplicate = holidaysForCompany(input.companyId).find(
+    (holiday) => holiday.date === date && holiday.name.toLowerCase() === name.toLowerCase(),
+  );
+  if (duplicate) throw new Error("That holiday is already on the calendar.");
+  const holiday: Holiday = {
+    id: `hol-${Date.now()}`,
+    date,
+    name,
+    type: input.type,
+    location: input.location?.trim() || "All locations",
+    companyId: input.companyId,
+  };
+  holidays.push(holiday);
+  holidays.sort((a, b) => a.date.localeCompare(b.date));
+  return holiday;
+}
+
+export function attendanceRecordedInMonth(employeeId: string, month: string) {
+  const overlay = attendanceOverlays.get(employeeId);
+  if (overlay) {
+    for (const date of overlay.keys()) {
+      if (date.startsWith(month)) return true;
+    }
+  }
+  return attendanceRequests.some(
+    (request) =>
+      request.employeeId === employeeId &&
+      request.date.startsWith(month) &&
+      request.status === "approved",
+  );
+}
+
 export function getAttendance(employeeId: string, month = asOfMonth()): AttendanceSummary {
   const employee = findEmployee(employeeId);
   const shift = employee?.shift ?? "General · 09:30–18:30 IST";
-  const seed = [...employeeId].reduce((sum, char) => sum + char.charCodeAt(0), 0);
   const today = asOfDate();
   const days: AttendanceDay[] = [];
   const lastDay = daysInMonth(month);
+  const companyHolidays = holidaysForCompany(employee?.companyId);
 
   for (let day = 1; day <= lastDay; day += 1) {
     const date = `${month}-${String(day).padStart(2, "0")}`;
@@ -1369,7 +1439,7 @@ export function getAttendance(employeeId: string, month = asOfMonth()): Attendan
       });
       continue;
     }
-    if (holidays.some((item) => item.date === date && item.type !== "optional")) {
+    if (companyHolidays.some((item) => item.date === date && item.type !== "optional")) {
       days.push({
         date,
         status: "holiday",
@@ -1384,7 +1454,7 @@ export function getAttendance(employeeId: string, month = asOfMonth()): Attendan
     if (date > today) {
       days.push({
         date,
-        status: "present",
+        status: "absent",
         checkIn: null,
         checkOut: null,
         workHours: null,
@@ -1406,43 +1476,15 @@ export function getAttendance(employeeId: string, month = asOfMonth()): Attendan
       });
       continue;
     }
-    if (seed % 5 === 0 && day === 13) {
-      days.push({
-        date,
-        status: "absent",
-        checkIn: null,
-        checkOut: null,
-        workHours: null,
-        shift,
-        lateMinutes: 0,
-      });
-      continue;
-    }
-    if (day === 12 && seed % 2 === 0) {
-      const checkIn = "09:36";
-      const checkOut = "13:42";
-      days.push({
-        date,
-        status: "half_day",
-        checkIn,
-        checkOut,
-        workHours: hoursBetween(checkIn, checkOut),
-        shift,
-        lateMinutes: 6,
-      });
-      continue;
-    }
-    const late = (seed + day) % 8 === 0 ? 8 + (seed % 18) : 0;
-    const checkIn = clock(9, late > 0 ? 30 + late : 8 + ((seed + day) % 16));
-    const checkOut = clock(18, 32 + ((seed * day) % 24));
     days.push({
       date,
-      status: "present",
-      checkIn,
-      checkOut,
-      workHours: hoursBetween(checkIn, checkOut),
+      status: "absent",
+      checkIn: null,
+      checkOut: null,
+      workHours: null,
       shift,
-      lateMinutes: late,
+      lateMinutes: 0,
+      note: date === today ? "Not in yet" : undefined,
     });
   }
 
@@ -1451,8 +1493,13 @@ export function getAttendance(employeeId: string, month = asOfMonth()): Attendan
     for (const [date, patch] of overlay) {
       if (!date.startsWith(month)) continue;
       const index = days.findIndex((day) => day.date === date);
-      if (index >= 0) days[index] = { ...days[index], ...patch };
-      else days.push({ date, status: "present", checkIn: null, checkOut: null, workHours: null, shift, lateMinutes: 0, ...patch });
+      if (index >= 0) {
+        const next = { ...days[index], ...patch };
+        if (!("note" in patch) && next.status !== "absent") next.note = undefined;
+        days[index] = next;
+      } else {
+        days.push({ date, status: "present", checkIn: null, checkOut: null, workHours: null, shift, lateMinutes: 0, ...patch });
+      }
     }
     days.sort((a, b) => a.date.localeCompare(b.date));
   }
@@ -1584,22 +1631,38 @@ function leaveBalanceLabel(type: LeaveType) {
   return null;
 }
 
-function countLeaveDays(from: string, to: string) {
-  const start = new Date(`${from}T12:00:00`);
-  const end = new Date(`${to}T12:00:00`);
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end < start) {
-    return 0;
+function isIsoDate(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const stamp = new Date(Date.UTC(year, month - 1, day));
+  return (
+    stamp.getUTCFullYear() === year &&
+    stamp.getUTCMonth() === month - 1 &&
+    stamp.getUTCDate() === day
+  );
+}
+
+function countLeaveDays(from: string, to: string, companyId?: string | null) {
+  return countLeaveWorkingDays(from, to, holidaysForCompany(companyId));
+}
+
+export function syncLeaveStatuses() {
+  const today = asOfDate();
+  for (const employee of employees) {
+    const covering = leaveRequests.some(
+      (request) =>
+        request.employeeId === employee.id &&
+        request.status === "approved" &&
+        request.from <= today &&
+        request.to >= today,
+    );
+    if (covering) employee.status = "on_leave";
+    else if (employee.status === "on_leave") employee.status = "active";
   }
-  let days = 0;
-  const cursor = new Date(start);
-  while (cursor <= end) {
-    const weekday = cursor.getDay();
-    const iso = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, "0")}-${String(cursor.getDate()).padStart(2, "0")}`;
-    const holiday = holidays.some((item) => item.date === iso && item.type !== "optional");
-    if (weekday !== 0 && weekday !== 6 && !holiday) days += 1;
-    cursor.setDate(cursor.getDate() + 1);
-  }
-  return days;
+}
+
+function leaveRangesOverlap(aFrom: string, aTo: string, bFrom: string, bTo: string) {
+  return aFrom <= bTo && bFrom <= aTo;
 }
 
 function nowClock() {
@@ -1654,6 +1717,7 @@ export function clockAction(
       checkOut: session.checkOut,
       workHours: session.checkOut ? hoursBetween(session.checkIn, session.checkOut) : null,
       lateMinutes,
+      note: undefined,
       shift:
         session.mode === "wfh"
           ? "Work from home · 09:30–18:30 IST"
@@ -1675,15 +1739,29 @@ export function applyLeave(input: {
 }) {
   const employee = findEmployee(input.employeeId);
   if (!employee) throw new Error("Employee not found.");
+  if (!["casual", "sick", "earned", "unpaid"].includes(input.type)) {
+    throw new Error("Pick a valid leave type.");
+  }
   const from = input.from.trim();
   const to = input.to.trim() || from;
-  const days = countLeaveDays(from, to);
+  if (!isIsoDate(from) || !isIsoDate(to)) throw new Error("Pick valid leave dates.");
+  if (to < from) throw new Error("The end date cannot be before the start date.");
+  const days = countLeaveDays(from, to, employee.companyId);
   if (days < 1) throw new Error("Pick working days that are not already holidays.");
   const reason = input.reason.trim();
   if (reason.length < 5) throw new Error("Add a short reason for the leave.");
+  const overlap = leaveRequests.find(
+    (item) =>
+      item.employeeId === employee.id &&
+      (item.status === "pending" || item.status === "approved") &&
+      leaveRangesOverlap(from, to, item.from, item.to),
+  );
+  if (overlap) {
+    throw new Error(`You already have ${overlap.status} leave from ${overlap.from} to ${overlap.to}.`);
+  }
   const label = leaveBalanceLabel(input.type);
   if (label) {
-    const balances = balancesFor(employee.id);
+    const balances = availableBalancesFor(employee.id);
     const row = balances.find((item) => item.type === label);
     if (!row || row.remaining < days) {
       throw new Error(`Not enough ${label.toLowerCase()} for ${days} day${days === 1 ? "" : "s"}.`);
@@ -1729,19 +1807,22 @@ export function decideLeave(input: {
   if (request.status !== "pending") throw new Error("That request is already closed.");
 
   if (input.decision === "cancelled") {
-    if (request.employeeId !== input.actor.employeeId && !isAdminRole(input.actor.role)) {
+    if (
+      request.employeeId !== input.actor.employeeId &&
+      !isAdminRole(input.actor.role, input.actor.roles)
+    ) {
       throw new Error("Only the requester can cancel this leave.");
     }
     request.status = "cancelled";
     request.decidedAt = `${asOfDate()}T${new Date().toISOString().slice(11, 19)}.000Z`;
     request.approverComment = input.comment?.trim() || "Cancelled by the requester.";
+    syncLeaveStatuses();
     return request;
   }
 
   const employee = findEmployee(request.employeeId);
   const canDecide =
-    isAdminRole(input.actor.role) ||
-    input.actor.employeeId === employee?.managerId ||
+    canDecideLeave(input.actor, request.employeeId) ||
     input.actor.employeeId === request.approverId;
   if (!canDecide) throw new Error("You are not the approver for this leave.");
 
@@ -1756,9 +1837,6 @@ export function decideLeave(input: {
       row.used += request.days;
       row.remaining = Math.max(0, row.entitled - row.used);
     }
-    if (employee && request.from <= asOfDate() && request.to >= asOfDate()) {
-      employee.status = "on_leave";
-    }
   }
 
   request.status = input.decision;
@@ -1768,6 +1846,7 @@ export function decideLeave(input: {
   request.approverComment =
     input.comment?.trim() ||
     (input.decision === "approved" ? "Approved." : "Rejected.");
+  syncLeaveStatuses();
   return request;
 }
 
@@ -1812,10 +1891,14 @@ export function decideAttendanceRequest(input: {
   if (!request) throw new Error("Attendance request not found.");
   assertSameTenant(input.actor, request.employeeId, "Attendance request not found.");
   if (request.status !== "pending") throw new Error("That request is already closed.");
+  if (request.employeeId === input.actor.employeeId) {
+    throw new Error("You cannot approve your own attendance request.");
+  }
 
   const employee = findEmployee(request.employeeId);
   const canDecide =
-    isAdminRole(input.actor.role) || input.actor.employeeId === employee?.managerId;
+    isAdminRole(input.actor.role, input.actor.roles) ||
+    input.actor.employeeId === employee?.managerId;
   if (!canDecide) throw new Error("You are not the approver for this request.");
 
   if (input.decision === "approved") {

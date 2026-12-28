@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   BarChart3,
   BookOpen,
@@ -40,6 +40,7 @@ import { NotificationBell } from "@/components/notification-bell";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { UserProfileMenu, useDisplaySettings } from "@/components/user-profile-menu";
+import { apiFetch } from "@/lib/client-api";
 import { companyForUser, portalBrand } from "@/lib/companies";
 import { DEFAULT_DISPLAY_SETTINGS } from "@/lib/display-settings";
 import { can, navItemsFor, roleIdsOf } from "@/lib/permissions/engine";
@@ -91,6 +92,7 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [maintenance, setMaintenance] = useState<{ on: boolean; email: string } | null>(null);
   const loadedSettings = useDisplaySettings();
   const settings = loadedSettings ?? DEFAULT_DISPLAY_SETTINGS;
   const roleIds = roleIdsOf(user);
@@ -99,6 +101,25 @@ export function AppShell({
   const allowed = canAccessPath(pathname, user);
   const tenant = useMemo(() => companyForUser(user), [user]);
   const brand = useMemo(() => portalBrand(tenant), [tenant]);
+
+  useEffect(() => {
+    let cancelled = false;
+    apiFetch<{ meta?: { maintenanceMode?: boolean; supportEmail?: string } }>("/api/settings")
+      .then((response) => {
+        if (!cancelled) {
+          setMaintenance({
+            on: Boolean(response.meta?.maintenanceMode),
+            email: response.meta?.supportEmail || "support",
+          });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setMaintenance(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   let headerSubtitle = brand.hub;
   if (settings.showDepartmentLocation && employee) {
@@ -229,6 +250,11 @@ export function AppShell({
           </header>
 
           <main className="w-full flex-1 px-4 py-5 lg:px-5 lg:py-6">
+            {maintenance?.on ? (
+              <p className="mb-4 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100">
+                Maintenance mode is on. Forms are paused until Super Admin turns it off. Support: {maintenance.email}
+              </p>
+            ) : null}
             {allowed ? (
               children
             ) : (

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { ensureDatabase, schedulePersist } from "@/lib/db-sync";
+import { getPlatformSettings } from "@/lib/platform";
+import { isSuperAdminRole } from "@/lib/roles";
 import { getSessionUser } from "@/lib/session";
 import type { AuthUser } from "@/lib/types";
 
@@ -31,6 +33,26 @@ export async function requireUser(): Promise<
     };
   }
   return { user };
+}
+
+export async function requireWritableUser(): Promise<
+  { user: AuthUser; error?: undefined } | { user?: undefined; error: NextResponse }
+> {
+  const auth = await requireUser();
+  if (auth.error) return auth;
+  if (
+    getPlatformSettings().maintenanceMode &&
+    !isSuperAdminRole(auth.user.role, auth.user.roles)
+  ) {
+    return {
+      error: jsonError(
+        503,
+        "MAINTENANCE",
+        `The app is in maintenance. Try again later or write to ${getPlatformSettings().supportEmail}.`,
+      ),
+    };
+  }
+  return auth;
 }
 
 export function simulateLatency(ms = 120) {

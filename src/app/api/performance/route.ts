@@ -42,6 +42,7 @@ export async function GET(request: Request) {
       scope,
       scopes: kraScopesFor(auth.user),
       role: auth.user.role,
+      roles: auth.user.roles,
       viewerName: auth.user.name,
       data: rows,
     });
@@ -52,6 +53,7 @@ export async function GET(request: Request) {
     return jsonOk({
       section,
       role: auth.user.role,
+      roles: auth.user.roles,
       viewerName: auth.user.name,
       data: {
         meetings: rows,
@@ -68,6 +70,7 @@ export async function GET(request: Request) {
     return jsonOk({
       section,
       role: auth.user.role,
+      roles: auth.user.roles,
       viewerName: auth.user.name,
       data: {
         skills: mine,
@@ -85,6 +88,7 @@ export async function GET(request: Request) {
     return jsonOk({
       section,
       role: auth.user.role,
+      roles: auth.user.roles,
       viewerName: auth.user.name,
       data: {
         active,

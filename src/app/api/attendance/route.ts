@@ -1,4 +1,4 @@
-import { isAdminRole } from "@/lib/roles";
+import { isAdminRole, userCan } from "@/lib/roles";
 import {
   attendanceRequests,
   clockAction,
@@ -8,7 +8,8 @@ import {
   getClockSession,
   submitAttendanceRequest,
 } from "@/lib/data";
-import { jsonError, jsonOk, requireUser, simulateLatency } from "@/lib/api";
+import { jsonError, jsonOk, requireUser, requireWritableUser, simulateLatency } from "@/lib/api";
+import { rebuildPayslips } from "@/lib/payroll";
 import { canAccessEmployee } from "@/lib/tenant";
 import { asOfDate, monthLabel, weekContaining } from "@/lib/clock";
 import type { AttendanceRequest, AuthUser } from "@/lib/types";
@@ -16,7 +17,7 @@ import type { AttendanceRequest, AuthUser } from "@/lib/types";
 function requestsFor(user: AuthUser) {
   return attendanceRequests.filter((item) => {
     if (!canAccessEmployee(user, item.employeeId)) return false;
-    if (isAdminRole(user.role)) return true;
+    if (isAdminRole(user.role, user.roles)) return true;
     if (item.employeeId === user.employeeId) return true;
     return findEmployee(item.employeeId)?.managerId === user.employeeId;
   });
@@ -53,7 +54,15 @@ function attendancePayload(user: AuthUser, employeeId = user.employeeId) {
         presentDays: summary.presentDays,
         lateDays: summary.lateDays,
       },
-      canApprove: isAdminRole(user.role) || Boolean(findEmployee(user.employeeId)),
+      canApprove:
+        userCan(user, "attendance", "approve") ||
+        isAdminRole(user.role, user.roles) ||
+        attendanceRequests.some(
+          (item) =>
+            item.employeeId !== user.employeeId &&
+            findEmployee(item.employeeId)?.managerId === user.employeeId,
+        ),
+      viewerEmployeeId: user.employeeId,
     },
   };
 }
@@ -70,7 +79,7 @@ export async function GET(request: Request) {
   }
   if (
     employeeId !== auth.user.employeeId &&
-    !isAdminRole(auth.user.role) &&
+    !isAdminRole(auth.user.role, auth.user.roles) &&
     findEmployee(employeeId)?.managerId !== auth.user.employeeId
   ) {
     return jsonError(403, "FORBIDDEN", "You can only view your own attendance.");
@@ -81,7 +90,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   await simulateLatency(40);
-  const auth = await requireUser();
+  const auth = await requireWritableUser();
   if (auth.error) return auth.error;
 
   const body = (await request.json().catch(() => null)) as {
@@ -120,6 +129,7 @@ export async function POST(request: Request) {
             ? "onduty"
             : "clock_in",
     );
+    rebuildPayslips();
     return jsonOk({
       ...attendancePayload(auth.user),
       message:
@@ -142,7 +152,7 @@ export async function POST(request: Request) {
 
 export async function PATCH(request: Request) {
   await simulateLatency(40);
-  const auth = await requireUser();
+  const auth = await requireWritableUser();
   if (auth.error) return auth.error;
 
   const body = (await request.json().catch(() => null)) as {
@@ -162,6 +172,7 @@ export async function PATCH(request: Request) {
       actor: auth.user,
       comment: body.comment,
     });
+    rebuildPayslips();
     return jsonOk({
       ...attendancePayload(auth.user),
       request: updated,

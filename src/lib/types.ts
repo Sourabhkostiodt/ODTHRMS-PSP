@@ -214,6 +214,8 @@ export type Holiday = {
   name: string;
   type: "national" | "regional" | "optional";
   location: string;
+  /** Omitted on the shared calendar. Set when a company adds its own day. */
+  companyId?: string;
 };
 
 export type PayslipComponent = {

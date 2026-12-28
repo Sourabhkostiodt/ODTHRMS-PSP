@@ -1,5 +1,5 @@
 import { DEFAULT_COMPANY_ID } from "@/lib/companies";
-import { employees, presentEmployee } from "@/lib/data";
+import { employees, presentEmployee, syncLeaveStatuses } from "@/lib/data";
 import { jsonError, jsonOk, requireUser, simulateLatency } from "@/lib/api";
 import {
   canSeeMyTeam,
@@ -12,6 +12,7 @@ export async function GET(request: Request) {
   await simulateLatency();
   const auth = await requireUser();
   if (auth.error) return auth.error;
+  syncLeaveStatuses();
 
   const roleIds = roleIdsOf(auth.user);
   if (!canSeePeoplesDirectory(roleIds) && !canSeeMyTeam(roleIds)) {

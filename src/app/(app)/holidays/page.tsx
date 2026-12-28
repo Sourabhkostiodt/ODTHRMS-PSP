@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import {
   CalendarDays,
   CalendarRange,
@@ -13,6 +13,9 @@ import { FeatureHero } from "@/components/feature-hero";
 import { PageHeader } from "@/components/page-header";
 import { ErrorState, LoadingState } from "@/components/states";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { apiFetch, ApiRequestError } from "@/lib/client-api";
 import { asOfDate } from "@/lib/clock";
 import { cn, formatDate } from "@/lib/utils";
@@ -40,21 +43,51 @@ function holidayAccent(name: string) {
 
 export default function HolidaysPage() {
   const [holidays, setHolidays] = useState<Holiday[]>([]);
+  const [canManage, setCanManage] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [form, setForm] = useState({
+    date: asOfDate(),
+    name: "",
+    type: "optional" as Holiday["type"],
+    location: "All locations",
+  });
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await apiFetch<{ data: Holiday[] }>("/api/holidays");
+      const response = await apiFetch<{ data: Holiday[]; meta?: { canManage?: boolean } }>("/api/holidays");
       setHolidays(response.data);
+      setCanManage(Boolean(response.meta?.canManage));
     } catch (err) {
       setError(err instanceof ApiRequestError ? err.message : "Failed to load holidays.");
     } finally {
       setLoading(false);
     }
   }, []);
+
+  async function addHoliday(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setNotice(null);
+    setError(null);
+    try {
+      const response = await apiFetch<{ data: Holiday[]; message?: string }>("/api/holidays", {
+        method: "POST",
+        body: JSON.stringify(form),
+      });
+      setHolidays(response.data);
+      setForm((current) => ({ ...current, name: "" }));
+      setNotice(response.message ?? "Holiday added.");
+    } catch (err) {
+      setError(err instanceof ApiRequestError ? err.message : "Could not add the holiday.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   useEffect(() => {
     void load();
@@ -85,7 +118,7 @@ export default function HolidaysPage() {
       <PageHeader
         eyebrow="Leave"
         title="Holiday calendar"
-        description={`${upcoming} holidays still ahead. Optional days can be swapped against a restricted holiday.`}
+        description={`${upcoming} holidays still ahead on the company calendar.`}
         breadcrumbs={[
           { label: "Home", href: "/dashboard" },
           { label: "Leave", href: "/leave" },
@@ -94,10 +127,74 @@ export default function HolidaysPage() {
       />
 
       {loading ? <LoadingState label="Loading holidays…" /> : null}
-      {!loading && error ? <ErrorState message={error} onRetry={load} /> : null}
+      {!loading && error && holidays.length === 0 ? <ErrorState message={error} onRetry={load} /> : null}
+      {!loading && error && holidays.length > 0 ? (
+        <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-100">
+          {error}
+        </p>
+      ) : null}
 
-      {!loading && !error ? (
+      {!loading && holidays.length >= 0 && !(error && holidays.length === 0) ? (
         <>
+          {notice ? (
+            <p className="rounded-xl border border-orange-700/20 bg-orange-50 px-3 py-2 text-sm text-orange-900 dark:border-orange-400/20 dark:bg-orange-950/40 dark:text-orange-100">
+              {notice}
+            </p>
+          ) : null}
+          {canManage ? (
+            <form
+              onSubmit={(event) => void addHoliday(event)}
+              className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-soft dark:border-slate-800 dark:bg-slate-900 md:grid-cols-4"
+            >
+              <div className="space-y-1.5">
+                <Label htmlFor="holiday-date">Date</Label>
+                <Input
+                  id="holiday-date"
+                  type="date"
+                  value={form.date}
+                  onChange={(event) => setForm((current) => ({ ...current, date: event.target.value }))}
+                  required
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="holiday-name">Name</Label>
+                <Input
+                  id="holiday-name"
+                  value={form.name}
+                  onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
+                  required
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="holiday-type">Type</Label>
+                <select
+                  id="holiday-type"
+                  className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                  value={form.type}
+                  onChange={(event) =>
+                    setForm((current) => ({ ...current, type: event.target.value as Holiday["type"] }))
+                  }
+                >
+                  <option value="national">National</option>
+                  <option value="regional">Regional</option>
+                  <option value="optional">Optional</option>
+                </select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="holiday-location">Location</Label>
+                <Input
+                  id="holiday-location"
+                  value={form.location}
+                  onChange={(event) => setForm((current) => ({ ...current, location: event.target.value }))}
+                />
+              </div>
+              <div className="md:col-span-4">
+                <Button type="submit" disabled={busy}>
+                  {busy ? "Saving…" : "Add holiday"}
+                </Button>
+              </div>
+            </form>
+          ) : null}
           <FeatureHero
             variant="holidays"
             badge="Year planner"

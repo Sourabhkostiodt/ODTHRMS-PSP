@@ -30,6 +30,14 @@ Salary setup with maker–checker verification, pay runs and NACHA ACH bank file
 
 Attendance, leave, the team calendar, and payroll follow the real current date in Asia/Kolkata. The open month is calculated from today; earlier payslips, documents, finance records, leave, and attendance requests stay on file.
 
+## Application guide
+
+Open [http://localhost:3847/docs](http://localhost:3847/docs) while the app is running, or open [docs/hrms-guide.html](docs/hrms-guide.html). The guide covers flow diagrams, UI and API hierarchy, which role can open which page, module permissions, and every API payload and response. After a role, page, or route change, rebuild it:
+
+```bash
+npm run docs
+```
+
 ## Main API routes
 
 All JSON under `/api/...`. Authenticated routes require a verified Supabase Auth session and a linked active HRMS account.

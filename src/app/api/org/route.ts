@@ -1,4 +1,5 @@
 import { addEmployee, assignManager, findEmployee } from "@/lib/data";
+import { openJoinerOnboarding } from "@/lib/modules";
 import { jsonError, jsonOk, requireUser, simulateLatency } from "@/lib/api";
 import { viewerCompanyId } from "@/lib/tenant";
 import { addDenied, buildOrgForest, moveDenied, presentOrg } from "@/lib/people";
@@ -109,6 +110,7 @@ export async function POST(request: Request) {
     location: body?.location,
     companyId: viewerCompanyId(auth.user),
   });
+  openJoinerOnboarding(employee);
 
   return jsonOk({
     ...chartFor(auth.user),

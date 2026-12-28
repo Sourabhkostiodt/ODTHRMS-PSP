@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Modal } from "@/components/ui/modal";
-import { apiFetch, ApiRequestError } from "@/lib/client-api";
+import { apiFetch, ApiRequestError, refreshNotifications } from "@/lib/client-api";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import type { SalaryRevision, SalaryRow } from "@/lib/salary-structures";
 
@@ -113,6 +113,7 @@ export function SalarySetupPanel() {
       });
       setData(next);
       if (next.message) setNotice(next.message);
+      refreshNotifications();
       return true;
     } catch (err) {
       setError(err instanceof ApiRequestError ? err.message : "That action failed. Try again.");

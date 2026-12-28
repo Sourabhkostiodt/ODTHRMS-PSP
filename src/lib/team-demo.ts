@@ -127,7 +127,7 @@ function asOfForMonth(month: string) {
 }
 
 function markFromDay(day: AttendanceDay | undefined): DayMark {
-  if (!day) return "present";
+  if (!day) return "absent";
   if (day.status === "weekend") return "weekend";
   if (day.status === "holiday") return "holiday";
   if (day.status === "leave") return "paid_leave";
@@ -170,16 +170,8 @@ function toPeer(person: (typeof employees)[number]): TeamDemoPerson {
   };
 }
 
-/** Roster for one company. Orange Star keeps its curated demo roster; others come from their employees. */
+/** Roster for one company, always from the live employee directory. */
 function rosterFor(companyId: string): { peers: TeamDemoPerson[]; order: string[] } {
-  if (companyId === DEFAULT_COMPANY_ID) {
-    // Curated roster plus anyone added later (new users, org chart additions).
-    const known = new Set(TEAM_PEERS.map((person) => person.id));
-    const added = employees
-      .filter((person) => (person.companyId || DEFAULT_COMPANY_ID) === companyId && !known.has(person.id))
-      .map((person) => toPeer(person));
-    return { peers: [...TEAM_PEERS, ...added], order: TEAM_CALENDAR_ORDER };
-  }
   const peers = employees
     .filter((person) => (person.companyId || DEFAULT_COMPANY_ID) === companyId)
     .map((person) => toPeer(person))
@@ -187,14 +179,19 @@ function rosterFor(companyId: string): { peers: TeamDemoPerson[]; order: string[
   return { peers, order: peers.slice(0, 12).map((person) => person.id) };
 }
 
-export function buildTeamRows(monthInput?: string | null, companyId: string = DEFAULT_COMPANY_ID) {
+export function buildTeamRows(
+  monthInput?: string | null,
+  companyId: string = DEFAULT_COMPANY_ID,
+  employeeIds?: string[],
+) {
   const month = normalizeTeamMonth(monthInput);
   const days = teamMonthDays(month);
   const asOf = asOfForMonth(month);
 
   const roster = rosterFor(companyId);
-  const peerPeople = roster.peers;
-  const calendarOrder = roster.order;
+  const allowed = employeeIds ? new Set(employeeIds) : null;
+  const peerPeople = allowed ? roster.peers.filter((person) => allowed.has(person.id)) : roster.peers;
+  const calendarOrder = (allowed ? roster.order.filter((id) => allowed.has(id)) : roster.order).slice(0, 12);
 
   const rows = peerPeople.map((person) => {
     const summary = getAttendance(person.id, month);
@@ -202,7 +199,12 @@ export function buildTeamRows(monthInput?: string | null, companyId: string = DE
     const cells = days.map((date) => {
       const day = byDate.get(date);
       let mark = markFor(day);
-      if (date === asOf && date === asOfDate() && mark === "present" && !day?.checkIn) {
+      if (
+        date === asOf &&
+        date === asOfDate() &&
+        !day?.checkIn &&
+        (mark === "present" || mark === "absent")
+      ) {
         mark = "not_in_yet";
       }
       if (person.status === "on_leave" && date === asOf && mark === "present") mark = "paid_leave";

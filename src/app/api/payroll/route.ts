@@ -7,6 +7,7 @@ import {
   latestPayMonth,
   payrollTotals,
   payslips,
+  rebuildPayslips,
 } from "@/lib/payroll";
 import { monthLabel } from "@/lib/clock";
 import { canAccessEmployee, companyProfileFor, isPlatformViewer, viewerCompanyId } from "@/lib/tenant";
@@ -15,11 +16,12 @@ export async function GET(request: Request) {
   await simulateLatency();
   const auth = await requireUser();
   if (auth.error) return auth.error;
+  rebuildPayslips();
 
   const { searchParams } = new URL(request.url);
   const scope = searchParams.get("scope") ?? "mine";
   const employeeId = searchParams.get("employeeId");
-  const canSeeAll = isAdminRole(auth.user.role);
+  const canSeeAll = isAdminRole(auth.user.role, auth.user.roles);
 
   let rows = payslips;
   if (!canSeeAll || scope === "mine") {

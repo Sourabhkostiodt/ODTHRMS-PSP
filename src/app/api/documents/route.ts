@@ -31,7 +31,7 @@ export async function GET(request: Request) {
   if (category && category !== "all") {
     rows = rows.filter((doc) => doc.category === category);
   }
-  if (employeeId && isAdminRole(auth.user.role)) {
+  if (employeeId && isAdminRole(auth.user.role, auth.user.roles)) {
     rows = rows.filter((doc) => doc.employeeId === employeeId);
   }
   if (q) {
@@ -56,9 +56,9 @@ export async function GET(request: Request) {
   return jsonOk({
     role: auth.user.role,
     viewerName: auth.user.name,
-    canManageAll: isAdminRole(auth.user.role),
+    canManageAll: isAdminRole(auth.user.role, auth.user.roles),
     categories: documentCategories,
-    employees: isAdminRole(auth.user.role) ? employeeOptionsForUpload(auth.user) : [],
+    employees: isAdminRole(auth.user.role, auth.user.roles) ? employeeOptionsForUpload(auth.user) : [],
     stats: documentStats(allForStats),
     data: rows.map(summarizeDocument),
   });
@@ -86,7 +86,7 @@ export async function POST(request: Request) {
     });
     return jsonOk({
       message:
-        isAdminRole(auth.user.role)
+        isAdminRole(auth.user.role, auth.user.roles)
           ? "Document saved to the employee file."
           : "Document uploaded. HR will review it.",
       data: row,

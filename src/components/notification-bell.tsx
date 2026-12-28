@@ -19,7 +19,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { apiFetch, ApiRequestError } from "@/lib/client-api";
+import { apiFetch, ApiRequestError, NOTIFICATIONS_REFRESH_EVENT } from "@/lib/client-api";
 import {
   notificationKindLabel,
   type AppNotification,
@@ -91,8 +91,22 @@ export function NotificationBell() {
     void load();
     const timer = window.setInterval(() => {
       void load();
-    }, 45_000);
-    return () => window.clearInterval(timer);
+    }, 12_000);
+    const onRefresh = () => {
+      void load();
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void load();
+    };
+    window.addEventListener(NOTIFICATIONS_REFRESH_EVENT, onRefresh);
+    window.addEventListener("focus", onRefresh);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener(NOTIFICATIONS_REFRESH_EVENT, onRefresh);
+      window.removeEventListener("focus", onRefresh);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [load]);
 
   useEffect(() => {
