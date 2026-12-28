@@ -20,7 +20,7 @@ npm start
 
 ## Authentication
 
-Authentication uses Supabase Auth. An HR administrator must first create and assign an HRMS account; the account owner then activates it with their company email and confirms the email address. In demo mode, the login page also lists demo users; click one, or sign in with any demo email and the password `password`. Demo mode is on during `npm run dev` and in any production build that has neither Supabase Auth nor `DATABASE_URL` configured. Set `DISABLE_DEMO_LOGIN=true` to turn it off.
+Authentication uses Supabase Auth. An HR administrator must first create and assign an HRMS account; the account owner then activates it with their company email and confirms the email address. In demo mode, the login page also lists demo users; click one, or sign in with any demo email and the password `password`. Demo mode is on during `npm run dev` and in any production build without Supabase Auth configured. Set `DISABLE_DEMO_LOGIN=true` to turn it off.
 
 ## Payroll
 
@@ -67,4 +67,4 @@ Error shape:
 
 ## Vercel deployment
 
-Without Supabase variables, Vercel runs in demo mode with temporary SQLite storage, and changes reset when the server restarts. For persistent data and real sign-in, configure the Supabase variables from [.env.example](.env.example) in Vercel and redeploy. Review [supabase/README.md](supabase/README.md) for the account-linking migration and remaining persistence limitations before using real HR/payroll records.
+Set `DATABASE_URL` in Vercel to store app data in Supabase Postgres. Without it, Vercel uses temporary SQLite storage, and changes reset when the server restarts. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from [.env.example](.env.example) to switch sign-in to Supabase Auth, then redeploy. Review [supabase/README.md](supabase/README.md) for the account-linking migration and remaining persistence limitations before using real HR/payroll records.

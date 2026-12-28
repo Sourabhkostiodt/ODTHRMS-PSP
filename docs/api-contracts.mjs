@@ -9,7 +9,7 @@ export const API_GROUPS = [
         method: "POST",
         path: "/api/auth/login",
         auth: "Public",
-        summary: "Sign in. Demo accounts work in next dev and in deployments without Supabase.",
+        summary: "Sign in. Demo accounts work in next dev and in deployments without Supabase Auth.",
         request: { email: "saji.temre@orangedatatech.com", password: "password" },
         response: {
           user: { id: "user-…", email: "…", role: "company_admin", roles: ["company_admin"], companyId: "co-odt", employeeId: "emp-020" },

@@ -1,6 +1,6 @@
 import { jsonError, jsonOk, simulateLatency } from "@/lib/api";
-import { query } from "@/lib/postgres";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseServerClient, isSupabaseAuthConfigured } from "@/lib/supabase/server";
+import { findManagedAccount } from "@/lib/users";
 
 export async function POST(request: Request) {
   await simulateLatency(80);
@@ -23,12 +23,12 @@ export async function POST(request: Request) {
     return jsonError(400, "WEAK_PASSWORD", "Use a password with at least 12 characters.");
   }
 
+  if (!isSupabaseAuthConfigured()) {
+    return jsonError(503, "AUTH_UNAVAILABLE", "Supabase Auth is not configured or available.");
+  }
+
   try {
-    const account = await query<{ id: string }>(
-      "select id from public.user_accounts where lower(email) = $1 and is_active limit 1",
-      [email],
-    );
-    if (!account.rowCount) {
+    if (!findManagedAccount(email)) {
       return jsonError(403, "HRMS_ACCOUNT_NOT_FOUND", "Ask your HR administrator to create your HRMS account first.");
     }
 

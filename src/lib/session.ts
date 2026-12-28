@@ -8,8 +8,8 @@ import type { AuthUser } from "@/lib/types";
 /**
  * Demo login (the original "pick a user, password = password" flow).
  *
- * Active in `next dev`, and in production builds that have neither Supabase Auth
- * nor DATABASE_URL configured. Set DISABLE_DEMO_LOGIN=true to turn it off.
+ * Active in `next dev`, and in production builds without Supabase Auth configured.
+ * Set DISABLE_DEMO_LOGIN=true to turn it off.
  */
 export const DEMO_COOKIE = "hrms_demo_session";
 export const DEMO_PASSWORD = "password";
@@ -17,7 +17,7 @@ export const DEMO_PASSWORD = "password";
 export function isDemoLoginEnabled() {
   if (process.env.DISABLE_DEMO_LOGIN === "true") return false;
   if (process.env.NODE_ENV === "development") return true;
-  return !process.env.DATABASE_URL && !isSupabaseAuthConfigured();
+  return !isSupabaseAuthConfigured();
 }
 
 export function resolveDemoLogin(email: string, password: string): AuthUser | null {

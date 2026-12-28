@@ -4,7 +4,7 @@ Every company is its own tenant. **Roles decide what a person may do; the compan
 
 ## Demo companies and logins
 
-Demo mode: `next dev`, or any deployment without Supabase configured. Password for every demo login is shown on the login page (`password`). Pick the company with `?company=<slug>` on the login URL, or use the quick-pick list.
+Demo mode: `next dev`, or any deployment without Supabase Auth configured. Password for every demo login is shown on the login page (`password`). Pick the company with `?company=<slug>` on the login URL, or use the quick-pick list.
 
 | Company | Slug | Domain |
 | --- | --- | --- |

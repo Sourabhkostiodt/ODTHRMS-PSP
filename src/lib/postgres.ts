@@ -2,6 +2,21 @@ import { Pool, type PoolClient, type QueryResult, type QueryResultRow } from "pg
 
 let pool: Pool | null = null;
 
+function connectionOptions(raw: string) {
+  try {
+    const url = new URL(raw);
+    const sslMode = url.searchParams.get("sslmode");
+    const local = ["localhost", "127.0.0.1", "::1"].includes(url.hostname);
+    if (sslMode === "disable" || (local && !sslMode)) return { connectionString: raw };
+    // Supabase's pooler certificate is not in Node's default trust store, and pg
+    // treats sslmode=require as full verification.
+    url.searchParams.delete("sslmode");
+    return { connectionString: url.toString(), ssl: { rejectUnauthorized: false } };
+  } catch {
+    return { connectionString: raw };
+  }
+}
+
 function getPool() {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) {
@@ -10,7 +25,7 @@ function getPool() {
 
   if (!pool) {
     pool = new Pool({
-      connectionString,
+      ...connectionOptions(connectionString.trim()),
       max: Number(process.env.DB_POOL_MAX ?? 1),
       idleTimeoutMillis: 10_000,
       connectionTimeoutMillis: 10_000,
