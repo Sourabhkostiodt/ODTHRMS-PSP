@@ -22,6 +22,9 @@ export async function POST(request: Request) {
 
   // Demo accounts (password "password") while demo login is enabled.
   const demoUser = resolveDemoLogin(email, password);
+  if (demoUser && (await import("@/lib/data")).findEmployee(demoUser.employeeId)?.status === "exited") {
+    return jsonError(403, "ACCOUNT_EXITED", "This person has left the company and cannot sign in.");
+  }
   if (demoUser) {
     const response = await jsonOk({
       user: demoUser,
@@ -44,6 +47,10 @@ export async function POST(request: Request) {
     }
 
     const user = await getAuthenticatedHrmsUser();
+    if (user && (await import("@/lib/data")).findEmployee(user.employeeId)?.status === "exited") {
+      await supabase.auth.signOut();
+      return jsonError(403, "ACCOUNT_EXITED", "This person has left the company and cannot sign in.");
+    }
     if (!user) {
       await supabase.auth.signOut();
       return jsonError(

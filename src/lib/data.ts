@@ -657,6 +657,15 @@ export function addEmployee(input: {
   return employee;
 }
 
+/** Salary written when an accepted offer becomes an employee. */
+export function applyMonthlyPay(employee: Employee, monthlyGross: number, monthlyTds: number) {
+  const gross = Math.max(0, Math.round(monthlyGross));
+  const basic = Math.round(gross * 0.5);
+  const hra = Math.round(gross * 0.3);
+  const special = Math.max(0, gross - basic - hra);
+  employee.compensation = pay(basic, hra, special, Math.max(0, Math.round(monthlyTds)));
+}
+
 /**
  * Create the employee record behind a new login so the person appears in the
  * company's employee list. Personal and payroll details start as "Pending" and
@@ -1628,6 +1637,9 @@ function leaveBalanceLabel(type: LeaveType) {
   if (type === "casual") return "Casual leave";
   if (type === "sick") return "Sick leave";
   if (type === "earned") return "Earned leave";
+  if (type === "maternity") return "Maternity leave";
+  if (type === "paternity") return "Paternity leave";
+  if (type === "comp_off") return "Comp off";
   return null;
 }
 
@@ -1656,6 +1668,7 @@ export function syncLeaveStatuses() {
         request.from <= today &&
         request.to >= today,
     );
+    if (employee.status === "exited") continue;
     if (covering) employee.status = "on_leave";
     else if (employee.status === "on_leave") employee.status = "active";
   }
@@ -1684,32 +1697,41 @@ export function getClockSession(employeeId: string): ClockSession {
   return session;
 }
 
-export function clockAction(
+export async function clockAction(
   employeeId: string,
   action: "clock_in" | "clock_out" | "wfh" | "onduty",
+  evidence?: { latitude?: number; longitude?: number; selfie?: string; device?: boolean },
 ) {
+  const { assertClockEvidence, recordOvertime, shiftFor } = await import("@/lib/workplace");
   const employee = findEmployee(employeeId);
   if (!employee) throw new Error("Employee not found.");
+  if (employee.status === "exited") throw new Error("This person has exited and cannot clock in.");
   const session = { ...getClockSession(employeeId), date: asOfDate() };
+  if (action === "clock_in") session.mode = "office";
   if (action === "wfh") session.mode = "wfh";
   if (action === "onduty") session.mode = "onduty";
-  if (action === "clock_in") {
+  const startingPunch = action === "clock_in" || ((action === "wfh" || action === "onduty") && (!session.checkIn || session.checkOut));
+  if (startingPunch) {
     if (session.checkIn && !session.checkOut) throw new Error("You are already clocked in.");
+    if (!evidence?.device) assertClockEvidence(employeeId, "clock_in", { ...evidence, mode: session.mode });
     session.checkIn = nowClock();
     session.checkOut = null;
   }
   if (action === "clock_out") {
     if (!session.checkIn || session.checkOut) throw new Error("Clock in before you clock out.");
+    if (!evidence?.device) assertClockEvidence(employeeId, "clock_out", { ...evidence, mode: session.mode });
     session.checkOut = nowClock();
+    recordOvertime(employeeId, session.checkIn, session.checkOut);
   }
   clockSessions.set(employeeId, session);
 
   if (session.checkIn) {
+    const shift = shiftFor(employeeId);
     const lateMinutes = Math.max(
       0,
       Number(session.checkIn.slice(0, 2)) * 60 +
         Number(session.checkIn.slice(3, 5)) -
-        (9 * 60 + 30),
+        (Number(shift.start.slice(0, 2)) * 60 + Number(shift.start.slice(3, 5))),
     );
     patchAttendanceDay(employeeId, asOfDate(), {
       status: "present",
@@ -1723,7 +1745,7 @@ export function clockAction(
           ? "Work from home · 09:30–18:30 IST"
           : session.mode === "onduty"
             ? "On duty · 09:30–18:30 IST"
-            : employee.shift,
+            : `${shift.name} · ${shift.start}–${shift.end} IST`,
     });
   }
 
@@ -1739,8 +1761,14 @@ export function applyLeave(input: {
 }) {
   const employee = findEmployee(input.employeeId);
   if (!employee) throw new Error("Employee not found.");
-  if (!["casual", "sick", "earned", "unpaid"].includes(input.type)) {
+  if (!["casual", "sick", "earned", "unpaid", "maternity", "paternity", "comp_off"].includes(input.type)) {
     throw new Error("Pick a valid leave type.");
+  }
+  if (input.type === "maternity" && employee.gender !== "Female") {
+    throw new Error("Maternity leave is available for women.");
+  }
+  if (input.type === "paternity" && employee.gender !== "Male") {
+    throw new Error("Paternity leave is available for men.");
   }
   const from = input.from.trim();
   const to = input.to.trim() || from;

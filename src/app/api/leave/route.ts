@@ -14,9 +14,11 @@ import {
 import { jsonError, jsonOk, requireUser, requireWritableUser, simulateLatency } from "@/lib/api";
 import { rebuildPayslips } from "@/lib/payroll";
 import { canApplyLeave, roleIdsOf } from "@/lib/permissions/engine";
+import { ensureWorkplaceSeed } from "@/lib/workplace";
 import type { AuthUser, LeaveType } from "@/lib/types";
 
 function payloadFor(user: AuthUser) {
+  ensureWorkplaceSeed();
   syncLeaveStatuses();
   const visible = leaveRequests
     .filter((item) => canSeeLeaveRequest(user, item.employeeId))

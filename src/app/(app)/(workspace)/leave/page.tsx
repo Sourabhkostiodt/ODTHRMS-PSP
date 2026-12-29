@@ -235,6 +235,9 @@ function LeaveContent() {
               <option value="sick">Sick leave</option>
               <option value="earned">Earned leave</option>
               <option value="unpaid">Unpaid leave</option>
+              <option value="maternity">Maternity leave</option>
+              <option value="paternity">Paternity leave</option>
+              <option value="comp_off">Comp off</option>
             </select>
           </div>
           <div className="space-y-1.5">

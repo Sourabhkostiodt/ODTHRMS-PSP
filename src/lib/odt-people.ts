@@ -9,7 +9,7 @@ export type OdtPerson = {
   designation: string;
   department: string;
   location: string;
-  status: "active" | "on_leave" | "probation";
+  status: "active" | "on_leave" | "probation" | "exited";
   managerId: string | null;
   grade: string;
   workMode: "Office" | "Hybrid" | "Remote";

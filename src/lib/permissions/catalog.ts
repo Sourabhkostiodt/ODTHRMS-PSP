@@ -263,6 +263,7 @@ export const SIDEBAR_EXTRAS: {
   { id: "documents", label: "Documents", href: "/documents", module: "workspace", match: ["/documents"] },
   { id: "finance-self", label: "My Finances", href: "/finance", module: "workspace", match: ["/finance"] },
   { id: "holidays", label: "Holidays", href: "/holidays", module: "leave", match: ["/holidays"] },
+  { id: "workplace-plus", label: "Workplace", href: "/workplace", module: "workspace", match: ["/workplace"] },
 ];
 
 export const SYSTEM_ROLES: RoleDefinition[] = [
@@ -639,6 +640,7 @@ export const CUSTOM_ROLE_TEMPLATES: RoleDefinition[] = [
     rank: 58,
     modules: {
       dashboard: viewOnly("location"),
+      workspace: ops("own"),
       people: ops("location"),
       onboarding: ops("location"),
       attendance: ops("location"),

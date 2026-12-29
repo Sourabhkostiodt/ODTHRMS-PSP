@@ -48,6 +48,8 @@ type Job = {
   department: string;
   openings: number;
   status: "open" | "closed";
+  published: boolean;
+  board: string;
 };
 
 type Candidate = {
@@ -57,6 +59,10 @@ type Candidate = {
   name: string;
   email: string;
   stage: "applied" | "screening" | "interview" | "offer" | "joined" | "rejected";
+  resume: string;
+  skills: string;
+  score: number | null;
+  scoreNote: string;
 };
 
 type Expense = {
@@ -383,6 +389,8 @@ function seedCompany(companyId: string, joinerId: string, buddyId: string, emplo
     department: joiner.department || "Engineering",
     openings: 2,
     status: "open",
+    published: true,
+    board: "Career page",
   });
   store.candidates.push(
     {
@@ -392,6 +400,10 @@ function seedCompany(companyId: string, joinerId: string, buddyId: string, emplo
       name: "Riya Sharma",
       email: `riya.sharma@${companyId}.demo`,
       stage: "interview",
+      resume: "",
+      skills: "",
+      score: null,
+      scoreNote: "",
     },
     {
       id: nextId("cand"),
@@ -400,6 +412,10 @@ function seedCompany(companyId: string, joinerId: string, buddyId: string, emplo
       name: "Aman Verma",
       email: `aman.verma@${companyId}.demo`,
       stage: "offer",
+      resume: "",
+      skills: "",
+      score: null,
+      scoreNote: "",
     },
   );
 
@@ -540,6 +556,78 @@ export function ensureModuleSeed() {
     if (buddy) row.buddyName = personName(buddy);
   }
   ensureAssetInventory();
+  for (const job of store.jobs) {
+    job.published = job.published ?? false;
+    job.board = job.board ?? "";
+  }
+  for (const candidate of store.candidates) {
+    candidate.resume = candidate.resume ?? "";
+    candidate.skills = candidate.skills ?? "";
+    candidate.score = candidate.score ?? null;
+    candidate.scoreNote = candidate.scoreNote ?? "";
+  }
+}
+
+export function publishedJobs(companyId: string) {
+  ensureModuleSeed();
+  return store.jobs
+    .filter((row) => row.companyId === companyId && row.status === "open" && row.published)
+    .map((row) => ({ id: row.id, title: row.title, department: row.department, openings: row.openings, board: row.board }));
+}
+
+export function applyFromCareerPage(input: { jobId: string; name: string; email: string; resume: string }) {
+  ensureModuleSeed();
+  const job = store.jobs.find((item) => item.id === input.jobId && item.status === "open" && item.published);
+  const name = input.name.trim();
+  const email = input.email.trim().toLowerCase();
+  if (!job) throw new Error("That job is not open on the career page.");
+  if (name.length < 2) throw new Error("Enter the candidate name.");
+  if (!email.includes("@")) throw new Error("Enter a valid email.");
+  if (store.candidates.some((row) => row.jobId === job.id && row.email.toLowerCase() === email && row.stage !== "rejected")) {
+    throw new Error("This email already applied for the job.");
+  }
+  const resume = input.resume.trim();
+  const skills = ["react", "node", "python", "java", "sql", "testing"].filter((skill) => resume.toLowerCase().includes(skill));
+  store.candidates.unshift({
+    id: nextId("cand"),
+    companyId: job.companyId,
+    jobId: job.id,
+    name,
+    email,
+    stage: resume.length >= 10 ? "screening" : "applied",
+    resume: resume.slice(0, 4000),
+    skills: skills.join(", "),
+    score: null,
+    scoreNote: "",
+  });
+}
+
+export function offerCandidates(companyId: string) {
+  ensureModuleSeed();
+  return store.candidates
+    .filter((row) => row.companyId === companyId && (row.stage === "interview" || row.stage === "offer"))
+    .map((row) => {
+      const job = store.jobs.find((item) => item.id === row.jobId);
+      return {
+        id: row.id,
+        name: row.name,
+        email: row.email,
+        jobTitle: job?.title ?? "New hire",
+        department: job?.department ?? "General",
+        stage: row.stage,
+      };
+    });
+}
+
+export function findOfferCandidate(candidateId: string, companyId: string) {
+  ensureModuleSeed();
+  return offerCandidates(companyId).find((row) => row.id === candidateId) ?? null;
+}
+
+export function markCandidateStage(candidateId: string, companyId: string, stage: Candidate["stage"]) {
+  ensureModuleSeed();
+  const row = store.candidates.find((item) => item.id === candidateId && item.companyId === companyId);
+  if (row) row.stage = stage;
 }
 
 export function openJoinerOnboarding(employee: Employee) {
@@ -882,6 +970,8 @@ export function runModuleAction(user: AuthUser, moduleId: WorkModule, body: Reco
       department: text(body.department) || "General",
       openings: Math.max(1, Number(body.openings) || 1),
       status: "open",
+      published: false,
+      board: "",
     });
     recordAudit(user, "recruitment.job", `Opened ${title}.`);
   } else if (moduleId === "recruitment" && action === "add_candidate") {
@@ -897,6 +987,10 @@ export function runModuleAction(user: AuthUser, moduleId: WorkModule, body: Reco
       name,
       email: text(body.email),
       stage: "applied",
+      resume: "",
+      skills: "",
+      score: null,
+      scoreNote: "",
     });
     recordAudit(user, "recruitment.candidate", `${name} applied for ${job.title}.`);
   } else if (moduleId === "recruitment" && action === "move_candidate") {
@@ -914,6 +1008,36 @@ export function runModuleAction(user: AuthUser, moduleId: WorkModule, body: Reco
     if (!job) throw new Error("Job not found.");
     job.status = "closed";
     recordAudit(user, "recruitment.close", `Closed ${job.title}.`);
+  } else if (moduleId === "recruitment" && action === "publish_job") {
+    requireAction(user, moduleId, "edit");
+    const job = store.jobs.find((item) => item.id === text(body.id) && item.companyId === companyId);
+    if (!job || job.status !== "open") throw new Error("Open job not found.");
+    job.published = true;
+    job.board = text(body.board) || "Career page";
+    recordAudit(user, "recruitment.publish", `Published ${job.title} on ${job.board}.`);
+  } else if (moduleId === "recruitment" && action === "parse_resume") {
+    requireAction(user, moduleId, "edit");
+    const row = store.candidates.find((item) => item.id === text(body.id) && item.companyId === companyId);
+    const resume = text(body.resume);
+    if (!row) throw new Error("Candidate not found.");
+    if (resume.length < 10) throw new Error("Paste the resume text.");
+    const email = resume.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i)?.[0];
+    const skills = ["react", "node", "python", "java", "sql", "testing"].filter((skill) => resume.toLowerCase().includes(skill));
+    row.resume = resume.slice(0, 4000);
+    if (email) row.email = email.toLowerCase();
+    row.skills = skills.join(", ");
+    if (row.stage === "applied") row.stage = "screening";
+    recordAudit(user, "recruitment.parse", `Parsed the resume for ${row.name}.`);
+  } else if (moduleId === "recruitment" && action === "score_candidate") {
+    requireAction(user, moduleId, "edit");
+    const row = store.candidates.find((item) => item.id === text(body.id) && item.companyId === companyId);
+    const score = Math.round(Number(body.score));
+    if (!row) throw new Error("Candidate not found.");
+    if (score < 1 || score > 5) throw new Error("Score must be from 1 to 5.");
+    row.score = score;
+    row.scoreNote = text(body.note);
+    if (row.stage === "screening" || row.stage === "applied") row.stage = "interview";
+    recordAudit(user, "recruitment.score", `${row.name} scored ${score}.`);
   } else if (moduleId === "expenses" && action === "submit") {
     requireAction(user, moduleId, "create");
     const amount = Number(body.amount);

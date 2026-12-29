@@ -9,6 +9,7 @@ const statusVariant = {
   active: "success",
   on_leave: "warning",
   probation: "secondary",
+  exited: "danger",
 } as const;
 
 export function EmployeeDossier({

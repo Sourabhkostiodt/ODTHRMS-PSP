@@ -38,6 +38,8 @@ type AttendancePayload = {
     stats: { avgHours: number; onTimeArrival: number; presentDays: number; lateDays: number };
     canApprove?: boolean;
     viewerEmployeeId?: string;
+    policy?: { requireSelfie: boolean; requireGeofence: boolean; radiusMeters: number };
+    evidence?: { action: string; date: string; distanceMeters: number | null; selfie: string | null }[];
   };
   message?: string;
 };
@@ -101,19 +103,53 @@ export default function AttendancePage() {
     [],
   );
 
+  async function capturePunch(needLocation: boolean, needSelfie: boolean) {
+    const punch: { latitude?: number; longitude?: number; selfie?: string } = {};
+    if (needLocation) {
+      const position = await new Promise<GeolocationPosition>((resolve, reject) => {
+        if (!navigator.geolocation) reject(new Error("This browser cannot share location."));
+        else navigator.geolocation.getCurrentPosition(resolve, () => reject(new Error("Allow location to clock in.")), { enableHighAccuracy: true, timeout: 8000 });
+      });
+      punch.latitude = position.coords.latitude;
+      punch.longitude = position.coords.longitude;
+    }
+    if (needSelfie) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+        const video = document.createElement("video");
+        video.srcObject = stream;
+        video.muted = true;
+        await video.play();
+        await new Promise((resolve) => window.setTimeout(resolve, 250));
+        const canvas = document.createElement("canvas");
+        canvas.width = 240;
+        canvas.height = 180;
+        canvas.getContext("2d")?.drawImage(video, 0, 0, 240, 180);
+        stream.getTracks().forEach((track) => track.stop());
+        punch.selfie = canvas.toDataURL("image/jpeg", 0.6);
+      } catch {
+        throw new Error("Allow the camera so a selfie can be taken.");
+      }
+    }
+    return punch;
+  }
+
   async function runAction(action: "clock_in" | "clock_out" | "wfh" | "onduty") {
     setBusy(true);
     setNotice(null);
     try {
+      const policy = data?.meta.policy;
+      const remote = action === "wfh" || action === "onduty" || data?.clock.mode === "wfh" || data?.clock.mode === "onduty";
+      const punch = await capturePunch(Boolean(policy?.requireGeofence) && !remote, Boolean(policy?.requireSelfie ?? true));
       const response = await apiFetch<AttendancePayload>("/api/attendance", {
         method: "POST",
-        body: JSON.stringify({ action }),
+        body: JSON.stringify({ action, ...punch }),
       });
       setData(response);
       setNotice(response.message ?? "Attendance updated.");
       refreshNotifications();
     } catch (err) {
-      setNotice(err instanceof ApiRequestError ? err.message : "Could not update attendance.");
+      setNotice(err instanceof Error ? err.message : "Could not update attendance.");
     } finally {
       setBusy(false);
     }
@@ -294,16 +330,52 @@ export default function AttendancePage() {
               disabled={false}
               onClick={() =>
                 setNotice(
-                  "General shift 09:30–18:30 IST. Late after 09:30. Regularize missing punches under Attendance requests.",
+                  "Office clock-in needs a selfie and a location inside the company geofence. Work from home skips the geofence. Overtime after your shift can be approved on Workplace.",
                 )
               }
             />
           </div>
+          <Button
+            type="button"
+            variant="outline"
+            className="mt-3 w-full"
+            disabled={busy}
+            onClick={() => {
+              if (!navigator.geolocation) {
+                setNotice("This browser cannot share location.");
+                return;
+              }
+              navigator.geolocation.getCurrentPosition(
+                (position) => {
+                  void apiFetch("/api/workplace", {
+                    method: "POST",
+                    body: JSON.stringify({
+                      action: "field_ping",
+                      latitude: position.coords.latitude,
+                      longitude: position.coords.longitude,
+                    }),
+                  })
+                    .then(() => setNotice("Field location saved."))
+                    .catch((err) => setNotice(err instanceof ApiRequestError ? err.message : "Could not save the field location."));
+                },
+                () => setNotice("Allow location to share the field ping."),
+              );
+            }}
+          >
+            Share field location
+          </Button>
           <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
             Mode: {data.clock.mode === "wfh" ? "Work from home" : data.clock.mode === "onduty" ? "On duty" : "Office"}
             {data.clock.checkIn ? ` · In ${formatClock(data.clock.checkIn, hour24)}` : ""}
             {data.clock.checkOut ? ` · Out ${formatClock(data.clock.checkOut, hour24)}` : ""}
           </p>
+          {data.meta.evidence?.length ? (
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              Last punch {data.meta.evidence[0].action.replace("_", " ")}
+              {data.meta.evidence[0].distanceMeters != null ? ` · ${data.meta.evidence[0].distanceMeters} m from office` : ""}
+              {data.meta.evidence[0].selfie ? " · selfie saved" : ""}
+            </p>
+          ) : null}
         </section>
       </div>
 

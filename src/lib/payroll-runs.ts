@@ -14,7 +14,8 @@ import {
 } from "@/lib/ach";
 import { findCompany } from "@/lib/companies";
 import { COMPANY, employees, findEmployee } from "@/lib/data";
-import { payslips } from "@/lib/payroll";
+import { payslips, rebuildPayslips } from "@/lib/payroll";
+import { recoverLoansForMonth } from "@/lib/workplace";
 import { salaryHold } from "@/lib/salary-structures";
 import type { AuthUser } from "@/lib/types";
 
@@ -645,6 +646,8 @@ export function releaseRun(user: AuthUser, id: string, confirmationRef: string) 
   run.status = "released";
   run.release = { at: now(), byName: user.name, confirmationRef: ref.slice(0, 80) };
   addEvent(run, user, "released", ref.slice(0, 80));
+  recoverLoansForMonth(user.companyId, run.month);
+  rebuildPayslips();
   return run;
 }
 

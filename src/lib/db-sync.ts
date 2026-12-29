@@ -30,6 +30,7 @@ import {
 import { restorePlatform, snapshotPlatform } from "@/lib/platform";
 import { restorePerformance, snapshotPerformance } from "@/lib/performance";
 import { restoreModules, snapshotModules } from "@/lib/modules";
+import { restoreWorkplace, snapshotWorkplace } from "@/lib/workplace";
 import { rebuildPayslips } from "@/lib/payroll";
 import {
   restoreSalaryStructures,
@@ -71,6 +72,7 @@ type SnapshotSet = {
   payrollRuns: PayrollRunsSnapshot;
   salaryStructures: SalaryStructuresSnapshot;
   modules: ReturnType<typeof snapshotModules>;
+  workplace: ReturnType<typeof snapshotWorkplace>;
 };
 
 function snapshots(): SnapshotSet {
@@ -88,6 +90,7 @@ function snapshots(): SnapshotSet {
     payrollRuns: snapshotPayrollRuns(),
     salaryStructures: snapshotSalaryStructures(),
     modules: snapshotModules(),
+    workplace: snapshotWorkplace(),
   };
 }
 
@@ -107,6 +110,7 @@ function restoreSnapshots(data: Partial<SnapshotSet>) {
   if (data.payrollRuns) restorePayrollRuns(data.payrollRuns);
   if (data.salaryStructures) restoreSalaryStructures(data.salaryStructures);
   if (data.modules) restoreModules(data.modules);
+  if (data.workplace) restoreWorkplace(data.workplace);
   // Older logins shared their creator's employee record; give each its own.
   repairManagedAccountLinks();
   // Payslips are derived from employees and approved salary structures.
@@ -625,6 +629,7 @@ function hydrateFromSqlite() {
     payrollRuns: readCollection<PayrollRunsSnapshot>("payrollRuns") ?? undefined,
     salaryStructures: readCollection<SalaryStructuresSnapshot>("salaryStructures") ?? undefined,
     modules: readCollection<ReturnType<typeof snapshotModules>>("modules") ?? undefined,
+    workplace: readCollection<ReturnType<typeof snapshotWorkplace>>("workplace") ?? undefined,
   });
   return true;
 }

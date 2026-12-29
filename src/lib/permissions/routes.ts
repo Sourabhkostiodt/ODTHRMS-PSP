@@ -60,6 +60,7 @@ export function canAccessPath(
   ) {
     return can(roleIds, "workspace", "view") || can(roleIds, "payroll", "view");
   }
+  if (pathname.startsWith("/workplace")) return can(roleIds, "workspace", "view") || can(roleIds, "dashboard", "view");
   if (pathname.startsWith("/dashboard")) return can(roleIds, "dashboard", "view");
   if (pathname.startsWith("/settings")) {
     // Display policy is a tenant configure concern (Company Admin / platform SA).

@@ -8,6 +8,7 @@ import {
 } from "@/lib/data";
 import { canAccessEmployee } from "@/lib/tenant";
 import { compensationForMonth } from "@/lib/salary-structures";
+import { payrollAdjustments } from "@/lib/workplace";
 import { asOfDate, asOfMonth, daysInMonth, monthsThrough, shortMonthLabel } from "@/lib/clock";
 import type { AuthUser, Employee, PayrollTotals, Payslip } from "@/lib/types";
 
@@ -106,9 +107,10 @@ function buildSlip(
   const special = prorate(pay.specialAllowance, paidDays, workingDays);
   const pf = Math.round(basic * 0.12);
   const professionalTax = paidDays > 0 ? pay.monthlyPt : 0;
-  const tax = prorate(pay.monthlyTds, paidDays, cycle.workingDays);
-  const grossPay = basic + hra + special;
-  const deductions = pf + professionalTax + tax;
+  const extra = payrollAdjustments(employee.id, cycle.month);
+  const tax = prorate(extra.monthlyTds ?? pay.monthlyTds, paidDays, cycle.workingDays);
+  const grossPay = basic + hra + special + extra.overtimePay + extra.encashmentPay;
+  const deductions = pf + professionalTax + tax + extra.loanEmi;
   const netPay = grossPay - deductions;
   const employerPf = pf;
   const gratuity = Math.round(basic * 0.0481);
@@ -148,7 +150,10 @@ function buildSlip(
         { label: "Basic", amount: basic, type: "earning" },
         { label: "House rent allowance", amount: hra, type: "earning" },
         { label: "Special allowance", amount: special, type: "earning" },
+        ...(extra.overtimePay ? [{ label: "Overtime", amount: extra.overtimePay, type: "earning" as const }] : []),
+        ...(extra.encashmentPay ? [{ label: "Leave encashment", amount: extra.encashmentPay, type: "earning" as const }] : []),
         { label: "Provident fund", amount: pf, type: "deduction" },
+        ...(extra.loanEmi ? [{ label: "Loan EMI", amount: extra.loanEmi, type: "deduction" as const }] : []),
         { label: "Professional tax", amount: professionalTax, type: "deduction" },
         { label: "Tax deducted at source", amount: tax, type: "deduction" },
       ],

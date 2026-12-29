@@ -22,6 +22,13 @@ function statusBadge(status: EmployeeRecord["status"]) {
         "bg-amber-100 text-amber-900 ring-1 ring-amber-300 dark:bg-amber-500/20 dark:text-amber-100 dark:ring-amber-400/40",
     };
   }
+  if (status === "exited") {
+    return {
+      label: "Exited",
+      className:
+        "bg-rose-100 text-rose-900 ring-1 ring-rose-300 dark:bg-rose-500/20 dark:text-rose-100 dark:ring-rose-400/40",
+    };
+  }
   if (status === "probation") {
     return {
       label: "Probation",

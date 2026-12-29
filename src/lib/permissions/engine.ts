@@ -367,6 +367,7 @@ const LIVE_HREFS = new Set([
   "/users",
   "/org",
   "/holidays",
+  "/workplace",
   "/companies",
   "/platform/services",
   "/platform/billing",

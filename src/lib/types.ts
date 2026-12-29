@@ -78,7 +78,7 @@ export type Employee = {
   designation: string;
   location: string;
   joinDate: string;
-  status: "active" | "on_leave" | "probation";
+  status: "active" | "on_leave" | "probation" | "exited";
   managerId: string | null;
   avatarInitials: string;
   employmentType: "Full-time" | "Contract";
@@ -148,7 +148,7 @@ export type LeaveBalance = {
   remaining: number;
 };
 
-export type LeaveType = "casual" | "sick" | "earned" | "unpaid";
+export type LeaveType = "casual" | "sick" | "earned" | "unpaid" | "maternity" | "paternity" | "comp_off";
 
 export type LeaveRequest = {
   id: string;

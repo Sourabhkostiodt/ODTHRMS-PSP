@@ -320,6 +320,24 @@ export function createManagedUser(
   return listManagedUsers().find((row) => row.id === account.id)!;
 }
 
+/** Login for a person hired from an accepted offer. Demo password is the usual one. */
+export function ensureEmployeeLogin(employee: { id: string; email: string; displayName: string; phone: string; companyId: string }) {
+  const existing = allAccounts().find((account) => account.employeeId === employee.id || account.email === employee.email);
+  if (existing) return existing;
+  const account: AuthUser = {
+    id: `user-${Date.now().toString(36)}`,
+    email: employee.email.toLowerCase(),
+    name: employee.displayName,
+    phone: employee.phone,
+    role: "employee",
+    roles: ["employee"],
+    employeeId: employee.id,
+    companyId: employee.companyId,
+  };
+  extraAccounts = [...extraAccounts, account];
+  return account;
+}
+
 export function assignManagedRoles(
   actor: AuthUser,
   input: { userId: string; roles: UserRole[] },

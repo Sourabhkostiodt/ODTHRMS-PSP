@@ -412,10 +412,13 @@ function RecruitmentPanel({ data, busy, onAct }: { data: Payload; busy: boolean;
             <li key={String(job.id)} className="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-800">
               <span>
                 <span className="block text-sm font-medium">{String(job.title)}</span>
-                <span className="text-xs text-slate-500">{String(job.department)} · {String(job.openings)} openings</span>
+                <span className="text-xs text-slate-500">{String(job.department)} · {String(job.openings)} openings{job.published ? ` · ${String(job.board || "Career page")}` : ""}</span>
               </span>
               <span className="flex items-center gap-2">
                 <Badge variant={statusTone(String(job.status))}>{String(job.status)}</Badge>
+                {data.access.canEdit && job.status === "open" && !job.published ? (
+                  <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void onAct({ action: "publish_job", id: job.id, board: "Career page" })}>Publish</Button>
+                ) : null}
                 {data.access.canEdit && job.status === "open" ? (
                   <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void onAct({ action: "close_job", id: job.id })}>Close</Button>
                 ) : null}
@@ -440,6 +443,29 @@ function RecruitmentPanel({ data, busy, onAct }: { data: Payload; busy: boolean;
                 <span className="text-sm font-medium">{String(candidate.name)}</span>
                 <Badge variant={statusTone(String(candidate.stage))}>{String(candidate.stage)}</Badge>
               </div>
+              {candidate.skills ? <p className="mt-1 text-xs text-slate-500">Skills: {String(candidate.skills)}</p> : null}
+              {candidate.score ? <p className="text-xs text-slate-500">Scorecard: {String(candidate.score)} {String(candidate.scoreNote || "")}</p> : null}
+              {data.access.canEdit ? (
+                <form className="mt-2 grid gap-2" onSubmit={(event) => {
+                  event.preventDefault();
+                  const form = new FormData(event.currentTarget);
+                  void onAct({ action: "parse_resume", id: candidate.id, resume: form.get("resume") });
+                }}>
+                  <Input name="resume" placeholder="Paste resume text" />
+                  <Button type="submit" size="sm" variant="outline" disabled={busy}>Parse resume</Button>
+                </form>
+              ) : null}
+              {data.access.canEdit ? (
+                <form className="mt-2 flex gap-2" onSubmit={(event) => {
+                  event.preventDefault();
+                  const form = new FormData(event.currentTarget);
+                  void onAct({ action: "score_candidate", id: candidate.id, score: form.get("score"), note: form.get("note") });
+                }}>
+                  <Input name="score" placeholder="1 to 5" className="w-20" />
+                  <Input name="note" placeholder="Scorecard note" />
+                  <Button type="submit" size="sm" disabled={busy}>Save score</Button>
+                </form>
+              ) : null}
               {data.access.canEdit ? (
                 <select
                   className="mt-2 w-full rounded-md border border-slate-300 bg-transparent px-2 py-1 text-sm"

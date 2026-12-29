@@ -74,6 +74,7 @@ const ICONS: Record<string, LucideIcon> = {
   documents: FileStack,
   "finance-self": Wallet,
   holidays: CalendarRange,
+  "workplace-plus": Briefcase,
   companies: Building2,
   "platform-services": Sparkles,
   "platform-billing": CreditCard,

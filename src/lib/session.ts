@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import type { NextResponse } from "next/server";
+import { findEmployee } from "@/lib/data";
 import { findManagedAccount, findManagedAccountById, listManagedAccounts } from "@/lib/users";
 import { getAuthenticatedHrmsUser } from "@/lib/supabase/auth-user";
 import { isSupabaseAuthConfigured } from "@/lib/supabase/server";
@@ -39,14 +40,21 @@ export function clearDemoSessionCookie(response: NextResponse) {
   response.cookies.set(DEMO_COOKIE, "", { httpOnly: true, sameSite: "lax", path: "/", maxAge: 0 });
 }
 
+function stillEmployed(user: AuthUser | null) {
+  if (!user) return null;
+  return findEmployee(user.employeeId)?.status === "exited" ? null : user;
+}
+
 export function listDemoUsers() {
-  return listManagedAccounts().map((account) => ({
-    email: account.email,
-    name: account.name,
-    role: account.role,
-    roles: account.roles?.length ? account.roles : [account.role],
-    companyId: account.companyId,
-  }));
+  return listManagedAccounts()
+    .filter((account) => findEmployee(account.employeeId)?.status !== "exited")
+    .map((account) => ({
+      email: account.email,
+      name: account.name,
+      role: account.role,
+      roles: account.roles?.length ? account.roles : [account.role],
+      companyId: account.companyId,
+    }));
 }
 
 async function demoSessionUser(): Promise<AuthUser | null> {
@@ -59,11 +67,11 @@ async function demoSessionUser(): Promise<AuthUser | null> {
 
 /** Resolve identity: the demo session first, otherwise a verified Supabase Auth session. */
 export async function getSessionUser(): Promise<AuthUser | null> {
-  const demo = await demoSessionUser();
+  const demo = stillEmployed(await demoSessionUser());
   if (demo) return demo;
   if (!isSupabaseAuthConfigured()) return null;
   try {
-    return await getAuthenticatedHrmsUser();
+    return stillEmployed(await getAuthenticatedHrmsUser());
   } catch (error) {
     console.error("Supabase session validation failed", error);
     return null;

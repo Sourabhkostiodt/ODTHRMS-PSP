@@ -65,6 +65,7 @@ function display(value: string | null | undefined) {
 function statusLabel(status: Employee["status"]) {
   if (status === "on_leave") return "On leave";
   if (status === "probation") return "Probation";
+  if (status === "exited") return "Exited";
   return "Active";
 }
 

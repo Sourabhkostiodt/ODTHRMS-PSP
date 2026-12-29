@@ -10,7 +10,8 @@ import {
 } from "@/lib/data";
 import { jsonError, jsonOk, requireUser, requireWritableUser, simulateLatency } from "@/lib/api";
 import { rebuildPayslips } from "@/lib/payroll";
-import { canAccessEmployee } from "@/lib/tenant";
+import { canAccessEmployee, viewerCompanyId } from "@/lib/tenant";
+import { attendancePolicyFor, latestClockEvidence } from "@/lib/workplace";
 import { asOfDate, monthLabel, weekContaining } from "@/lib/clock";
 import type { AttendanceRequest, AuthUser } from "@/lib/types";
 
@@ -63,6 +64,8 @@ function attendancePayload(user: AuthUser, employeeId = user.employeeId) {
             findEmployee(item.employeeId)?.managerId === user.employeeId,
         ),
       viewerEmployeeId: user.employeeId,
+      policy: attendancePolicyFor(viewerCompanyId(user)),
+      evidence: latestClockEvidence(employeeId),
     },
   };
 }
@@ -100,6 +103,9 @@ export async function POST(request: Request) {
     note?: string;
     requestedIn?: string;
     requestedOut?: string;
+    latitude?: number;
+    longitude?: number;
+    selfie?: string;
   } | null;
 
   try {
@@ -119,7 +125,7 @@ export async function POST(request: Request) {
       });
     }
 
-    clockAction(
+    await clockAction(
       auth.user.employeeId,
       body?.action === "clock_out"
         ? "clock_out"
@@ -128,6 +134,7 @@ export async function POST(request: Request) {
           : body?.action === "onduty"
             ? "onduty"
             : "clock_in",
+      { latitude: body?.latitude, longitude: body?.longitude, selfie: body?.selfie },
     );
     rebuildPayslips();
     return jsonOk({
@@ -136,9 +143,9 @@ export async function POST(request: Request) {
         body?.action === "clock_out"
           ? "Clocked out."
           : body?.action === "wfh"
-            ? "Marked as work from home."
+            ? "Clocked in from home."
             : body?.action === "onduty"
-              ? "Marked as on duty."
+              ? "Clocked in on duty."
               : "Clocked in.",
     });
   } catch (error) {

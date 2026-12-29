@@ -69,6 +69,9 @@ function LoginForm() {
   const [activeCompany, setActiveCompany] = useState<PortalOption | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [phone, setPhone] = useState("");
+  const [otp, setOtp] = useState("");
+  const [otpHint, setOtpHint] = useState<string | null>(null);
   const [authMode, setAuthMode] = useState<AuthMode>("sign_in");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -80,6 +83,21 @@ function LoginForm() {
     const t = window.setTimeout(() => setReady(true), 30);
     return () => window.clearTimeout(t);
   }, []);
+
+  useEffect(() => {
+    if (window.location.hostname === "0.0.0.0" || window.location.hostname === "::") {
+      const next = new URL(window.location.href);
+      next.hostname = "localhost";
+      window.location.replace(next.toString());
+    }
+  }, []);
+
+  useEffect(() => {
+    const sso = searchParams.get("sso");
+    if (sso === "unavailable") setError("Company Google sign-in is not configured. Use your HRMS email and password.");
+    else if (sso === "unlinked") setError("That Google account is not linked to an HRMS login.");
+    else if (sso === "failed") setError("Company Google sign-in did not finish. Try again or use your password.");
+  }, [searchParams]);
 
   function onStageMove(event: ReactMouseEvent<HTMLDivElement>) {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -514,6 +532,72 @@ function LoginForm() {
                   </span>
                 )}
               </Button>
+              <a
+                href="/api/auth/sso"
+                className="block w-full text-center text-xs text-orange-200 underline-offset-4 hover:underline"
+              >
+                Continue with company Google sign-in
+              </a>
+              {demo?.enabled && authMode === "sign_in" ? (
+                <div className="space-y-2 rounded-xl border border-white/10 bg-white/5 p-3">
+                  <p className="text-[10px] uppercase tracking-[0.14em] text-white/40">Mobile OTP</p>
+                  <Input
+                    value={phone}
+                    onChange={(event) => setPhone(event.target.value)}
+                    placeholder="10-digit mobile"
+                    className="h-10 border-white/12 bg-white/5 text-white"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={loading}
+                    className="w-full border-white/20 bg-transparent text-white hover:bg-white/10"
+                    onClick={() => {
+                      setLoading(true);
+                      setError(null);
+                      void apiFetch<{ demoCode?: string; phone: string; message: string }>("/api/auth/otp/send", {
+                        method: "POST",
+                        body: JSON.stringify({ phone }),
+                      })
+                        .then((response) => setOtpHint(`${response.message} ${response.phone}${response.demoCode ? ` · OTP ${response.demoCode}` : ""}`))
+                        .catch((err) => setError(err instanceof ApiRequestError ? err.message : "Could not send the OTP."))
+                        .finally(() => setLoading(false));
+                    }}
+                  >
+                    Send OTP
+                  </Button>
+                  <Input
+                    value={otp}
+                    onChange={(event) => setOtp(event.target.value)}
+                    placeholder="OTP"
+                    className="h-10 border-white/12 bg-white/5 text-white"
+                  />
+                  <Button
+                    type="button"
+                    disabled={loading}
+                    className="w-full"
+                    onClick={() => {
+                      setLoading(true);
+                      setError(null);
+                      void apiFetch<{ user: AuthUser; homePath?: string }>("/api/auth/otp/verify", {
+                        method: "POST",
+                        body: JSON.stringify({ phone, code: otp }),
+                      })
+                        .then((response) => goHome(response.user, response.homePath))
+                        .catch((err) => {
+                          setError(err instanceof ApiRequestError ? err.message : "Could not verify the OTP.");
+                          setLoading(false);
+                        });
+                    }}
+                  >
+                    Sign in with OTP
+                  </Button>
+                  {otpHint ? <p className="text-[11px] text-white/60">{otpHint}</p> : null}
+                </div>
+              ) : null}
+              <a href="/careers" className="block w-full text-center text-xs text-orange-200 underline-offset-4 hover:underline">
+                Open career page
+              </a>
               <button
                 type="button"
                 onClick={() => {

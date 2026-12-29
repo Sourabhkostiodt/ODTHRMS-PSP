@@ -27,6 +27,8 @@ const PAGES = [
   { path: "/attendance", label: "Attendance", live: true },
   { path: "/leave", label: "Leave", live: true },
   { path: "/holidays", label: "Holidays", live: true },
+  { path: "/workplace", label: "Workplace", live: true },
+  { path: "/careers", label: "Careers", live: true },
   { path: "/payroll", label: "Payroll", live: true },
   { path: "/finance", label: "My finances", live: true },
   { path: "/documents", label: "Documents", live: true },
@@ -60,9 +62,10 @@ const PAGES = [
 
 const SCREEN_APIS = [
   { screen: "App shell", path: "every signed-in page", apis: ["GET /api/auth/me", "POST /api/auth/logout", "GET /api/notifications", "PATCH /api/notifications", "GET /api/settings", "GET /api/employees"] },
-  { screen: "Sign in", path: "/login", apis: ["GET /api/companies/portal", "GET /api/auth/demo-users", "POST /api/auth/login", "POST /api/auth/signup"] },
+  { screen: "Sign in", path: "/login", apis: ["GET /api/companies/portal", "GET /api/auth/demo-users", "POST /api/auth/login", "POST /api/auth/signup", "POST /api/auth/otp/send", "POST /api/auth/otp/verify"] },
+  { screen: "Careers", path: "/careers", apis: ["GET /api/careers", "POST /api/careers"] },
   { screen: "Dashboard", path: "/dashboard", apis: ["GET /api/auth/me", "GET /api/leave", "GET /api/attendance", "GET /api/payroll", "GET /api/holidays", "GET /api/board", "POST /api/board", "GET /api/praise", "POST /api/praise", "GET /api/employees"] },
-  { screen: "Attendance", path: "/attendance", apis: ["GET /api/attendance", "POST /api/attendance", "PATCH /api/attendance"] },
+  { screen: "Attendance", path: "/attendance", apis: ["GET /api/attendance", "POST /api/attendance", "PATCH /api/attendance", "POST /api/workplace"] },
   { screen: "Leave", path: "/leave", apis: ["GET /api/leave", "POST /api/leave", "PATCH /api/leave"] },
   { screen: "Holidays", path: "/holidays", apis: ["GET /api/holidays"] },
   { screen: "Payroll", path: "/payroll", apis: ["GET /api/payroll", "GET /api/payroll/:id", "GET /api/payroll/salary", "POST /api/payroll/salary", "GET /api/payroll/runs", "POST /api/payroll/runs", "GET /api/payroll/runs/:id", "POST /api/payroll/runs/:id", "GET /api/payroll/runs/:id/ach", "GET /api/payroll/ach/settings", "PUT /api/payroll/ach/settings", "PUT /api/payroll/ach/bank", "POST /api/payroll/ach/sample"] },
