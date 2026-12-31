@@ -61,7 +61,7 @@ const PAGES = [
 ];
 
 const SCREEN_APIS = [
-  { screen: "App shell", path: "every signed-in page", apis: ["GET /api/auth/me", "POST /api/auth/logout", "GET /api/notifications", "PATCH /api/notifications", "GET /api/settings", "GET /api/employees"] },
+  { screen: "App shell", path: "every signed-in page", apis: ["GET /api/auth/me", "POST /api/auth/logout", "GET /api/theme", "PATCH /api/theme", "GET /api/notifications", "PATCH /api/notifications", "GET /api/settings", "GET /api/employees"] },
   { screen: "Sign in", path: "/login", apis: ["GET /api/companies/portal", "GET /api/auth/demo-users", "POST /api/auth/login", "POST /api/auth/signup", "POST /api/auth/otp/send", "POST /api/auth/otp/verify"] },
   { screen: "Careers", path: "/careers", apis: ["GET /api/careers", "POST /api/careers"] },
   { screen: "Dashboard", path: "/dashboard", apis: ["GET /api/auth/me", "GET /api/leave", "GET /api/attendance", "GET /api/payroll", "GET /api/holidays", "GET /api/board", "POST /api/board", "GET /api/praise", "POST /api/praise", "GET /api/employees"] },
@@ -167,6 +167,141 @@ const pageMatrix = roles.map((role) => {
 });
 
 const moduleIds = Object.keys(MODULE_META);
+
+const systemRoleCount = roles.filter((role) => role.category === "system").length;
+const customRoleCount = roles.filter((role) => role.category === "custom").length;
+
+function rolePermissionRows(role) {
+  return moduleIds.flatMap((id) => {
+    const mod = role.modules[id];
+    if (!mod) return [];
+    return [
+      {
+        module: MODULE_META[id].label,
+        actions: PERMISSION_ACTIONS.filter((action) => mod.actions[action]),
+        scope: mod.dataScope,
+      },
+    ];
+  });
+}
+
+function actionPills(actions) {
+  if (!actions.length) return `<span class="muted">none</span>`;
+  return actions.map((action) => `<span class="act act-${esc(action)}">${esc(action)}</span>`).join("");
+}
+
+function rolePermissionListHtml() {
+  const overview = roles
+    .map((role, index) => {
+      const grants = rolePermissionRows(role);
+      return `<tr>
+        <td>${index + 1}</td>
+        <th><a href="#role-${esc(role.id)}">${esc(role.label)}</a><div class="muted"><code>${esc(role.id)}</code></div></th>
+        <td>${role.rank}</td>
+        <td>${grants.length}</td>
+        <td>${esc(role.blurb)}</td>
+      </tr>`;
+    })
+    .join("");
+  const jump = roles
+    .map((role, index) => `<a href="#role-${esc(role.id)}">${index + 1}. ${esc(role.label)}</a>`)
+    .join("");
+  const cards = roles
+    .map((role, index) => {
+      const grants = rolePermissionRows(role);
+      const search = [
+        role.label,
+        role.id,
+        role.blurb,
+        role.category,
+        String(role.rank),
+        ...grants.flatMap((grant) => [grant.module, grant.scope, ...grant.actions]),
+      ].join(" ");
+      const rows = grants
+        .map(
+          (grant) => `<tr>
+            <th>${esc(grant.module)}</th>
+            <td class="acts">${actionPills(grant.actions)}</td>
+            <td><span class="scope">${esc(grant.scope)}</span></td>
+          </tr>`,
+        )
+        .join("");
+      return `<article class="rolecard" id="role-${esc(role.id)}" data-search="${esc(search)}">
+        <div class="rolecardhead">
+          <span class="rolebadge">${index + 1}</span>
+          <div>
+            <h3>${esc(role.label)}</h3>
+            <p class="rolemeta"><code>${esc(role.id)}</code> <span class="pill">${esc(role.category)}</span> <span class="pill">rank ${role.rank}</span> <span class="pill">${grants.length} modules</span></p>
+            <p class="muted">${esc(role.blurb)}</p>
+          </div>
+        </div>
+        <div class="tablescroll">
+          <table>
+            <thead><tr><th>Module</th><th>Actions</th><th>Scope</th></tr></thead>
+            <tbody>${rows || `<tr><td colspan="3" class="muted">No module grants</td></tr>`}</tbody>
+          </table>
+        </div>
+      </article>`;
+    })
+    .join("");
+  return `
+    <div class="rolehero">
+      <div class="stat"><strong>${roles.length}</strong><span>Roles in this application</span></div>
+      <div class="stat"><strong>${moduleIds.length}</strong><span>Modules a role can grant</span></div>
+      <div class="stat"><strong>${PERMISSION_ACTIONS.length}</strong><span>Actions on each module</span></div>
+    </div>
+    <div class="note rolelegend">
+      <p><strong>How to read a grant.</strong> Actions are ${PERMISSION_ACTIONS.map((action) => `<span class="act act-${esc(action)}">${esc(action)}</span>`).join(" ")}. Scope is how wide the role can see: own, reporting, team, department, location, entity, organization. A person may hold several roles; access is the union of those grants.</p>
+      <p class="muted">These pairs cannot be combined: ${ROLE_CONFLICTS.map((item) => `<code>${esc(item.a)}</code> + <code>${esc(item.b)}</code> (${esc(item.reason)})`).join("; ")}.</p>
+    </div>
+    <div class="roletools">
+      <input id="role-filter" type="search" placeholder="Search role, module, action, or scope" />
+      <p id="role-count" class="muted">Showing ${roles.length} of ${roles.length} roles</p>
+    </div>
+    <nav class="rolejump" aria-label="Jump to a role">${jump}</nav>
+    <h3>Role index</h3>
+    <div class="scroll roleindex">
+      <table>
+        <thead><tr><th>#</th><th>Role</th><th>Rank</th><th>Modules</th><th>Purpose</th></tr></thead>
+        <tbody>${overview}</tbody>
+      </table>
+    </div>
+    <div class="rolegrid">${cards}</div>`;
+}
+
+function rolePermissionListMarkdown() {
+  const lines = [
+    "# Roles available in this application",
+    "",
+    customRoleCount
+      ? `This application has **${roles.length} roles**: ${systemRoleCount} system roles and ${customRoleCount} custom role templates. Each role below lists the module permissions it holds. A person may hold several roles; access is the union of those grants.`
+      : `This application has **${roles.length} roles**. Each role below lists the module permissions it holds. A person may hold several roles; access is the union of those grants.`,
+    "",
+    "Actions are view, create, edit, delete, approve, reject, export, import, and configure. Scope is how wide the role can see: own, reporting, team, department, location, entity, or organization.",
+    "",
+    "These pairs cannot be combined:",
+    ...ROLE_CONFLICTS.map((item) => `- \`${item.a}\` + \`${item.b}\` (${item.reason})`),
+    "",
+    "This file is generated from the live permission catalog. Rebuild with `npm run docs`.",
+    "",
+  ];
+  roles.forEach((role, index) => {
+    lines.push(`## ${index + 1}. ${role.label}`);
+    lines.push("");
+    lines.push(`- Id: \`${role.id}\``);
+    lines.push(`- Kind: ${role.category}`);
+    lines.push(`- Rank: ${role.rank}`);
+    lines.push(`- Purpose: ${role.blurb}`);
+    lines.push("- Permissions:");
+    for (const grant of rolePermissionRows(role)) {
+      lines.push(
+        `  - **${grant.module}**: ${grant.actions.join(", ") || "none"} (scope: ${grant.scope})`,
+      );
+    }
+    lines.push("");
+  });
+  return `${lines.join("\n")}\n`;
+}
 
 function svgLabel(x, y, w, h, title, sub = "") {
   return `<foreignObject x="${x}" y="${y}" width="${w}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>${esc(title)}</strong>${sub ? `<span>${esc(sub)}</span>` : ""}</div></foreignObject>`;
@@ -378,7 +513,7 @@ function payrollFlowDiagram() {
     `
     ${svgOval(240, 8, 180, 36, "Start", "Open Payroll", "#ffedd5")}
     ${svgArrow(id, 330, 44, 330, 58)}
-    ${svgRect(215, 58, 230, 38, "Maker proposes salary", "Payroll Admin or Compensation Specialist")}
+    ${svgRect(215, 58, 230, 38, "Maker proposes salary", "Payroll Admin")}
     ${svgArrow(id, 330, 96, 330, 110)}
     ${svgDiamond(330, 148, 188, 66, "Checker approves change?")}
     ${svgPath(id, "M236,148 H108 V184", "No", 148, 140)}
@@ -485,8 +620,8 @@ function roleTree() {
 
 function uiTreeHtml() {
   return `<ul class="uitree">
-    <li><code>/login</code> Sign in, company portal, demo quick-pick</li>
-    <li><code>/dashboard</code> Inbox, today, holidays, praise, announcements</li>
+    <li><code>/login</code> Compact sign-in that stays within the screen. The product name shows once until a company is chosen; that company hub and legal name then show once. Demo users open inside the form. Light and dark mode on this page stay with the sign-in screen.</li>
+    <li><code>/dashboard</code> Inbox, attendance, latest net pay, holidays, praise, and announcements. Latest net pay is the last processed payslip, shown once in the metric row with its pay period.</li>
     <li>Workspace
       <ul>
         <li><code>/attendance</code> Clock, log, calendar, requests</li>
@@ -583,6 +718,42 @@ const html = `<!DOCTYPE html>
     .ranklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
     .ranklist li { display: grid; grid-template-columns: 52px 1fr; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
     .rank { font-weight: 800; color: var(--accent); }
+    .rolehero { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+    .stat { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+    .stat strong { display: block; font-size: 28px; line-height: 1.1; color: var(--accent); }
+    .stat span { color: var(--muted); font-size: 13px; }
+    .rolelegend { margin: 0 0 14px; }
+    .rolelegend p { margin: 0 0 8px; }
+    .rolelegend p:last-child { margin: 0; }
+    .roletools { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 8px 0 12px; }
+    .roletools input { width: min(460px, 100%); }
+    .rolejump { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+    .rolejump a { color: var(--accent); text-decoration: none; border: 1px solid #fed7aa; background: #fff7ed; border-radius: 999px; padding: 4px 10px; font-size: 13px; }
+    .roleindex { max-height: none; margin-bottom: 18px; }
+    .roleindex a { color: var(--accent); text-decoration: none; font-weight: 700; }
+    .rolegrid { display: grid; gap: 16px; }
+    .rolecard { background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; scroll-margin-top: 168px; }
+    .rolecardhead { display: grid; grid-template-columns: 48px 1fr; gap: 12px; padding: 16px 18px 12px; background: #fff7ed; border-bottom: 1px solid var(--line); position: static; }
+    .rolecard h3 { margin: 0 0 6px; font-size: 20px; }
+    .rolemeta { margin: 0 0 6px; }
+    .rolebadge { width: 48px; height: 48px; border-radius: 14px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 18px; }
+    .tablescroll { overflow: auto; }
+    .rolecard table { font-size: 13px; }
+    .rolecard th, .rolecard td { border-left: 0; border-right: 0; }
+    .rolecard thead th { background: #fff; }
+    .rolecard tbody th { width: 220px; background: #fff; }
+    .acts { display: flex; flex-wrap: wrap; gap: 4px; }
+    .act { display: inline-flex; align-items: center; border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 700; background: #f5f5f4; color: #44403c; }
+    .act-view { background: #eff6ff; color: #1d4ed8; }
+    .act-create { background: #ecfdf5; color: #166534; }
+    .act-edit { background: #f0fdf4; color: #15803d; }
+    .act-delete { background: #fff1f2; color: #9f1239; }
+    .act-approve { background: #ecfccb; color: #3f6212; }
+    .act-reject { background: #fff7ed; color: #c2410c; }
+    .act-export { background: #f5f3ff; color: #6d28d9; }
+    .act-import { background: #faf5ff; color: #7e22ce; }
+    .act-configure { background: #ffedd5; color: #9a3412; }
+    .scope { display: inline-block; border-radius: 999px; padding: 2px 8px; background: #fafaf9; border: 1px solid var(--line); font-size: 12px; }
     .uitree { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px 14px 32px; }
     .uitree ul { margin: 6px 0 8px; }
     table { width: 100%; border-collapse: collapse; background: #fff; font-size: 12px; }
@@ -600,7 +771,7 @@ const html = `<!DOCTYPE html>
     .pill { display: inline-block; border-radius: 999px; padding: 1px 8px; background: #ffedd5; color: #9a3412; font-size: 12px; margin-right: 6px; }
     input[type="search"] { width: min(420px, 100%); padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
     code { font-family: Consolas, monospace; font-size: 12px; }
-    @media (max-width: 900px) { header { position: static; } .diagrams { grid-template-columns: 1fr; } .flowsvg, .diagram.wide .flowsvg { width: min(100%, 520px); } }
+    @media (max-width: 900px) { header { position: static; } .diagrams { grid-template-columns: 1fr; } .flowsvg, .diagram.wide .flowsvg { width: min(100%, 520px); } .rolehero { grid-template-columns: 1fr; } .rolecardhead { grid-template-columns: 40px 1fr; } .rolebadge { width: 40px; height: 40px; font-size: 16px; } .rolecard tbody th { width: auto; } }
     @media print { header { position: static; } .scroll { max-height: none; } }
   </style>
 </head>
@@ -612,6 +783,7 @@ const html = `<!DOCTYPE html>
       <a href="#flows">Flow diagrams</a>
       <a href="#ui">UI hierarchy</a>
       <a href="#screens">Screen APIs</a>
+      <a href="#role-list">Roles and permissions</a>
       <a href="#roles">Role hierarchy</a>
       <a href="#pages">Page access</a>
       <a href="#modules">Module permissions</a>
@@ -642,7 +814,7 @@ const html = `<!DOCTYPE html>
 
     <section id="ui">
       <h2>UI hierarchy</h2>
-      <p class="muted">Pages under the signed-in shell. Work modules under <code>/m/:slug</code> appear in the menu when the role can view that module, and each screen loads live records from <code>/api/modules/:slug</code>.</p>
+      <p class="muted">Pages under the signed-in shell. Work modules under <code>/m/:slug</code> appear in the menu when the role can view that module, and each screen loads live records from <code>/api/modules/:slug</code>. Each screen shows a figure and its explanation once: the page title stays in the header, and the hero keeps the sentence and the summary numbers that are not already listed below. Light and dark mode belong to the signed-in account, so one person's choice does not change another person's screens.</p>
       ${uiTreeHtml()}
     </section>
 
@@ -658,6 +830,12 @@ const html = `<!DOCTYPE html>
           </tbody>
         </table>
       </div>
+    </section>
+
+    <section id="role-list">
+      <h2>Roles and permissions</h2>
+      <p>This application has <strong>${roles.length} roles</strong>${customRoleCount ? `: ${systemRoleCount} system roles and ${customRoleCount} custom role templates` : ""}. Each role is listed once, with every module permission that role holds. The same list is also in <code>docs/roles-and-permissions.md</code>.</p>
+      ${rolePermissionListHtml()}
     </section>
 
     <section id="roles">
@@ -775,6 +953,29 @@ const html = `<!DOCTYPE html>
         group.hidden = ![...group.querySelectorAll(".api-item")].some((item) => !item.hidden);
       }
     });
+    const roleInput = document.getElementById("role-filter");
+    const roleCount = document.getElementById("role-count");
+    const roleCards = [...document.querySelectorAll(".rolecard")];
+    const roleTotal = roleCards.length;
+    roleInput.addEventListener("input", () => {
+      const q = roleInput.value.trim().toLowerCase();
+      let shown = 0;
+      for (const card of roleCards) {
+        const match = q.length === 0 || card.dataset.search.toLowerCase().includes(q);
+        card.hidden = !match;
+        if (match) shown += 1;
+      }
+      for (const link of document.querySelectorAll(".rolejump a")) {
+        const card = document.getElementById(link.getAttribute("href").slice(1));
+        link.hidden = Boolean(card && card.hidden);
+      }
+      for (const row of document.querySelectorAll(".roleindex tbody tr")) {
+        const href = row.querySelector("a")?.getAttribute("href") || "";
+        const card = document.getElementById(href.slice(1));
+        row.hidden = Boolean(card && card.hidden);
+      }
+      roleCount.textContent = "Showing " + shown + " of " + roleTotal + " roles";
+    });
   </script>
 </body>
 </html>
@@ -784,6 +985,7 @@ const publicDir = path.join(root, "public", "docs");
 mkdirSync(publicDir, { recursive: true });
 writeFileSync(path.join(publicDir, "index.html"), html);
 writeFileSync(path.join(root, "docs", "hrms-guide.html"), html);
+writeFileSync(path.join(root, "docs", "roles-and-permissions.md"), rolePermissionListMarkdown());
 console.log(
-  `Wrote public/docs/index.html and docs/hrms-guide.html (${roles.length} roles, ${PAGES.length} pages, ${liveCalls.length} APIs).`,
+  `Wrote public/docs/index.html, docs/hrms-guide.html, and docs/roles-and-permissions.md (${roles.length} roles, ${PAGES.length} pages, ${liveCalls.length} APIs).`,
 );

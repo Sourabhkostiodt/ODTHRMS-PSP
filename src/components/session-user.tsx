@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect } from "react";
+import { clearThemeUser } from "@/components/theme-toggle";
 import { apiFetch, ApiRequestError, SESSION_CHANGE_KEY } from "@/lib/client-api";
 import type { AuthUser } from "@/lib/types";
 
@@ -32,6 +33,7 @@ export function SessionUserProvider({
         }
       } catch (error) {
         if (error instanceof ApiRequestError && error.status === 401) {
+          clearThemeUser();
           window.location.replace("/login");
         }
       } finally {

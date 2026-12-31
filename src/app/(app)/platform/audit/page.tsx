@@ -55,7 +55,6 @@ export default function PlatformAuditPage() {
       <PageHeader
         eyebrow="Platform"
         title="Audit log"
-        description="Cross-tenant trail of company edits, service toggles, role changes, and billing events."
         breadcrumbs={[
           { label: "Home", href: "/dashboard" },
           { label: "Audit log" },

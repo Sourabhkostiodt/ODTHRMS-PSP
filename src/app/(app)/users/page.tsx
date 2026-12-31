@@ -250,7 +250,6 @@ export default function UsersPage() {
       <PageHeader
         eyebrow="Administration"
         title="Users & roles"
-        description="Directory of logins. Create accounts and assign roles without scrolling a wall of checkboxes."
         breadcrumbs={[
           { label: "Home", href: "/dashboard" },
           { label: "Administration" },
@@ -266,7 +265,6 @@ export default function UsersPage() {
         title="Logins and role assignments"
         description="Create accounts and assign roles without scrolling a wall of checkboxes."
         stats={[
-          { label: "Users", value: users.length },
           { label: "Roles", value: meta?.roles.length ?? 0 },
           { label: "Companies", value: meta?.companies.length ?? 1 },
         ]}

@@ -219,7 +219,6 @@ export default function CompaniesPage() {
       <PageHeader
         eyebrow="Platform"
         title="Companies"
-        description="Edit tenant name, portal title, domain, GST, and billing cycle — plus employee roster and seat pricing."
         breadcrumbs={[
           { label: "Home", href: "/dashboard" },
           { label: "Companies" },
@@ -233,11 +232,6 @@ export default function CompaniesPage() {
         kicker="Platform"
         title="Manage every company portal"
         description="Portal branding, GST, billing cycle, seat pricing, and employee drill-down."
-        stats={[
-          { label: "Companies", value: totals?.companies ?? "…" },
-          { label: "Employees", value: totals?.employees ?? "…" },
-          { label: "Users", value: totals?.users ?? "…" },
-        ]}
       />
 
       {totals ? (

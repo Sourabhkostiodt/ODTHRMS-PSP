@@ -6,7 +6,6 @@ import { SalarySetupPanel } from "@/components/salary-setup-panel";
 import { PayslipSheet } from "@/components/payslip-sheet";
 import { EmptyState, ErrorState, LoadingState } from "@/components/states";
 import { WorkspacePage } from "@/components/workspace-page";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { apiFetch, ApiRequestError } from "@/lib/client-api";
 import { formatCurrency } from "@/lib/utils";
@@ -83,15 +82,11 @@ export default function PayrollPage() {
       hero={{
         variant: "payroll",
         badge: "Compensation",
-        kicker: "Payslips",
+        kicker: "Salary",
         title: "Itemised pay, ready to download",
         description: "Earnings, deductions, employer contributions, and year-to-date totals.",
         stats: [
           { label: "Slips", value: payslips.length },
-          {
-            label: "Net",
-            value: payslips[0] ? formatCurrency(payslips.find((slip) => slip.id === selectedId)?.netPay ?? payslips[0].netPay) : "—",
-          },
           { label: "Month", value: registerLabel },
         ],
       }}
@@ -192,16 +187,6 @@ export default function PayrollPage() {
                               ? `${slip.department} · ${slip.paidDays} paid days`
                               : `${slip.paidDays} paid · ${slip.lopDays} LOP`}
                           </span>
-                        </span>
-                        <span className="text-right">
-                          <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">
-                            {formatCurrency(slip.netPay)}
-                          </span>
-                          {slip.lopDays > 0 ? (
-                            <Badge className="mt-1" variant="warning">
-                              LOP {slip.lopDays}
-                            </Badge>
-                          ) : null}
                         </span>
                       </button>
                     </li>

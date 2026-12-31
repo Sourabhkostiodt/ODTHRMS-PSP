@@ -220,8 +220,6 @@ export default function AttendancePage() {
         title: "Stay clocked and covered",
         description: "Punch office or remote days, review the log, and raise missing-punch requests.",
         stats: [
-          { label: "Present", value: data.meta.stats.presentDays },
-          { label: "Late", value: data.meta.stats.lateDays },
           {
             label: "Requests",
             value: data.requests.filter((row) => row.status === "pending").length,

@@ -178,11 +178,6 @@ export default function OrgPage() {
       <PageHeader
         eyebrow="Organisation"
         title="Organisation chart"
-        description={
-          canEdit
-            ? "See teams and leaders. Drag a person onto a manager to change reporting, or add someone under your team."
-            : "See teams, managers, and leaders across Orange Data Tech. Your card is marked You."
-        }
         breadcrumbs={[
           { label: "Home", href: "/dashboard" },
           { label: "Org chart" },
@@ -230,7 +225,6 @@ export default function OrgPage() {
         stats={[
           { label: "Scope", value: scope === "mine" ? "Mine" : "Company" },
           { label: "Edit", value: canEdit ? "On" : "View" },
-          { label: "People", value: countPeople(roots) },
         ]}
       />
 
@@ -241,13 +235,12 @@ export default function OrgPage() {
         <section className="rounded-2xl border border-slate-200 bg-white/80 p-4 shadow-soft dark:border-slate-800 dark:bg-slate-900/80">
           <p className="mb-3 px-2 text-sm text-slate-600 dark:text-slate-400">
             {countPeople(visible)} people
-            {scope === "mine" ? " in your chart" : " in the company"}. Your card is marked
-            You.
+            {scope === "mine" ? " in your chart" : " in the company"}.
             {canEdit
               ? isAdmin
                 ? " Drag the handle onto another card to rearrange the whole company."
                 : " Drag the handle onto another card to rearrange people under your own team."
-              : " Browse up to leaders and across peers to understand how the team is structured."}
+              : ""}
           </p>
 
           {notice ? (

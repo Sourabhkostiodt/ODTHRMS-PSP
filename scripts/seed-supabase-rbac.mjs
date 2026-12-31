@@ -5,7 +5,7 @@ if (!databaseUrl) {
   throw new Error("Set DATABASE_URL to the Supabase Postgres connection string before running this script.");
 }
 
-const { ALL_ROLE_DEFINITIONS, MODULE_META, PERMISSION_ACTIONS } = await import(
+const { ALL_ROLE_DEFINITIONS, MODULE_META, PERMISSION_ACTIONS, RETIRED_ROLE_MAP } = await import(
   "../src/lib/permissions/catalog.ts"
 );
 const pool = new pg.Pool({ connectionString: databaseUrl, max: 1, ssl: { rejectUnauthorized: false } });
@@ -55,6 +55,23 @@ try {
      on conflict (role_id, permission_id) do update set allowed = excluded.allowed`,
     [roleId, permissionId, allowed],
   )));
+
+  for (const [retiredId, mappedId] of Object.entries(RETIRED_ROLE_MAP)) {
+    await client.query(
+      `insert into public.user_roles (account_id, company_id, role_id)
+       select ur.account_id, ur.company_id, $2
+       from public.user_roles ur
+       where ur.role_id = $1
+         and not exists (
+           select 1 from public.user_roles existing
+           where existing.account_id = ur.account_id
+             and existing.role_id = $2
+             and coalesce(existing.company_id, '*') = coalesce(ur.company_id, '*')
+         )`,
+      [retiredId, mappedId],
+    );
+  }
+  await client.query("delete from public.roles where id = any($1::text[])", [Object.keys(RETIRED_ROLE_MAP)]);
 
   await client.query("commit");
   console.info(`Seeded ${Object.keys(MODULE_META).length} modules and ${ALL_ROLE_DEFINITIONS.length} role permission matrices.`);

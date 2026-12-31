@@ -8,8 +8,7 @@ export default function PerformanceLayout({ children }: { children: React.ReactN
     <div className="animate-fade-in w-full">
       <PageHeader
         eyebrow="Performance"
-        title="Align goals, skills, and growth"
-        description="KRAs, 1:1 meetings, skills, and growth plans for your role."
+        title="Performance"
         breadcrumbs={[
           { label: "Home", href: "/dashboard" },
           { label: "Performance" },

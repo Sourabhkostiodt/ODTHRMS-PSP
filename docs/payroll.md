@@ -7,7 +7,6 @@ This document describes how salaries are configured and verified, how a pay run 
 | Role | Salary setup | Pay run | Notes |
 | --- | --- | --- | --- |
 | Payroll Admin | Propose changes | Prepare, generate ACH, mark sent, set up bank details, cancel | Maker. Has full payroll rights but cannot approve a run or salary it prepared |
-| Compensation Specialist | Propose changes | – | Maker for salary structures only |
 | Payroll Approver | Approve / reject changes, verify salaries | Approve, release, generate ACH, mark sent | Checker |
 | Finance Manager | Approve / reject changes, verify salaries | Approve, release, generate ACH, mark sent | Checker |
 | HR Head, Company Admin, Auditor, Compliance Officer | View only | View only | Read access |
@@ -23,7 +22,7 @@ Assign roles in **Users & roles → Roles** (HR Head, Company Admin or Super Adm
 
 | Safeguard | Rule |
 | --- | --- |
-| Conflicting roles | One person cannot be both Payroll Admin and Payroll Approver, or Payroll Admin and Finance Manager, or Compensation Specialist and Payroll Approver / Finance Manager. The picker greys these out and the API refuses them |
+| Conflicting roles | One person cannot be both Payroll Admin and Payroll Approver, or Payroll Admin and Finance Manager. The picker greys these out and the API refuses them |
 | Own salary | Anyone who is also an employee cannot propose, approve, reject or verify a change to their own salary. **Verify all** skips their own row. Another payroll colleague has to do it |
 
 The conflict list is `ROLE_CONFLICTS` in `src/lib/permissions/catalog.ts`.

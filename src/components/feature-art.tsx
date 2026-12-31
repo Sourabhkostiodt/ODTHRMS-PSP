@@ -187,38 +187,21 @@ function Scene({
       return <IdCardScene />;
     case "dashboard":
     default:
-      return <DashboardScene stats={stats} />;
+      return <DashboardScene />;
   }
 }
 
-function DashboardScene({ stats }: { stats?: { label: string; value: string | number }[] }) {
-  const cards = [0, 1, 2].map((i) => String(stats?.[i]?.value ?? "—"));
+function DashboardScene() {
   return (
     <g>
       <Caption x="36" y="48" text="HOME" />
-      <Title x="36" y="76" text="Today at a glance" />
-      {[0, 1, 2].map((i) => (
-        <g key={i} className="holiday-rise" style={{ animationDelay: `${i * 90}ms` }}>
-          <Panel x={36 + i * 138} y={104} w={124} h={88} r={16} />
-          <rect x={52 + i * 138} y={122} width="40" height="8" rx="4" fill="var(--fa-soft)" />
-          <text
-            x={52 + i * 138}
-            y={168}
-            fill="var(--fa-ink)"
-            fontSize="26"
-            fontWeight="700"
-            fontFamily="Segoe UI, Arial, sans-serif"
-          >
-            {cards[i]}
-          </text>
-        </g>
-      ))}
-      <Panel x="36" y="214" w="408" h="110" />
-      {[48, 72, 58, 90, 76, 98, 82].map((h, i) => (
+      <Title x="36" y="76" text="Today" />
+      <Panel x="36" y="104" w="408" h="220" />
+      {[72, 108, 86, 136, 114, 148, 124].map((h, i) => (
         <rect
           key={i}
-          x={60 + i * 52}
-          y={300 - h}
+          x={68 + i * 52}
+          y={292 - h}
           width="28"
           height={h}
           rx="8"

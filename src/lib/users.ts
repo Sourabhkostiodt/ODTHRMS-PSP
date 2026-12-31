@@ -42,7 +42,7 @@ export function snapshotExtraAccounts() {
 }
 
 export function restoreExtraAccounts(rows: AuthUser[]) {
-  extraAccounts = rows.map((row) => ({ ...row, roles: [...(row.roles ?? [])] }));
+  extraAccounts = rows.map((row) => ({ ...row, ...normalizeUserRoles(row) }));
 }
 
 function allAccounts(): AuthUser[] {

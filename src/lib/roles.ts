@@ -102,10 +102,10 @@ export function normalizeUserRoles(input: {
   roles?: string[];
 }): { role: UserRole; roles: UserRole[] } {
   const roles = (input.roles?.length ? input.roles : input.role ? [input.role] : ["employee"]) as UserRole[];
-  const unique = [...new Set(roles)];
+  const unique = roleIdsOf({ role: roles[0] ?? "employee", roles }) as UserRole[];
   return {
-    roles: unique,
-    role: primaryRole(unique as RoleId[]) as UserRole,
+    roles: unique.length ? unique : (["employee"] as UserRole[]),
+    role: primaryRole((unique.length ? unique : ["employee"]) as RoleId[]) as UserRole,
   };
 }
 

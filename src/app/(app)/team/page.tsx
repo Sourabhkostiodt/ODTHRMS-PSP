@@ -210,7 +210,6 @@ export default function TeamPage() {
       <PageHeader
         eyebrow="My team"
         title="Team attendance"
-        description={`Who is in, on leave, or not in yet for ${data.monthLabel}. Snapshot date ${asOfLabel}.`}
         breadcrumbs={[
           { label: "Home", href: "/dashboard" },
           { label: "My team" },

@@ -58,11 +58,6 @@ export function PlatformDashboard({ firstName }: { firstName: string }) {
         kicker="Operator home"
         title={`Welcome, ${firstName}`}
         description="Manage tenants, seat billing, messaging services, audit, and system policy — not day-to-day leave or payroll for a single company."
-        stats={[
-          { label: "Companies", value: data.totals.companies, icon: Building2 },
-          { label: "Seats", value: data.totals.employees, icon: CreditCard },
-          { label: "Logins", value: data.totals.users, icon: Shield },
-        ]}
       />
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

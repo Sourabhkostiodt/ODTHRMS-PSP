@@ -299,7 +299,7 @@ export default function DashboardPage() {
       <PageHeader
         eyebrow="Home"
         title="Dashboard"
-        description="Your day at a glance — inbox, attendance, pay, team pulse, and quick actions for your role."
+        description="Inbox, attendance, pay, and the actions for your role."
         breadcrumbs={[{ label: "Home" }, { label: "Dashboard" }]}
         className="mb-1"
       />
@@ -311,19 +311,10 @@ export default function DashboardPage() {
         title={`Welcome, ${data.me.name.split(" ")[0]}`}
         description={
           view.me
-            ? `${view.me.designation} · ${view.me.department} · ${view.me.location}. ${roleBlurb(data.me.role)}`
+            ? `${view.me.designation}. ${roleBlurb(data.me.role)}`
             : roleBlurb(data.me.role)
         }
         meta={<p className="text-sm text-slate-500 dark:text-neutral-400">{view.timeToday}</p>}
-        stats={[
-          { label: "Inbox", value: view.inbox.length, icon: Inbox },
-          { label: "Present", value: data.attendance.presentDays, icon: Clock3 },
-          {
-            label: "Net pay",
-            value: data.payroll.latest ? formatCurrency(data.payroll.latest.netPay) : "—",
-            icon: Wallet,
-          },
-        ]}
       />
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

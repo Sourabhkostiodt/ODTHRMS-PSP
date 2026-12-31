@@ -77,7 +77,6 @@ export default function SettingsPage() {
       <PageHeader
         eyebrow="System"
         title="Settings"
-        description="Configure which profile and header details appear for every role in OrangeHRM."
         breadcrumbs={[
           { label: "Home", href: "/dashboard" },
           { label: "Settings" },

@@ -39,6 +39,42 @@
     .ranklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
     .ranklist li { display: grid; grid-template-columns: 52px 1fr; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
     .rank { font-weight: 800; color: var(--accent); }
+    .rolehero { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+    .stat { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+    .stat strong { display: block; font-size: 28px; line-height: 1.1; color: var(--accent); }
+    .stat span { color: var(--muted); font-size: 13px; }
+    .rolelegend { margin: 0 0 14px; }
+    .rolelegend p { margin: 0 0 8px; }
+    .rolelegend p:last-child { margin: 0; }
+    .roletools { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 8px 0 12px; }
+    .roletools input { width: min(460px, 100%); }
+    .rolejump { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+    .rolejump a { color: var(--accent); text-decoration: none; border: 1px solid #fed7aa; background: #fff7ed; border-radius: 999px; padding: 4px 10px; font-size: 13px; }
+    .roleindex { max-height: none; margin-bottom: 18px; }
+    .roleindex a { color: var(--accent); text-decoration: none; font-weight: 700; }
+    .rolegrid { display: grid; gap: 16px; }
+    .rolecard { background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; scroll-margin-top: 168px; }
+    .rolecardhead { display: grid; grid-template-columns: 48px 1fr; gap: 12px; padding: 16px 18px 12px; background: #fff7ed; border-bottom: 1px solid var(--line); position: static; }
+    .rolecard h3 { margin: 0 0 6px; font-size: 20px; }
+    .rolemeta { margin: 0 0 6px; }
+    .rolebadge { width: 48px; height: 48px; border-radius: 14px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 18px; }
+    .tablescroll { overflow: auto; }
+    .rolecard table { font-size: 13px; }
+    .rolecard th, .rolecard td { border-left: 0; border-right: 0; }
+    .rolecard thead th { background: #fff; }
+    .rolecard tbody th { width: 220px; background: #fff; }
+    .acts { display: flex; flex-wrap: wrap; gap: 4px; }
+    .act { display: inline-flex; align-items: center; border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 700; background: #f5f5f4; color: #44403c; }
+    .act-view { background: #eff6ff; color: #1d4ed8; }
+    .act-create { background: #ecfdf5; color: #166534; }
+    .act-edit { background: #f0fdf4; color: #15803d; }
+    .act-delete { background: #fff1f2; color: #9f1239; }
+    .act-approve { background: #ecfccb; color: #3f6212; }
+    .act-reject { background: #fff7ed; color: #c2410c; }
+    .act-export { background: #f5f3ff; color: #6d28d9; }
+    .act-import { background: #faf5ff; color: #7e22ce; }
+    .act-configure { background: #ffedd5; color: #9a3412; }
+    .scope { display: inline-block; border-radius: 999px; padding: 2px 8px; background: #fafaf9; border: 1px solid var(--line); font-size: 12px; }
     .uitree { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px 14px 32px; }
     .uitree ul { margin: 6px 0 8px; }
     table { width: 100%; border-collapse: collapse; background: #fff; font-size: 12px; }
@@ -56,18 +92,19 @@
     .pill { display: inline-block; border-radius: 999px; padding: 1px 8px; background: #ffedd5; color: #9a3412; font-size: 12px; margin-right: 6px; }
     input[type="search"] { width: min(420px, 100%); padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
     code { font-family: Consolas, monospace; font-size: 12px; }
-    @media (max-width: 900px) { header { position: static; } .diagrams { grid-template-columns: 1fr; } .flowsvg, .diagram.wide .flowsvg { width: min(100%, 520px); } }
+    @media (max-width: 900px) { header { position: static; } .diagrams { grid-template-columns: 1fr; } .flowsvg, .diagram.wide .flowsvg { width: min(100%, 520px); } .rolehero { grid-template-columns: 1fr; } .rolecardhead { grid-template-columns: 40px 1fr; } .rolebadge { width: 40px; height: 40px; font-size: 16px; } .rolecard tbody th { width: auto; } }
     @media print { header { position: static; } .scroll { max-height: none; } }
   </style>
 </head>
 <body>
   <header>
     <h1>Orange Star HRMS application guide</h1>
-    <p>Generated 2026-12-29T12:06:11.885Z from live role gates, page routes, and 75 API methods. Rebuild with <code>npm run docs</code> after a permission, page, or API change. Open this file at <code>/docs</code> or <code>docs/hrms-guide.html</code>.</p>
+    <p>Generated 2026-12-31T12:28:37.226Z from live role gates, page routes, and 77 API methods. Rebuild with <code>npm run docs</code> after a permission, page, or API change. Open this file at <code>/docs</code> or <code>docs/hrms-guide.html</code>.</p>
     <nav class="toc">
       <a href="#flows">Flow diagrams</a>
       <a href="#ui">UI hierarchy</a>
       <a href="#screens">Screen APIs</a>
+      <a href="#role-list">Roles and permissions</a>
       <a href="#roles">Role hierarchy</a>
       <a href="#pages">Page access</a>
       <a href="#modules">Module permissions</a>
@@ -231,7 +268,7 @@
       
     <ellipse cx="330" cy="26" rx="90" ry="18" fill="#ffedd5" stroke="#9a3412" stroke-width="1.3"/><foreignObject x="252" y="13" width="156" height="26"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Start</strong><span>Open Payroll</span></div></foreignObject>
     <line x1="330" y1="44" x2="330" y2="58" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-pay)"/>
-    <rect x="215" y="58" width="230" height="38" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="221" y="61" width="218" height="32"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Maker proposes salary</strong><span>Payroll Admin or Compensation Specialist</span></div></foreignObject>
+    <rect x="215" y="58" width="230" height="38" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/><foreignObject x="221" y="61" width="218" height="32"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Maker proposes salary</strong><span>Payroll Admin</span></div></foreignObject>
     <line x1="330" y1="96" x2="330" y2="110" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-pay)"/>
     <polygon points="330,115 424,148 330,181 236,148" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/><foreignObject x="254" y="136" width="152" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="svgtxt"><strong>Checker approves change?</strong></div></foreignObject>
     <path d="M236,148 H108 V184" fill="none" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arr-pay)"/><text x="148" y="140" class="edgelabel">No</text>
@@ -322,10 +359,10 @@
 
     <section id="ui">
       <h2>UI hierarchy</h2>
-      <p class="muted">Pages under the signed-in shell. Work modules under <code>/m/:slug</code> appear in the menu when the role can view that module, and each screen loads live records from <code>/api/modules/:slug</code>.</p>
+      <p class="muted">Pages under the signed-in shell. Work modules under <code>/m/:slug</code> appear in the menu when the role can view that module, and each screen loads live records from <code>/api/modules/:slug</code>. Each screen shows a figure and its explanation once: the page title stays in the header, and the hero keeps the sentence and the summary numbers that are not already listed below. Light and dark mode belong to the signed-in account, so one person's choice does not change another person's screens.</p>
       <ul class="uitree">
-    <li><code>/login</code> Sign in, company portal, demo quick-pick</li>
-    <li><code>/dashboard</code> Inbox, today, holidays, praise, announcements</li>
+    <li><code>/login</code> Compact sign-in that stays within the screen. The product name shows once until a company is chosen; that company hub and legal name then show once. Demo users open inside the form. Light and dark mode on this page stay with the sign-in screen.</li>
+    <li><code>/dashboard</code> Inbox, attendance, latest net pay, holidays, praise, and announcements. Latest net pay is the last processed payslip, shown once in the metric row with its pay period.</li>
     <li>Workspace
       <ul>
         <li><code>/attendance</code> Clock, log, calendar, requests</li>
@@ -379,16 +416,976 @@
         <table>
           <thead><tr><th>Screen</th><th>Path</th><th>API calls</th></tr></thead>
           <tbody>
-            <tr><th>App shell</th><td><code>every signed-in page</code></td><td><code>GET /api/auth/me</code><br><code>POST /api/auth/logout</code><br><code>GET /api/notifications</code><br><code>PATCH /api/notifications</code><br><code>GET /api/settings</code><br><code>GET /api/employees</code></td></tr><tr><th>Sign in</th><td><code>/login</code></td><td><code>GET /api/companies/portal</code><br><code>GET /api/auth/demo-users</code><br><code>POST /api/auth/login</code><br><code>POST /api/auth/signup</code><br><code>POST /api/auth/otp/send</code><br><code>POST /api/auth/otp/verify</code></td></tr><tr><th>Careers</th><td><code>/careers</code></td><td><code>GET /api/careers</code><br><code>POST /api/careers</code></td></tr><tr><th>Dashboard</th><td><code>/dashboard</code></td><td><code>GET /api/auth/me</code><br><code>GET /api/leave</code><br><code>GET /api/attendance</code><br><code>GET /api/payroll</code><br><code>GET /api/holidays</code><br><code>GET /api/board</code><br><code>POST /api/board</code><br><code>GET /api/praise</code><br><code>POST /api/praise</code><br><code>GET /api/employees</code></td></tr><tr><th>Attendance</th><td><code>/attendance</code></td><td><code>GET /api/attendance</code><br><code>POST /api/attendance</code><br><code>PATCH /api/attendance</code><br><code>POST /api/workplace</code></td></tr><tr><th>Leave</th><td><code>/leave</code></td><td><code>GET /api/leave</code><br><code>POST /api/leave</code><br><code>PATCH /api/leave</code></td></tr><tr><th>Holidays</th><td><code>/holidays</code></td><td><code>GET /api/holidays</code></td></tr><tr><th>Payroll</th><td><code>/payroll</code></td><td><code>GET /api/payroll</code><br><code>GET /api/payroll/:id</code><br><code>GET /api/payroll/salary</code><br><code>POST /api/payroll/salary</code><br><code>GET /api/payroll/runs</code><br><code>POST /api/payroll/runs</code><br><code>GET /api/payroll/runs/:id</code><br><code>POST /api/payroll/runs/:id</code><br><code>GET /api/payroll/runs/:id/ach</code><br><code>GET /api/payroll/ach/settings</code><br><code>PUT /api/payroll/ach/settings</code><br><code>PUT /api/payroll/ach/bank</code><br><code>POST /api/payroll/ach/sample</code></td></tr><tr><th>My finances</th><td><code>/finance</code></td><td><code>GET /api/finance</code></td></tr><tr><th>Documents</th><td><code>/documents</code></td><td><code>GET /api/documents</code><br><code>POST /api/documents</code><br><code>PATCH /api/documents</code><br><code>DELETE /api/documents</code><br><code>GET /api/documents/:id</code></td></tr><tr><th>Profile</th><td><code>/profile</code></td><td><code>GET /api/auth/me</code><br><code>GET /api/employees/:id</code><br><code>PATCH /api/employees/:id</code></td></tr><tr><th>Peoples</th><td><code>/employees</code></td><td><code>GET /api/employees</code></td></tr><tr><th>Employee profile</th><td><code>/employees/:id</code></td><td><code>GET /api/employees/:id</code><br><code>PATCH /api/employees/:id</code><br><code>GET /api/attendance</code></td></tr><tr><th>Org chart</th><td><code>/org</code></td><td><code>GET /api/org</code><br><code>PATCH /api/org</code><br><code>POST /api/org</code></td></tr><tr><th>My Team</th><td><code>/team</code></td><td><code>GET /api/team</code></td></tr><tr><th>Performance</th><td><code>/performance/*</code></td><td><code>GET /api/performance</code><br><code>POST /api/performance</code><br><code>PATCH /api/performance</code></td></tr><tr><th>Users &amp; roles</th><td><code>/users</code></td><td><code>GET /api/users</code><br><code>POST /api/users</code></td></tr><tr><th>Display settings</th><td><code>/settings</code></td><td><code>GET /api/settings</code><br><code>PATCH /api/settings</code></td></tr><tr><th>Companies</th><td><code>/companies</code></td><td><code>GET /api/companies</code><br><code>POST /api/companies</code><br><code>GET /api/companies/:id</code><br><code>PATCH /api/companies/:id</code><br><code>GET /api/platform/overview</code></td></tr><tr><th>Platform services</th><td><code>/platform/services</code></td><td><code>GET /api/platform/services</code><br><code>POST /api/platform/services</code></td></tr><tr><th>Platform billing</th><td><code>/platform/billing</code></td><td><code>GET /api/platform/overview</code></td></tr><tr><th>Platform audit</th><td><code>/platform/audit</code></td><td><code>GET /api/platform/audit</code></td></tr><tr><th>Platform settings</th><td><code>/platform/settings</code></td><td><code>GET /api/platform/settings</code><br><code>POST /api/platform/settings</code></td></tr><tr><th>Work modules</th><td><code>/m/*</code></td><td><code>GET /api/modules/:slug</code><br><code>POST /api/modules/:slug</code></td></tr>
+            <tr><th>App shell</th><td><code>every signed-in page</code></td><td><code>GET /api/auth/me</code><br><code>POST /api/auth/logout</code><br><code>GET /api/theme</code><br><code>PATCH /api/theme</code><br><code>GET /api/notifications</code><br><code>PATCH /api/notifications</code><br><code>GET /api/settings</code><br><code>GET /api/employees</code></td></tr><tr><th>Sign in</th><td><code>/login</code></td><td><code>GET /api/companies/portal</code><br><code>GET /api/auth/demo-users</code><br><code>POST /api/auth/login</code><br><code>POST /api/auth/signup</code><br><code>POST /api/auth/otp/send</code><br><code>POST /api/auth/otp/verify</code></td></tr><tr><th>Careers</th><td><code>/careers</code></td><td><code>GET /api/careers</code><br><code>POST /api/careers</code></td></tr><tr><th>Dashboard</th><td><code>/dashboard</code></td><td><code>GET /api/auth/me</code><br><code>GET /api/leave</code><br><code>GET /api/attendance</code><br><code>GET /api/payroll</code><br><code>GET /api/holidays</code><br><code>GET /api/board</code><br><code>POST /api/board</code><br><code>GET /api/praise</code><br><code>POST /api/praise</code><br><code>GET /api/employees</code></td></tr><tr><th>Attendance</th><td><code>/attendance</code></td><td><code>GET /api/attendance</code><br><code>POST /api/attendance</code><br><code>PATCH /api/attendance</code><br><code>POST /api/workplace</code></td></tr><tr><th>Leave</th><td><code>/leave</code></td><td><code>GET /api/leave</code><br><code>POST /api/leave</code><br><code>PATCH /api/leave</code></td></tr><tr><th>Holidays</th><td><code>/holidays</code></td><td><code>GET /api/holidays</code></td></tr><tr><th>Payroll</th><td><code>/payroll</code></td><td><code>GET /api/payroll</code><br><code>GET /api/payroll/:id</code><br><code>GET /api/payroll/salary</code><br><code>POST /api/payroll/salary</code><br><code>GET /api/payroll/runs</code><br><code>POST /api/payroll/runs</code><br><code>GET /api/payroll/runs/:id</code><br><code>POST /api/payroll/runs/:id</code><br><code>GET /api/payroll/runs/:id/ach</code><br><code>GET /api/payroll/ach/settings</code><br><code>PUT /api/payroll/ach/settings</code><br><code>PUT /api/payroll/ach/bank</code><br><code>POST /api/payroll/ach/sample</code></td></tr><tr><th>My finances</th><td><code>/finance</code></td><td><code>GET /api/finance</code></td></tr><tr><th>Documents</th><td><code>/documents</code></td><td><code>GET /api/documents</code><br><code>POST /api/documents</code><br><code>PATCH /api/documents</code><br><code>DELETE /api/documents</code><br><code>GET /api/documents/:id</code></td></tr><tr><th>Profile</th><td><code>/profile</code></td><td><code>GET /api/auth/me</code><br><code>GET /api/employees/:id</code><br><code>PATCH /api/employees/:id</code></td></tr><tr><th>Peoples</th><td><code>/employees</code></td><td><code>GET /api/employees</code></td></tr><tr><th>Employee profile</th><td><code>/employees/:id</code></td><td><code>GET /api/employees/:id</code><br><code>PATCH /api/employees/:id</code><br><code>GET /api/attendance</code></td></tr><tr><th>Org chart</th><td><code>/org</code></td><td><code>GET /api/org</code><br><code>PATCH /api/org</code><br><code>POST /api/org</code></td></tr><tr><th>My Team</th><td><code>/team</code></td><td><code>GET /api/team</code></td></tr><tr><th>Performance</th><td><code>/performance/*</code></td><td><code>GET /api/performance</code><br><code>POST /api/performance</code><br><code>PATCH /api/performance</code></td></tr><tr><th>Users &amp; roles</th><td><code>/users</code></td><td><code>GET /api/users</code><br><code>POST /api/users</code></td></tr><tr><th>Display settings</th><td><code>/settings</code></td><td><code>GET /api/settings</code><br><code>PATCH /api/settings</code></td></tr><tr><th>Companies</th><td><code>/companies</code></td><td><code>GET /api/companies</code><br><code>POST /api/companies</code><br><code>GET /api/companies/:id</code><br><code>PATCH /api/companies/:id</code><br><code>GET /api/platform/overview</code></td></tr><tr><th>Platform services</th><td><code>/platform/services</code></td><td><code>GET /api/platform/services</code><br><code>POST /api/platform/services</code></td></tr><tr><th>Platform billing</th><td><code>/platform/billing</code></td><td><code>GET /api/platform/overview</code></td></tr><tr><th>Platform audit</th><td><code>/platform/audit</code></td><td><code>GET /api/platform/audit</code></td></tr><tr><th>Platform settings</th><td><code>/platform/settings</code></td><td><code>GET /api/platform/settings</code><br><code>POST /api/platform/settings</code></td></tr><tr><th>Work modules</th><td><code>/m/*</code></td><td><code>GET /api/modules/:slug</code><br><code>POST /api/modules/:slug</code></td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
+    <section id="role-list">
+      <h2>Roles and permissions</h2>
+      <p>This application has <strong>16 roles</strong>. Each role is listed once, with every module permission that role holds. The same list is also in <code>docs/roles-and-permissions.md</code>.</p>
+      
+    <div class="rolehero">
+      <div class="stat"><strong>16</strong><span>Roles in this application</span></div>
+      <div class="stat"><strong>19</strong><span>Modules a role can grant</span></div>
+      <div class="stat"><strong>9</strong><span>Actions on each module</span></div>
+    </div>
+    <div class="note rolelegend">
+      <p><strong>How to read a grant.</strong> Actions are <span class="act act-view">view</span> <span class="act act-create">create</span> <span class="act act-edit">edit</span> <span class="act act-delete">delete</span> <span class="act act-approve">approve</span> <span class="act act-reject">reject</span> <span class="act act-export">export</span> <span class="act act-import">import</span> <span class="act act-configure">configure</span>. Scope is how wide the role can see: own, reporting, team, department, location, entity, organization. A person may hold several roles; access is the union of those grants.</p>
+      <p class="muted">These pairs cannot be combined: <code>payroll_admin</code> + <code>payroll_approver</code> (prepares and approves payroll); <code>payroll_admin</code> + <code>finance_manager</code> (prepares and approves payroll).</p>
+    </div>
+    <div class="roletools">
+      <input id="role-filter" type="search" placeholder="Search role, module, action, or scope" />
+      <p id="role-count" class="muted">Showing 16 of 16 roles</p>
+    </div>
+    <nav class="rolejump" aria-label="Jump to a role"><a href="#role-super_admin">1. Super Admin</a><a href="#role-company_admin">2. Company Admin</a><a href="#role-hr_head">3. HR Head</a><a href="#role-payroll_admin">4. Payroll Admin</a><a href="#role-payroll_approver">5. Payroll Approver</a><a href="#role-finance_manager">6. Finance Manager</a><a href="#role-hr_manager">7. HR Manager</a><a href="#role-hr_executive">8. HR Executive</a><a href="#role-compliance_officer">9. Compliance Officer</a><a href="#role-recruiter">10. Recruiter</a><a href="#role-it_admin">11. IT Admin</a><a href="#role-department_head">12. Department Head</a><a href="#role-reporting_manager">13. Reporting Manager</a><a href="#role-team_lead">14. Team Lead</a><a href="#role-auditor">15. Auditor</a><a href="#role-employee">16. Employee</a></nav>
+    <h3>Role index</h3>
+    <div class="scroll roleindex">
+      <table>
+        <thead><tr><th>#</th><th>Role</th><th>Rank</th><th>Modules</th><th>Purpose</th></tr></thead>
+        <tbody><tr>
+        <td>1</td>
+        <th><a href="#role-super_admin">Super Admin</a><div class="muted"><code>super_admin</code></div></th>
+        <td>100</td>
+        <td>8</td>
+        <td>Platform control — companies, users, and system configuration.</td>
+      </tr><tr>
+        <td>2</td>
+        <th><a href="#role-company_admin">Company Admin</a><div class="muted"><code>company_admin</code></div></th>
+        <td>95</td>
+        <td>12</td>
+        <td>Tenant admin — users, policies, workflows, and org oversight. Day-to-day HR ops stay with HR Head.</td>
+      </tr><tr>
+        <td>3</td>
+        <th><a href="#role-hr_head">HR Head</a><div class="muted"><code>hr_head</code></div></th>
+        <td>90</td>
+        <td>16</td>
+        <td>HR leadership — people, hiring, leave, performance, and employee services across the company.</td>
+      </tr><tr>
+        <td>4</td>
+        <th><a href="#role-payroll_admin">Payroll Admin</a><div class="muted"><code>payroll_admin</code></div></th>
+        <td>88</td>
+        <td>9</td>
+        <td>Payroll preparation and processing (maker).</td>
+      </tr><tr>
+        <td>5</td>
+        <th><a href="#role-payroll_approver">Payroll Approver</a><div class="muted"><code>payroll_approver</code></div></th>
+        <td>87</td>
+        <td>7</td>
+        <td>Payroll validation and approval (checker).</td>
+      </tr><tr>
+        <td>6</td>
+        <th><a href="#role-finance_manager">Finance Manager</a><div class="muted"><code>finance_manager</code></div></th>
+        <td>86</td>
+        <td>11</td>
+        <td>Payroll financial review and payment authorization.</td>
+      </tr><tr>
+        <td>7</td>
+        <th><a href="#role-hr_manager">HR Manager</a><div class="muted"><code>hr_manager</code></div></th>
+        <td>85</td>
+        <td>15</td>
+        <td>HR operations and employee lifecycle.</td>
+      </tr><tr>
+        <td>8</td>
+        <th><a href="#role-hr_executive">HR Executive</a><div class="muted"><code>hr_executive</code></div></th>
+        <td>80</td>
+        <td>9</td>
+        <td>Employee records, documents, and HR requests.</td>
+      </tr><tr>
+        <td>9</td>
+        <th><a href="#role-compliance_officer">Compliance Officer</a><div class="muted"><code>compliance_officer</code></div></th>
+        <td>78</td>
+        <td>7</td>
+        <td>Statutory and compliance monitoring.</td>
+      </tr><tr>
+        <td>10</td>
+        <th><a href="#role-recruiter">Recruiter</a><div class="muted"><code>recruiter</code></div></th>
+        <td>75</td>
+        <td>6</td>
+        <td>Hiring and candidate management.</td>
+      </tr><tr>
+        <td>11</td>
+        <th><a href="#role-it_admin">IT Admin</a><div class="muted"><code>it_admin</code></div></th>
+        <td>72</td>
+        <td>6</td>
+        <td>Assets, devices, and access management.</td>
+      </tr><tr>
+        <td>12</td>
+        <th><a href="#role-department_head">Department Head</a><div class="muted"><code>department_head</code></div></th>
+        <td>70</td>
+        <td>9</td>
+        <td>Department-level management and approvals.</td>
+      </tr><tr>
+        <td>13</td>
+        <th><a href="#role-reporting_manager">Reporting Manager</a><div class="muted"><code>reporting_manager</code></div></th>
+        <td>65</td>
+        <td>8</td>
+        <td>Direct team management and approvals.</td>
+      </tr><tr>
+        <td>14</td>
+        <th><a href="#role-team_lead">Team Lead</a><div class="muted"><code>team_lead</code></div></th>
+        <td>60</td>
+        <td>6</td>
+        <td>Assigned team operations and light approvals.</td>
+      </tr><tr>
+        <td>15</td>
+        <th><a href="#role-auditor">Auditor</a><div class="muted"><code>auditor</code></div></th>
+        <td>50</td>
+        <td>8</td>
+        <td>Read-only audit and compliance access.</td>
+      </tr><tr>
+        <td>16</td>
+        <th><a href="#role-employee">Employee</a><div class="muted"><code>employee</code></div></th>
+        <td>10</td>
+        <td>12</td>
+        <td>Personal employee self-service (ESS).</td>
+      </tr></tbody>
+      </table>
+    </div>
+    <div class="rolegrid"><article class="rolecard" id="role-super_admin" data-search="Super Admin super_admin Platform control — companies, users, and system configuration. system 100 Dashboard organization view create edit delete approve reject export import configure My Workspace own view create edit export import Peoples organization view export Reports &amp; Analytics organization view export Compliance organization view export Workflows organization view configure Administration organization view create edit delete approve reject export import configure Audit Logs organization view create edit delete approve reject export import configure">
+        <div class="rolecardhead">
+          <span class="rolebadge">1</span>
+          <div>
+            <h3>Super Admin</h3>
+            <p class="rolemeta"><code>super_admin</code> <span class="pill">system</span> <span class="pill">rank 100</span> <span class="pill">8 modules</span></p>
+            <p class="muted">Platform control — companies, users, and system configuration.</p>
+          </div>
+        </div>
+        <div class="tablescroll">
+          <table>
+            <thead><tr><th>Module</th><th>Actions</th><th>Scope</th></tr></thead>
+            <tbody><tr>
+            <th>Dashboard</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-delete">delete</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span><span class="act act-export">export</span><span class="act act-import">import</span><span class="act act-configure">configure</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>My Workspace</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">own</span></td>
+          </tr><tr>
+            <th>Peoples</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-export">export</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Reports &amp; Analytics</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-export">export</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Compliance</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-export">export</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Workflows</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-configure">configure</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Administration</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-delete">delete</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span><span class="act act-export">export</span><span class="act act-import">import</span><span class="act act-configure">configure</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Audit Logs</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-delete">delete</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span><span class="act act-export">export</span><span class="act act-import">import</span><span class="act act-configure">configure</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr></tbody>
+          </table>
+        </div>
+      </article><article class="rolecard" id="role-company_admin" data-search="Company Admin company_admin Tenant admin — users, policies, workflows, and org oversight. Day-to-day HR ops stay with HR Head. system 95 Dashboard organization view create edit delete approve reject export import configure My Workspace own view create edit export import Peoples organization view create edit delete approve reject export import configure Time &amp; Attendance organization view export configure Leave Management organization view export configure Payroll organization view Assets organization view Reports &amp; Analytics organization view export Compliance organization view export configure Workflows organization view configure Administration organization view create edit configure Audit Logs organization view export">
+        <div class="rolecardhead">
+          <span class="rolebadge">2</span>
+          <div>
+            <h3>Company Admin</h3>
+            <p class="rolemeta"><code>company_admin</code> <span class="pill">system</span> <span class="pill">rank 95</span> <span class="pill">12 modules</span></p>
+            <p class="muted">Tenant admin — users, policies, workflows, and org oversight. Day-to-day HR ops stay with HR Head.</p>
+          </div>
+        </div>
+        <div class="tablescroll">
+          <table>
+            <thead><tr><th>Module</th><th>Actions</th><th>Scope</th></tr></thead>
+            <tbody><tr>
+            <th>Dashboard</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-delete">delete</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span><span class="act act-export">export</span><span class="act act-import">import</span><span class="act act-configure">configure</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>My Workspace</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">own</span></td>
+          </tr><tr>
+            <th>Peoples</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-delete">delete</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span><span class="act act-export">export</span><span class="act act-import">import</span><span class="act act-configure">configure</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Time &amp; Attendance</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-export">export</span><span class="act act-configure">configure</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Leave Management</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-export">export</span><span class="act act-configure">configure</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Payroll</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Assets</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Reports &amp; Analytics</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-export">export</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Compliance</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-export">export</span><span class="act act-configure">configure</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Workflows</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-configure">configure</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Administration</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-configure">configure</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Audit Logs</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-export">export</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr></tbody>
+          </table>
+        </div>
+      </article><article class="rolecard" id="role-hr_head" data-search="HR Head hr_head HR leadership — people, hiring, leave, performance, and employee services across the company. system 90 Dashboard organization view create edit delete approve reject export import configure My Workspace own view create edit export import Peoples organization view create edit delete approve reject export import configure Recruitment organization view create edit delete approve reject export import configure Onboarding organization view create edit delete approve reject export import configure Time &amp; Attendance organization view create edit delete approve reject export import configure Leave Management organization view create edit delete approve reject export import configure Payroll organization view Expenses &amp; Claims organization view create edit export import Performance organization view create edit delete approve reject export import configure Learning &amp; Development organization view create edit export import Helpdesk organization view create edit delete approve reject export import configure Engagement organization view create edit export import Reports &amp; Analytics organization view export Compliance organization view Administration organization view create edit">
+        <div class="rolecardhead">
+          <span class="rolebadge">3</span>
+          <div>
+            <h3>HR Head</h3>
+            <p class="rolemeta"><code>hr_head</code> <span class="pill">system</span> <span class="pill">rank 90</span> <span class="pill">16 modules</span></p>
+            <p class="muted">HR leadership — people, hiring, leave, performance, and employee services across the company.</p>
+          </div>
+        </div>
+        <div class="tablescroll">
+          <table>
+            <thead><tr><th>Module</th><th>Actions</th><th>Scope</th></tr></thead>
+            <tbody><tr>
+            <th>Dashboard</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-delete">delete</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span><span class="act act-export">export</span><span class="act act-import">import</span><span class="act act-configure">configure</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>My Workspace</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">own</span></td>
+          </tr><tr>
+            <th>Peoples</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-delete">delete</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span><span class="act act-export">export</span><span class="act act-import">import</span><span class="act act-configure">configure</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Recruitment</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-delete">delete</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span><span class="act act-export">export</span><span class="act act-import">import</span><span class="act act-configure">configure</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Onboarding</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-delete">delete</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span><span class="act act-export">export</span><span class="act act-import">import</span><span class="act act-configure">configure</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Time &amp; Attendance</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-delete">delete</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span><span class="act act-export">export</span><span class="act act-import">import</span><span class="act act-configure">configure</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Leave Management</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-delete">delete</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span><span class="act act-export">export</span><span class="act act-import">import</span><span class="act act-configure">configure</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Payroll</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Expenses &amp; Claims</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Performance</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-delete">delete</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span><span class="act act-export">export</span><span class="act act-import">import</span><span class="act act-configure">configure</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Learning &amp; Development</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Helpdesk</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-delete">delete</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span><span class="act act-export">export</span><span class="act act-import">import</span><span class="act act-configure">configure</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Engagement</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Reports &amp; Analytics</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-export">export</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Compliance</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Administration</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr></tbody>
+          </table>
+        </div>
+      </article><article class="rolecard" id="role-payroll_admin" data-search="Payroll Admin payroll_admin Payroll preparation and processing (maker). system 88 Dashboard organization view create edit export import My Workspace own view create edit export import Peoples organization view Time &amp; Attendance organization view Leave Management organization view Payroll organization view create edit delete approve reject export import configure Reports &amp; Analytics organization view export Compliance organization view create edit export import Audit Logs organization view">
+        <div class="rolecardhead">
+          <span class="rolebadge">4</span>
+          <div>
+            <h3>Payroll Admin</h3>
+            <p class="rolemeta"><code>payroll_admin</code> <span class="pill">system</span> <span class="pill">rank 88</span> <span class="pill">9 modules</span></p>
+            <p class="muted">Payroll preparation and processing (maker).</p>
+          </div>
+        </div>
+        <div class="tablescroll">
+          <table>
+            <thead><tr><th>Module</th><th>Actions</th><th>Scope</th></tr></thead>
+            <tbody><tr>
+            <th>Dashboard</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>My Workspace</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">own</span></td>
+          </tr><tr>
+            <th>Peoples</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Time &amp; Attendance</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Leave Management</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Payroll</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-delete">delete</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span><span class="act act-export">export</span><span class="act act-import">import</span><span class="act act-configure">configure</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Reports &amp; Analytics</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-export">export</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Compliance</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Audit Logs</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr></tbody>
+          </table>
+        </div>
+      </article><article class="rolecard" id="role-payroll_approver" data-search="Payroll Approver payroll_approver Payroll validation and approval (checker). system 87 Dashboard organization view My Workspace own view create edit export import Peoples organization view Payroll organization view approve reject export Reports &amp; Analytics organization view export Compliance organization view Audit Logs organization view">
+        <div class="rolecardhead">
+          <span class="rolebadge">5</span>
+          <div>
+            <h3>Payroll Approver</h3>
+            <p class="rolemeta"><code>payroll_approver</code> <span class="pill">system</span> <span class="pill">rank 87</span> <span class="pill">7 modules</span></p>
+            <p class="muted">Payroll validation and approval (checker).</p>
+          </div>
+        </div>
+        <div class="tablescroll">
+          <table>
+            <thead><tr><th>Module</th><th>Actions</th><th>Scope</th></tr></thead>
+            <tbody><tr>
+            <th>Dashboard</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>My Workspace</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">own</span></td>
+          </tr><tr>
+            <th>Peoples</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Payroll</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span><span class="act act-export">export</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Reports &amp; Analytics</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-export">export</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Compliance</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Audit Logs</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr></tbody>
+          </table>
+        </div>
+      </article><article class="rolecard" id="role-finance_manager" data-search="Finance Manager finance_manager Payroll financial review and payment authorization. system 86 Dashboard organization view My Workspace own view create edit export import Peoples organization view Time &amp; Attendance own view create Leave Management own view create Payroll organization view approve export Expenses &amp; Claims organization view approve reject export Assets organization view Reports &amp; Analytics organization view export Compliance organization view Audit Logs organization view">
+        <div class="rolecardhead">
+          <span class="rolebadge">6</span>
+          <div>
+            <h3>Finance Manager</h3>
+            <p class="rolemeta"><code>finance_manager</code> <span class="pill">system</span> <span class="pill">rank 86</span> <span class="pill">11 modules</span></p>
+            <p class="muted">Payroll financial review and payment authorization.</p>
+          </div>
+        </div>
+        <div class="tablescroll">
+          <table>
+            <thead><tr><th>Module</th><th>Actions</th><th>Scope</th></tr></thead>
+            <tbody><tr>
+            <th>Dashboard</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>My Workspace</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">own</span></td>
+          </tr><tr>
+            <th>Peoples</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Time &amp; Attendance</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span></td>
+            <td><span class="scope">own</span></td>
+          </tr><tr>
+            <th>Leave Management</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span></td>
+            <td><span class="scope">own</span></td>
+          </tr><tr>
+            <th>Payroll</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-approve">approve</span><span class="act act-export">export</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Expenses &amp; Claims</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span><span class="act act-export">export</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Assets</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Reports &amp; Analytics</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-export">export</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Compliance</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Audit Logs</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr></tbody>
+          </table>
+        </div>
+      </article><article class="rolecard" id="role-hr_manager" data-search="HR Manager hr_manager HR operations and employee lifecycle. system 85 Dashboard organization view create edit export import My Workspace own view create edit export import Peoples organization view create edit export import Recruitment organization view create edit export import Onboarding organization view create edit export import Time &amp; Attendance organization view create edit delete approve reject export import configure Leave Management organization view create edit approve reject export Expenses &amp; Claims organization view approve reject Performance organization view create edit export import Learning &amp; Development organization view Assets organization view Helpdesk organization view create edit export import Engagement organization view create edit export import Reports &amp; Analytics organization view export Compliance organization view">
+        <div class="rolecardhead">
+          <span class="rolebadge">7</span>
+          <div>
+            <h3>HR Manager</h3>
+            <p class="rolemeta"><code>hr_manager</code> <span class="pill">system</span> <span class="pill">rank 85</span> <span class="pill">15 modules</span></p>
+            <p class="muted">HR operations and employee lifecycle.</p>
+          </div>
+        </div>
+        <div class="tablescroll">
+          <table>
+            <thead><tr><th>Module</th><th>Actions</th><th>Scope</th></tr></thead>
+            <tbody><tr>
+            <th>Dashboard</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>My Workspace</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">own</span></td>
+          </tr><tr>
+            <th>Peoples</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Recruitment</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Onboarding</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Time &amp; Attendance</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-delete">delete</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span><span class="act act-export">export</span><span class="act act-import">import</span><span class="act act-configure">configure</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Leave Management</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span><span class="act act-export">export</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Expenses &amp; Claims</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Performance</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Learning &amp; Development</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Assets</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Helpdesk</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Engagement</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Reports &amp; Analytics</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-export">export</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Compliance</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr></tbody>
+          </table>
+        </div>
+      </article><article class="rolecard" id="role-hr_executive" data-search="HR Executive hr_executive Employee records, documents, and HR requests. system 80 Dashboard organization view My Workspace own view create edit export import Peoples organization view create edit export import Onboarding organization view create edit export import Time &amp; Attendance organization view create edit export import Leave Management organization view create edit export import Assets organization view Helpdesk organization view create edit export import Reports &amp; Analytics organization view">
+        <div class="rolecardhead">
+          <span class="rolebadge">8</span>
+          <div>
+            <h3>HR Executive</h3>
+            <p class="rolemeta"><code>hr_executive</code> <span class="pill">system</span> <span class="pill">rank 80</span> <span class="pill">9 modules</span></p>
+            <p class="muted">Employee records, documents, and HR requests.</p>
+          </div>
+        </div>
+        <div class="tablescroll">
+          <table>
+            <thead><tr><th>Module</th><th>Actions</th><th>Scope</th></tr></thead>
+            <tbody><tr>
+            <th>Dashboard</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>My Workspace</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">own</span></td>
+          </tr><tr>
+            <th>Peoples</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Onboarding</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Time &amp; Attendance</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Leave Management</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Assets</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Helpdesk</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Reports &amp; Analytics</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr></tbody>
+          </table>
+        </div>
+      </article><article class="rolecard" id="role-compliance_officer" data-search="Compliance Officer compliance_officer Statutory and compliance monitoring. system 78 Dashboard organization view My Workspace own view create edit export import Peoples organization view Payroll organization view Reports &amp; Analytics organization view export Compliance organization view create edit delete approve reject export import configure Audit Logs organization view export">
+        <div class="rolecardhead">
+          <span class="rolebadge">9</span>
+          <div>
+            <h3>Compliance Officer</h3>
+            <p class="rolemeta"><code>compliance_officer</code> <span class="pill">system</span> <span class="pill">rank 78</span> <span class="pill">7 modules</span></p>
+            <p class="muted">Statutory and compliance monitoring.</p>
+          </div>
+        </div>
+        <div class="tablescroll">
+          <table>
+            <thead><tr><th>Module</th><th>Actions</th><th>Scope</th></tr></thead>
+            <tbody><tr>
+            <th>Dashboard</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>My Workspace</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">own</span></td>
+          </tr><tr>
+            <th>Peoples</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Payroll</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Reports &amp; Analytics</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-export">export</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Compliance</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-delete">delete</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span><span class="act act-export">export</span><span class="act act-import">import</span><span class="act act-configure">configure</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Audit Logs</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-export">export</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr></tbody>
+          </table>
+        </div>
+      </article><article class="rolecard" id="role-recruiter" data-search="Recruiter recruiter Hiring and candidate management. system 75 Dashboard own view My Workspace own view create edit export import Peoples organization view Recruitment organization view create edit delete approve reject export import configure Onboarding organization view create edit export import Reports &amp; Analytics organization view">
+        <div class="rolecardhead">
+          <span class="rolebadge">10</span>
+          <div>
+            <h3>Recruiter</h3>
+            <p class="rolemeta"><code>recruiter</code> <span class="pill">system</span> <span class="pill">rank 75</span> <span class="pill">6 modules</span></p>
+            <p class="muted">Hiring and candidate management.</p>
+          </div>
+        </div>
+        <div class="tablescroll">
+          <table>
+            <thead><tr><th>Module</th><th>Actions</th><th>Scope</th></tr></thead>
+            <tbody><tr>
+            <th>Dashboard</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">own</span></td>
+          </tr><tr>
+            <th>My Workspace</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">own</span></td>
+          </tr><tr>
+            <th>Peoples</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Recruitment</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-delete">delete</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span><span class="act act-export">export</span><span class="act act-import">import</span><span class="act act-configure">configure</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Onboarding</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Reports &amp; Analytics</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr></tbody>
+          </table>
+        </div>
+      </article><article class="rolecard" id="role-it_admin" data-search="IT Admin it_admin Assets, devices, and access management. system 72 Dashboard organization view My Workspace own view create edit export import Peoples organization view Assets organization view create edit delete approve reject export import configure Administration organization view edit Audit Logs organization view">
+        <div class="rolecardhead">
+          <span class="rolebadge">11</span>
+          <div>
+            <h3>IT Admin</h3>
+            <p class="rolemeta"><code>it_admin</code> <span class="pill">system</span> <span class="pill">rank 72</span> <span class="pill">6 modules</span></p>
+            <p class="muted">Assets, devices, and access management.</p>
+          </div>
+        </div>
+        <div class="tablescroll">
+          <table>
+            <thead><tr><th>Module</th><th>Actions</th><th>Scope</th></tr></thead>
+            <tbody><tr>
+            <th>Dashboard</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>My Workspace</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">own</span></td>
+          </tr><tr>
+            <th>Peoples</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Assets</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-delete">delete</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span><span class="act act-export">export</span><span class="act act-import">import</span><span class="act act-configure">configure</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Administration</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-edit">edit</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Audit Logs</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr></tbody>
+          </table>
+        </div>
+      </article><article class="rolecard" id="role-department_head" data-search="Department Head department_head Department-level management and approvals. system 70 Dashboard department view My Workspace own view create edit export import Peoples department view Recruitment department view create Time &amp; Attendance department view approve reject Leave Management department view approve reject Expenses &amp; Claims department view approve reject Performance department view create edit export import Reports &amp; Analytics department view export">
+        <div class="rolecardhead">
+          <span class="rolebadge">12</span>
+          <div>
+            <h3>Department Head</h3>
+            <p class="rolemeta"><code>department_head</code> <span class="pill">system</span> <span class="pill">rank 70</span> <span class="pill">9 modules</span></p>
+            <p class="muted">Department-level management and approvals.</p>
+          </div>
+        </div>
+        <div class="tablescroll">
+          <table>
+            <thead><tr><th>Module</th><th>Actions</th><th>Scope</th></tr></thead>
+            <tbody><tr>
+            <th>Dashboard</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">department</span></td>
+          </tr><tr>
+            <th>My Workspace</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">own</span></td>
+          </tr><tr>
+            <th>Peoples</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">department</span></td>
+          </tr><tr>
+            <th>Recruitment</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span></td>
+            <td><span class="scope">department</span></td>
+          </tr><tr>
+            <th>Time &amp; Attendance</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span></td>
+            <td><span class="scope">department</span></td>
+          </tr><tr>
+            <th>Leave Management</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span></td>
+            <td><span class="scope">department</span></td>
+          </tr><tr>
+            <th>Expenses &amp; Claims</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span></td>
+            <td><span class="scope">department</span></td>
+          </tr><tr>
+            <th>Performance</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">department</span></td>
+          </tr><tr>
+            <th>Reports &amp; Analytics</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-export">export</span></td>
+            <td><span class="scope">department</span></td>
+          </tr></tbody>
+          </table>
+        </div>
+      </article><article class="rolecard" id="role-reporting_manager" data-search="Reporting Manager reporting_manager Direct team management and approvals. system 65 Dashboard reporting view My Workspace own view create edit export import Peoples reporting view Time &amp; Attendance reporting view approve reject Leave Management reporting view approve reject Expenses &amp; Claims reporting view approve reject Performance reporting view create edit export import Reports &amp; Analytics reporting view">
+        <div class="rolecardhead">
+          <span class="rolebadge">13</span>
+          <div>
+            <h3>Reporting Manager</h3>
+            <p class="rolemeta"><code>reporting_manager</code> <span class="pill">system</span> <span class="pill">rank 65</span> <span class="pill">8 modules</span></p>
+            <p class="muted">Direct team management and approvals.</p>
+          </div>
+        </div>
+        <div class="tablescroll">
+          <table>
+            <thead><tr><th>Module</th><th>Actions</th><th>Scope</th></tr></thead>
+            <tbody><tr>
+            <th>Dashboard</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">reporting</span></td>
+          </tr><tr>
+            <th>My Workspace</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">own</span></td>
+          </tr><tr>
+            <th>Peoples</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">reporting</span></td>
+          </tr><tr>
+            <th>Time &amp; Attendance</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span></td>
+            <td><span class="scope">reporting</span></td>
+          </tr><tr>
+            <th>Leave Management</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span></td>
+            <td><span class="scope">reporting</span></td>
+          </tr><tr>
+            <th>Expenses &amp; Claims</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span></td>
+            <td><span class="scope">reporting</span></td>
+          </tr><tr>
+            <th>Performance</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">reporting</span></td>
+          </tr><tr>
+            <th>Reports &amp; Analytics</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">reporting</span></td>
+          </tr></tbody>
+          </table>
+        </div>
+      </article><article class="rolecard" id="role-team_lead" data-search="Team Lead team_lead Assigned team operations and light approvals. system 60 Dashboard team view My Workspace own view create edit export import Peoples team view Time &amp; Attendance team view approve reject Leave Management team view approve reject Performance team view">
+        <div class="rolecardhead">
+          <span class="rolebadge">14</span>
+          <div>
+            <h3>Team Lead</h3>
+            <p class="rolemeta"><code>team_lead</code> <span class="pill">system</span> <span class="pill">rank 60</span> <span class="pill">6 modules</span></p>
+            <p class="muted">Assigned team operations and light approvals.</p>
+          </div>
+        </div>
+        <div class="tablescroll">
+          <table>
+            <thead><tr><th>Module</th><th>Actions</th><th>Scope</th></tr></thead>
+            <tbody><tr>
+            <th>Dashboard</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">team</span></td>
+          </tr><tr>
+            <th>My Workspace</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span><span class="act act-export">export</span><span class="act act-import">import</span></td>
+            <td><span class="scope">own</span></td>
+          </tr><tr>
+            <th>Peoples</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">team</span></td>
+          </tr><tr>
+            <th>Time &amp; Attendance</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span></td>
+            <td><span class="scope">team</span></td>
+          </tr><tr>
+            <th>Leave Management</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-approve">approve</span><span class="act act-reject">reject</span></td>
+            <td><span class="scope">team</span></td>
+          </tr><tr>
+            <th>Performance</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">team</span></td>
+          </tr></tbody>
+          </table>
+        </div>
+      </article><article class="rolecard" id="role-auditor" data-search="Auditor auditor Read-only audit and compliance access. system 50 Dashboard organization view My Workspace own view Peoples organization view Payroll organization view Reports &amp; Analytics organization view export Compliance organization view Administration organization view Audit Logs organization view export">
+        <div class="rolecardhead">
+          <span class="rolebadge">15</span>
+          <div>
+            <h3>Auditor</h3>
+            <p class="rolemeta"><code>auditor</code> <span class="pill">system</span> <span class="pill">rank 50</span> <span class="pill">8 modules</span></p>
+            <p class="muted">Read-only audit and compliance access.</p>
+          </div>
+        </div>
+        <div class="tablescroll">
+          <table>
+            <thead><tr><th>Module</th><th>Actions</th><th>Scope</th></tr></thead>
+            <tbody><tr>
+            <th>Dashboard</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>My Workspace</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">own</span></td>
+          </tr><tr>
+            <th>Peoples</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Payroll</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Reports &amp; Analytics</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-export">export</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Compliance</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Administration</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Audit Logs</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-export">export</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr></tbody>
+          </table>
+        </div>
+      </article><article class="rolecard" id="role-employee" data-search="Employee employee Personal employee self-service (ESS). system 10 Dashboard own view My Workspace own view create edit Peoples organization view Onboarding own view edit Time &amp; Attendance own view create Leave Management own view create Payroll own view Expenses &amp; Claims own view create Performance own view edit Learning &amp; Development own view edit Assets own view edit Helpdesk own view create">
+        <div class="rolecardhead">
+          <span class="rolebadge">16</span>
+          <div>
+            <h3>Employee</h3>
+            <p class="rolemeta"><code>employee</code> <span class="pill">system</span> <span class="pill">rank 10</span> <span class="pill">12 modules</span></p>
+            <p class="muted">Personal employee self-service (ESS).</p>
+          </div>
+        </div>
+        <div class="tablescroll">
+          <table>
+            <thead><tr><th>Module</th><th>Actions</th><th>Scope</th></tr></thead>
+            <tbody><tr>
+            <th>Dashboard</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">own</span></td>
+          </tr><tr>
+            <th>My Workspace</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span><span class="act act-edit">edit</span></td>
+            <td><span class="scope">own</span></td>
+          </tr><tr>
+            <th>Peoples</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">organization</span></td>
+          </tr><tr>
+            <th>Onboarding</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-edit">edit</span></td>
+            <td><span class="scope">own</span></td>
+          </tr><tr>
+            <th>Time &amp; Attendance</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span></td>
+            <td><span class="scope">own</span></td>
+          </tr><tr>
+            <th>Leave Management</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span></td>
+            <td><span class="scope">own</span></td>
+          </tr><tr>
+            <th>Payroll</th>
+            <td class="acts"><span class="act act-view">view</span></td>
+            <td><span class="scope">own</span></td>
+          </tr><tr>
+            <th>Expenses &amp; Claims</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span></td>
+            <td><span class="scope">own</span></td>
+          </tr><tr>
+            <th>Performance</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-edit">edit</span></td>
+            <td><span class="scope">own</span></td>
+          </tr><tr>
+            <th>Learning &amp; Development</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-edit">edit</span></td>
+            <td><span class="scope">own</span></td>
+          </tr><tr>
+            <th>Assets</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-edit">edit</span></td>
+            <td><span class="scope">own</span></td>
+          </tr><tr>
+            <th>Helpdesk</th>
+            <td class="acts"><span class="act act-view">view</span><span class="act act-create">create</span></td>
+            <td><span class="scope">own</span></td>
+          </tr></tbody>
+          </table>
+        </div>
+      </article></div>
+    </section>
+
     <section id="roles">
       <h2>Role hierarchy</h2>
-      <p class="muted">Higher rank wins the primary badge. A person may hold several roles; access is the union. Home is the first page that single role can actually open. These pairs cannot be combined: payroll_admin + payroll_approver (prepares and approves payroll); payroll_admin + finance_manager (prepares and approves payroll); compensation_specialist + payroll_approver (proposes and approves salaries); compensation_specialist + finance_manager (proposes and approves salaries).</p>
-      <ol class="ranklist"><li><span class="rank">100</span><div><strong>Super Admin</strong> <code>super_admin</code><div class="muted">Platform control — companies, users, and system configuration. Home: <code>/companies</code></div></div></li><li><span class="rank">95</span><div><strong>Company Admin</strong> <code>company_admin</code><div class="muted">Tenant admin — users, policies, workflows, and org oversight. Day-to-day HR ops stay with HR Head. Home: <code>/users</code></div></div></li><li><span class="rank">90</span><div><strong>HR Head</strong> <code>hr_head</code><div class="muted">HR leadership — people, hiring, leave, performance, and employee services across the company. Home: <code>/dashboard</code></div></div></li><li><span class="rank">88</span><div><strong>Payroll Admin</strong> <code>payroll_admin</code><div class="muted">Payroll preparation and processing (maker). Home: <code>/payroll</code></div></div></li><li><span class="rank">87</span><div><strong>Payroll Approver</strong> <code>payroll_approver</code><div class="muted">Payroll validation and approval (checker). Home: <code>/payroll</code></div></div></li><li><span class="rank">86</span><div><strong>Finance Manager</strong> <code>finance_manager</code><div class="muted">Payroll financial review and payment authorization. Home: <code>/payroll</code></div></div></li><li><span class="rank">85</span><div><strong>HR Manager</strong> <code>hr_manager</code><div class="muted">HR operations and employee lifecycle. Home: <code>/dashboard</code></div></div></li><li><span class="rank">80</span><div><strong>HR Executive</strong> <code>hr_executive</code><div class="muted">Employee records, documents, and HR requests. Home: <code>/dashboard</code></div></div></li><li><span class="rank">78</span><div><strong>Compliance Officer</strong> <code>compliance_officer</code><div class="muted">Statutory and compliance monitoring. Home: <code>/dashboard</code></div></div></li><li><span class="rank">75</span><div><strong>Recruiter</strong> <code>recruiter</code><div class="muted">Hiring and candidate management. Home: <code>/dashboard</code></div></div></li><li><span class="rank">72</span><div><strong>IT Admin</strong> <code>it_admin</code><div class="muted">Assets, devices, and access management. Home: <code>/dashboard</code></div></div></li><li><span class="rank">70</span><div><strong>Department Head</strong> <code>department_head</code><div class="muted">Department-level management and approvals. Home: <code>/team</code></div></div></li><li><span class="rank">68</span><div><strong>Compensation Specialist</strong> <code>compensation_specialist</code><div class="muted">Salary structures and revision workflows. Home: <code>/leave</code></div></div></li><li><span class="rank">65</span><div><strong>Reporting Manager</strong> <code>reporting_manager</code><div class="muted">Direct team management and approvals. Home: <code>/team</code></div></div></li><li><span class="rank">62</span><div><strong>HR Business Partner</strong> <code>hr_business_partner</code><div class="muted">Department partner for people decisions. Home: <code>/dashboard</code></div></div></li><li><span class="rank">60</span><div><strong>Team Lead</strong> <code>team_lead</code><div class="muted">Assigned team operations and light approvals. Home: <code>/team</code></div></div></li><li><span class="rank">58</span><div><strong>Branch HR</strong> <code>branch_hr</code><div class="muted">Location-scoped HR operations. Home: <code>/attendance</code></div></div></li><li><span class="rank">55</span><div><strong>Attendance Administrator</strong> <code>attendance_admin</code><div class="muted">Configure and correct organization attendance. Home: <code>/attendance</code></div></div></li><li><span class="rank">55</span><div><strong>Leave Administrator</strong> <code>leave_admin</code><div class="muted">Leave policies and organization leave administration. Home: <code>/dashboard</code></div></div></li><li><span class="rank">55</span><div><strong>Performance Manager</strong> <code>performance_manager</code><div class="muted">Goals, reviews, and performance cycles. Home: <code>/performance/kras</code></div></div></li><li><span class="rank">50</span><div><strong>Auditor</strong> <code>auditor</code><div class="muted">Read-only audit and compliance access. Home: <code>/dashboard</code></div></div></li><li><span class="rank">48</span><div><strong>Recruitment Coordinator</strong> <code>recruitment_coordinator</code><div class="muted">Coordinate interviews and offers. Home: <code>/leave</code></div></div></li><li><span class="rank">45</span><div><strong>Expense Approver</strong> <code>expense_approver</code><div class="muted">Approve reimbursements within assigned scope. Home: <code>/leave</code></div></div></li><li><span class="rank">42</span><div><strong>Helpdesk Administrator</strong> <code>helpdesk_admin</code><div class="muted">Route and resolve employee HR tickets. Home: <code>/leave</code></div></div></li><li><span class="rank">10</span><div><strong>Employee</strong> <code>employee</code><div class="muted">Personal employee self-service (ESS). Home: <code>/attendance</code></div></div></li></ol>
+      <p class="muted">Higher rank wins the primary badge. A person may hold several roles; access is the union. Home is the first page that single role can actually open. These pairs cannot be combined: payroll_admin + payroll_approver (prepares and approves payroll); payroll_admin + finance_manager (prepares and approves payroll).</p>
+      <ol class="ranklist"><li><span class="rank">100</span><div><strong>Super Admin</strong> <code>super_admin</code><div class="muted">Platform control — companies, users, and system configuration. Home: <code>/companies</code></div></div></li><li><span class="rank">95</span><div><strong>Company Admin</strong> <code>company_admin</code><div class="muted">Tenant admin — users, policies, workflows, and org oversight. Day-to-day HR ops stay with HR Head. Home: <code>/users</code></div></div></li><li><span class="rank">90</span><div><strong>HR Head</strong> <code>hr_head</code><div class="muted">HR leadership — people, hiring, leave, performance, and employee services across the company. Home: <code>/dashboard</code></div></div></li><li><span class="rank">88</span><div><strong>Payroll Admin</strong> <code>payroll_admin</code><div class="muted">Payroll preparation and processing (maker). Home: <code>/payroll</code></div></div></li><li><span class="rank">87</span><div><strong>Payroll Approver</strong> <code>payroll_approver</code><div class="muted">Payroll validation and approval (checker). Home: <code>/payroll</code></div></div></li><li><span class="rank">86</span><div><strong>Finance Manager</strong> <code>finance_manager</code><div class="muted">Payroll financial review and payment authorization. Home: <code>/payroll</code></div></div></li><li><span class="rank">85</span><div><strong>HR Manager</strong> <code>hr_manager</code><div class="muted">HR operations and employee lifecycle. Home: <code>/dashboard</code></div></div></li><li><span class="rank">80</span><div><strong>HR Executive</strong> <code>hr_executive</code><div class="muted">Employee records, documents, and HR requests. Home: <code>/dashboard</code></div></div></li><li><span class="rank">78</span><div><strong>Compliance Officer</strong> <code>compliance_officer</code><div class="muted">Statutory and compliance monitoring. Home: <code>/dashboard</code></div></div></li><li><span class="rank">75</span><div><strong>Recruiter</strong> <code>recruiter</code><div class="muted">Hiring and candidate management. Home: <code>/dashboard</code></div></div></li><li><span class="rank">72</span><div><strong>IT Admin</strong> <code>it_admin</code><div class="muted">Assets, devices, and access management. Home: <code>/dashboard</code></div></div></li><li><span class="rank">70</span><div><strong>Department Head</strong> <code>department_head</code><div class="muted">Department-level management and approvals. Home: <code>/team</code></div></div></li><li><span class="rank">65</span><div><strong>Reporting Manager</strong> <code>reporting_manager</code><div class="muted">Direct team management and approvals. Home: <code>/team</code></div></div></li><li><span class="rank">60</span><div><strong>Team Lead</strong> <code>team_lead</code><div class="muted">Assigned team operations and light approvals. Home: <code>/team</code></div></div></li><li><span class="rank">50</span><div><strong>Auditor</strong> <code>auditor</code><div class="muted">Read-only audit and compliance access. Home: <code>/dashboard</code></div></div></li><li><span class="rank">10</span><div><strong>Employee</strong> <code>employee</code><div class="muted">Personal employee self-service (ESS). Home: <code>/attendance</code></div></div></li></ol>
       <h3>Sidebar by role</h3>
       <div class="scroll">
         <table>
@@ -467,23 +1464,11 @@
                   <td><code>/team</code></td>
                   <td>Dashboard, Recruitment, Time &amp; Attendance, Leave Management, Expenses &amp; Claims, Performance, Reports &amp; Analytics, My Team, Org chart, Documents, My Finances, Holidays, Workplace</td>
                 </tr><tr>
-                  <td>68</td>
-                  <td>Compensation Specialist<div class="muted">compensation_specialist</div></td>
-                  <td>custom</td>
-                  <td><code>/leave</code></td>
-                  <td>Leave Management, Payroll, Reports &amp; Analytics, Org chart, Documents, My Finances, Workplace</td>
-                </tr><tr>
                   <td>65</td>
                   <td>Reporting Manager<div class="muted">reporting_manager</div></td>
                   <td>system</td>
                   <td><code>/team</code></td>
                   <td>Dashboard, Time &amp; Attendance, Leave Management, Expenses &amp; Claims, Performance, Reports &amp; Analytics, My Team, Org chart, Documents, My Finances, Holidays, Workplace</td>
-                </tr><tr>
-                  <td>62</td>
-                  <td>HR Business Partner<div class="muted">hr_business_partner</div></td>
-                  <td>custom</td>
-                  <td><code>/dashboard</code></td>
-                  <td>Dashboard, Peoples, Leave Management, Performance, Reports &amp; Analytics, Org chart, Holidays</td>
                 </tr><tr>
                   <td>60</td>
                   <td>Team Lead<div class="muted">team_lead</div></td>
@@ -491,53 +1476,11 @@
                   <td><code>/team</code></td>
                   <td>Dashboard, Time &amp; Attendance, Leave Management, Performance, My Team, Org chart, Documents, My Finances, Holidays, Workplace</td>
                 </tr><tr>
-                  <td>58</td>
-                  <td>Branch HR<div class="muted">branch_hr</div></td>
-                  <td>custom</td>
-                  <td><code>/attendance</code></td>
-                  <td>Dashboard, Peoples, Onboarding, Time &amp; Attendance, Leave Management, Helpdesk, My Team, Org chart, Documents, My Finances, Holidays, Workplace</td>
-                </tr><tr>
-                  <td>55</td>
-                  <td>Attendance Administrator<div class="muted">attendance_admin</div></td>
-                  <td>custom</td>
-                  <td><code>/attendance</code></td>
-                  <td>Dashboard, Time &amp; Attendance, Leave Management, Reports &amp; Analytics, Documents, My Finances, Workplace</td>
-                </tr><tr>
-                  <td>55</td>
-                  <td>Leave Administrator<div class="muted">leave_admin</div></td>
-                  <td>custom</td>
-                  <td><code>/dashboard</code></td>
-                  <td>Dashboard, Leave Management, Reports &amp; Analytics, Documents, My Finances, Holidays, Workplace</td>
-                </tr><tr>
-                  <td>55</td>
-                  <td>Performance Manager<div class="muted">performance_manager</div></td>
-                  <td>custom</td>
-                  <td><code>/performance/kras</code></td>
-                  <td>Leave Management, Performance, Reports &amp; Analytics, Documents, My Finances, Workplace</td>
-                </tr><tr>
                   <td>50</td>
                   <td>Auditor<div class="muted">auditor</div></td>
                   <td>system</td>
                   <td><code>/dashboard</code></td>
                   <td>Dashboard, Peoples, Leave Management, Payroll, Reports &amp; Analytics, Compliance, Administration, Audit Logs, Org chart, Documents, My Finances, Workplace</td>
-                </tr><tr>
-                  <td>48</td>
-                  <td>Recruitment Coordinator<div class="muted">recruitment_coordinator</div></td>
-                  <td>custom</td>
-                  <td><code>/leave</code></td>
-                  <td>Recruitment, Onboarding, Leave Management, Documents, My Finances, Workplace</td>
-                </tr><tr>
-                  <td>45</td>
-                  <td>Expense Approver<div class="muted">expense_approver</div></td>
-                  <td>custom</td>
-                  <td><code>/leave</code></td>
-                  <td>Leave Management, Expenses &amp; Claims, Documents, My Finances, Workplace</td>
-                </tr><tr>
-                  <td>42</td>
-                  <td>Helpdesk Administrator<div class="muted">helpdesk_admin</div></td>
-                  <td>custom</td>
-                  <td><code>/leave</code></td>
-                  <td>Leave Management, Helpdesk, Documents, My Finances, Workplace</td>
                 </tr><tr>
                   <td>10</td>
                   <td>Employee<div class="muted">employee</div></td>
@@ -596,41 +1539,14 @@
                   <th>Department Head</th>
                   <td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td>
                 </tr><tr>
-                  <th>Compensation Specialist</th>
-                  <td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td>
-                </tr><tr>
                   <th>Reporting Manager</th>
                   <td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td>
-                </tr><tr>
-                  <th>HR Business Partner</th>
-                  <td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td>
                 </tr><tr>
                   <th>Team Lead</th>
                   <td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td>
                 </tr><tr>
-                  <th>Branch HR</th>
-                  <td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td>
-                </tr><tr>
-                  <th>Attendance Administrator</th>
-                  <td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td>
-                </tr><tr>
-                  <th>Leave Administrator</th>
-                  <td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td>
-                </tr><tr>
-                  <th>Performance Manager</th>
-                  <td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td>
-                </tr><tr>
                   <th>Auditor</th>
                   <td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td>
-                </tr><tr>
-                  <th>Recruitment Coordinator</th>
-                  <td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td>
-                </tr><tr>
-                  <th>Expense Approver</th>
-                  <td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td>
-                </tr><tr>
-                  <th>Helpdesk Administrator</th>
-                  <td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td>
                 </tr><tr>
                   <th>Employee</th>
                   <td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td>
@@ -648,7 +1564,7 @@
         <table>
           <thead><tr><th>Role</th><th>Dashboard</th><th>My Workspace</th><th>Peoples</th><th>Recruitment</th><th>Onboarding</th><th>Time &amp; Attendance</th><th>Leave Management</th><th>Payroll</th><th>Expenses &amp; Claims</th><th>Performance</th><th>Learning &amp; Development</th><th>Assets</th><th>Helpdesk</th><th>Engagement</th><th>Reports &amp; Analytics</th><th>Compliance</th><th>Workflows</th><th>Administration</th><th>Audit Logs</th></tr></thead>
           <tbody>
-            <tr><th>Super Admin</th><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view, export<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td><td>view, export<div class="muted">organization</div></td><td>view, configure<div class="muted">organization</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td></tr><tr><th>Company Admin</th><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view, export, configure<div class="muted">organization</div></td><td>view, export, configure<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td><td>view, export, configure<div class="muted">organization</div></td><td>view, configure<div class="muted">organization</div></td><td>view, create, edit, configure<div class="muted">organization</div></td><td>view, export<div class="muted">organization</div></td></tr><tr><th>HR Head</th><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td class="muted">—</td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, export<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td>view, create, edit<div class="muted">organization</div></td><td class="muted">—</td></tr><tr><th>Payroll Admin</th><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td></tr><tr><th>Payroll Approver</th><td>view<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, approve, reject, export<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td></tr><tr><th>Finance Manager</th><td>view<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view, create<div class="muted">own</div></td><td>view, create<div class="muted">own</div></td><td>view, approve, export<div class="muted">organization</div></td><td>view, approve, reject, export<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td></tr><tr><th>HR Manager</th><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, approve, reject, export<div class="muted">organization</div></td><td class="muted">—</td><td>view, approve, reject<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, export<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>HR Executive</th><td>view<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td class="muted">—</td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td class="muted">—</td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>Compliance Officer</th><td>view<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td></tr><tr><th>Recruiter</th><td>view<div class="muted">own</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view<div class="muted">organization</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>IT Admin</th><td>view<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, edit<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td></tr><tr><th>Department Head</th><td>view<div class="muted">department</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view<div class="muted">department</div></td><td>view, create<div class="muted">department</div></td><td class="muted">—</td><td>view, approve, reject<div class="muted">department</div></td><td>view, approve, reject<div class="muted">department</div></td><td class="muted">—</td><td>view, approve, reject<div class="muted">department</div></td><td>view, create, edit, export, import<div class="muted">department</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">department</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>Compensation Specialist</th><td class="muted">—</td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, create, edit, export, import<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>Reporting Manager</th><td>view<div class="muted">reporting</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view<div class="muted">reporting</div></td><td class="muted">—</td><td class="muted">—</td><td>view, approve, reject<div class="muted">reporting</div></td><td>view, approve, reject<div class="muted">reporting</div></td><td class="muted">—</td><td>view, approve, reject<div class="muted">reporting</div></td><td>view, create, edit, export, import<div class="muted">reporting</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">reporting</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>HR Business Partner</th><td>view<div class="muted">department</div></td><td class="muted">—</td><td>view, create, edit, export, import<div class="muted">department</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, approve, reject<div class="muted">department</div></td><td class="muted">—</td><td class="muted">—</td><td>view, create, edit, export, import<div class="muted">department</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">department</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>Team Lead</th><td>view<div class="muted">team</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view<div class="muted">team</div></td><td class="muted">—</td><td class="muted">—</td><td>view, approve, reject<div class="muted">team</div></td><td>view, approve, reject<div class="muted">team</div></td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">team</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>Branch HR</th><td>view<div class="muted">location</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view, create, edit, export, import<div class="muted">location</div></td><td class="muted">—</td><td>view, create, edit, export, import<div class="muted">location</div></td><td>view, create, edit, export, import<div class="muted">location</div></td><td>view, approve, reject<div class="muted">location</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, create, edit, export, import<div class="muted">location</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>Attendance Administrator</th><td>view<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>Leave Administrator</th><td>view<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>Performance Manager</th><td class="muted">—</td><td>view, create, edit, export, import<div class="muted">own</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>Auditor</th><td>view<div class="muted">organization</div></td><td>view<div class="muted">own</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td>view<div class="muted">organization</div></td><td>view, export<div class="muted">organization</div></td></tr><tr><th>Recruitment Coordinator</th><td class="muted">—</td><td>view, create, edit, export, import<div class="muted">own</div></td><td class="muted">—</td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>Expense Approver</th><td class="muted">—</td><td>view, create, edit, export, import<div class="muted">own</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, approve, reject<div class="muted">department</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>Helpdesk Administrator</th><td class="muted">—</td><td>view, create, edit, export, import<div class="muted">own</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>Employee</th><td>view<div class="muted">own</div></td><td>view, create, edit<div class="muted">own</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td>view, edit<div class="muted">own</div></td><td>view, create<div class="muted">own</div></td><td>view, create<div class="muted">own</div></td><td>view<div class="muted">own</div></td><td>view, create<div class="muted">own</div></td><td>view, edit<div class="muted">own</div></td><td>view, edit<div class="muted">own</div></td><td>view, edit<div class="muted">own</div></td><td>view, create<div class="muted">own</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr>
+            <tr><th>Super Admin</th><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view, export<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td><td>view, export<div class="muted">organization</div></td><td>view, configure<div class="muted">organization</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td></tr><tr><th>Company Admin</th><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view, export, configure<div class="muted">organization</div></td><td>view, export, configure<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td><td>view, export, configure<div class="muted">organization</div></td><td>view, configure<div class="muted">organization</div></td><td>view, create, edit, configure<div class="muted">organization</div></td><td>view, export<div class="muted">organization</div></td></tr><tr><th>HR Head</th><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td class="muted">—</td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, export<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td>view, create, edit<div class="muted">organization</div></td><td class="muted">—</td></tr><tr><th>Payroll Admin</th><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td></tr><tr><th>Payroll Approver</th><td>view<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, approve, reject, export<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td></tr><tr><th>Finance Manager</th><td>view<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view, create<div class="muted">own</div></td><td>view, create<div class="muted">own</div></td><td>view, approve, export<div class="muted">organization</div></td><td>view, approve, reject, export<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td></tr><tr><th>HR Manager</th><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, approve, reject, export<div class="muted">organization</div></td><td class="muted">—</td><td>view, approve, reject<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, export<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>HR Executive</th><td>view<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td class="muted">—</td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td class="muted">—</td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>Compliance Officer</th><td>view<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td></tr><tr><th>Recruiter</th><td>view<div class="muted">own</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view<div class="muted">organization</div></td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>IT Admin</th><td>view<div class="muted">organization</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, create, edit, delete, approve, reject, export, import, configure<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, edit<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td></tr><tr><th>Department Head</th><td>view<div class="muted">department</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view<div class="muted">department</div></td><td>view, create<div class="muted">department</div></td><td class="muted">—</td><td>view, approve, reject<div class="muted">department</div></td><td>view, approve, reject<div class="muted">department</div></td><td class="muted">—</td><td>view, approve, reject<div class="muted">department</div></td><td>view, create, edit, export, import<div class="muted">department</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">department</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>Reporting Manager</th><td>view<div class="muted">reporting</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view<div class="muted">reporting</div></td><td class="muted">—</td><td class="muted">—</td><td>view, approve, reject<div class="muted">reporting</div></td><td>view, approve, reject<div class="muted">reporting</div></td><td class="muted">—</td><td>view, approve, reject<div class="muted">reporting</div></td><td>view, create, edit, export, import<div class="muted">reporting</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">reporting</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>Team Lead</th><td>view<div class="muted">team</div></td><td>view, create, edit, export, import<div class="muted">own</div></td><td>view<div class="muted">team</div></td><td class="muted">—</td><td class="muted">—</td><td>view, approve, reject<div class="muted">team</div></td><td>view, approve, reject<div class="muted">team</div></td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">team</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr><tr><th>Auditor</th><td>view<div class="muted">organization</div></td><td>view<div class="muted">own</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>view, export<div class="muted">organization</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td>view<div class="muted">organization</div></td><td>view, export<div class="muted">organization</div></td></tr><tr><th>Employee</th><td>view<div class="muted">own</div></td><td>view, create, edit<div class="muted">own</div></td><td>view<div class="muted">organization</div></td><td class="muted">—</td><td>view, edit<div class="muted">own</div></td><td>view, create<div class="muted">own</div></td><td>view, create<div class="muted">own</div></td><td>view<div class="muted">own</div></td><td>view, create<div class="muted">own</div></td><td>view, edit<div class="muted">own</div></td><td>view, edit<div class="muted">own</div></td><td>view, edit<div class="muted">own</div></td><td>view, create<div class="muted">own</div></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td></tr>
           </tbody>
         </table>
       </div>
@@ -657,7 +1573,7 @@
     <section id="api">
       <h2>API hierarchy</h2>
       <p class="muted">Every live route method under <code>src/app/api</code> is listed. Errors use <code>{ "error": { "code": "…", "message": "…" } }</code>. Authenticated calls send the session cookie. Company isolation applies after the role check.</p>
-      <ul class="uitree"><li>Authentication<ul><li><span class="pill">POST</span> <code>/api/auth/login</code> — Sign in. Demo accounts work in next dev and in deployments without Supabase Auth.</li><li><span class="pill">GET</span> <code>/api/auth/demo-users</code> — Quick-pick list for the login page. Empty when demo login is off.</li><li><span class="pill">GET</span> <code>/api/auth/sso</code> — Start company Google sign-in. Redirects to Google when Supabase Auth is configured, otherwise back to login.</li><li><span class="pill">GET</span> <code>/api/auth/callback</code> — Finish Google sign-in and open the HRMS home page when the Google email matches a login.</li><li><span class="pill">GET</span> <code>/api/auth/me</code> — Current session user and linked employee record.</li><li><span class="pill">POST</span> <code>/api/auth/logout</code> — Clears the demo session cookie and signs out of Supabase when configured.</li><li><span class="pill">POST</span> <code>/api/auth/signup</code> — Activate an HRMS account that HR already created. Password must be at least 12 characters.</li><li><span class="pill">POST</span> <code>/api/auth/otp/send</code> — While demo login is on, send a demo OTP for a linked mobile. SMS stays off until a provider is configured.</li><li><span class="pill">POST</span> <code>/api/auth/otp/verify</code> — Verify the demo OTP and start the same session as password sign-in.</li><li><span class="pill">GET</span> <code>/api/careers?company=orange-data-tech</code> — List published open jobs for a company career page.</li><li><span class="pill">POST</span> <code>/api/careers</code> — Apply to a published job. The candidate appears in Recruitment for that company.</li><li><span class="pill">GET</span> <code>/api/companies/portal?company=orange-data-tech</code> — Login-page branding for a company slug.</li></ul></li><li>People, org chart, and team<ul><li><span class="pill">GET</span> <code>/api/employees?q=&amp;department=</code> — Company roster. Super Admin sees every company; others see their own tenant.</li><li><span class="pill">GET</span> <code>/api/employees/:id</code> — One employee, manager, direct reports, and reporting chain. Other companies return 404.</li><li><span class="pill">PATCH</span> <code>/api/employees/:id</code> — Update personal and contact fields on your own profile.</li><li><span class="pill">GET</span> <code>/api/org</code> — Org chart forest for the viewer's company.</li><li><span class="pill">PATCH</span> <code>/api/org</code> — Move a person to a new manager, or to the top when managerId is null.</li><li><span class="pill">POST</span> <code>/api/org</code> — Add a person to the chart and the employee directory.</li><li><span class="pill">GET</span> <code>/api/team?month=2026-12</code> — Month calendar of attendance for the company or reporting line. Defaults to the current month.</li></ul></li><li>Attendance, leave, and holidays<ul><li><span class="pill">GET</span> <code>/api/attendance?employeeId=</code> — Current-month attendance, clock session, and requests. meta.asOf is today in Asia/Kolkata.</li><li><span class="pill">POST</span> <code>/api/attendance</code> — Clock in or out, mark WFH or on duty, or raise an attendance request.</li><li><span class="pill">PATCH</span> <code>/api/attendance</code> — Approve or reject an attendance request.</li><li><span class="pill">GET</span> <code>/api/leave?scope=all&amp;status=</code> — Available balances (pending requests reserved) plus own, team, pending-for-me, and already decided requests. meta.canApply and meta.canApprove decide which tabs the Leave page shows. scope=mine or scope=approve narrows the list.</li><li><span class="pill">POST</span> <code>/api/leave</code> — Apply for own leave. Requires workspace.create or leave.create. Weekends and holidays are skipped. Invalid types or dates, overlapping pending or approved leave, and insufficient available balance are rejected.</li><li><span class="pill">PATCH</span> <code>/api/leave</code> — Approve, reject, or cancel a pending leave request. Approvers are the direct manager, roles with leave.approve inside their scope, or Company Admin when the person has no manager. Only the requester can cancel, and nobody can decide their own leave.</li><li><span class="pill">GET</span> <code>/api/holidays</code> — Company holiday calendar. meta.asOf is today. meta.canManage is true for HR.</li><li><span class="pill">POST</span> <code>/api/holidays</code> — Add a company holiday. Leave day counts and payroll working days use the updated calendar.</li></ul></li><li>Payroll, salary, pay runs, and ACH<ul><li><span class="pill">GET</span> <code>/api/payroll?scope=mine|all</code> — Payslips from December 2025 through the current month. Latest cycle is the current month.</li><li><span class="pill">GET</span> <code>/api/payroll/:id</code> — One payslip and the employer letterhead.</li><li><span class="pill">GET</span> <code>/api/finance</code> — Pay summary, full pay history, bank, statutory, and identity documents.</li><li><span class="pill">GET</span> <code>/api/payroll/salary</code> — Salary rows, verification summary, revisions, and the caller's payroll access.</li><li><span class="pill">POST</span> <code>/api/payroll/salary</code> — Maker-checker salary changes. The proposer cannot approve their own change or their own salary.</li><li><span class="pill">GET</span> <code>/api/payroll/runs</code> — Pay runs, available months, masked ACH settings, and employee bank readiness.</li><li><span class="pill">POST</span> <code>/api/payroll/runs</code> — Create a draft pay run for one month.</li><li><span class="pill">GET</span> <code>/api/payroll/runs/:id</code> — Pay run detail.</li><li><span class="pill">POST</span> <code>/api/payroll/runs/:id</code> — approve and release need payroll.approve. generate_ach and mark_sent need payroll.export. cancel needs prepare or approve.</li><li><span class="pill">GET</span> <code>/api/payroll/runs/:id/ach</code> — Download the NACHA .ach file as text/plain.</li><li><span class="pill">GET</span> <code>/api/payroll/ach/settings</code> — Masked company ACH settings and validation issues.</li><li><span class="pill">PUT</span> <code>/api/payroll/ach/settings</code> — Save company bank originator settings. Full account numbers are never returned.</li><li><span class="pill">PUT</span> <code>/api/payroll/ach/bank</code> — Save one employee's ACH bank details. Response is masked.</li><li><span class="pill">POST</span> <code>/api/payroll/ach/sample</code> — Load sandbox bank details for trying the ACH flow.</li></ul></li><li>Documents, performance, and workspace<ul><li><span class="pill">GET</span> <code>/api/documents?status=&amp;category=&amp;q=&amp;employeeId=</code> — Documents stay on file across months. Employees see their own files.</li><li><span class="pill">POST</span> <code>/api/documents</code> — Upload metadata for a document. Employee uploads wait for HR review.</li><li><span class="pill">PATCH</span> <code>/api/documents</code> — Approve or reject a document.</li><li><span class="pill">DELETE</span> <code>/api/documents?id=</code> — Remove a document.</li><li><span class="pill">GET</span> <code>/api/documents/:id</code> — Open one document.</li><li><span class="pill">GET</span> <code>/api/performance?section=kras|meetings|skills|growth&amp;scope=me</code> — KRAs, 1:1 meetings, skills, or growth plans for the caller.</li><li><span class="pill">POST</span> <code>/api/performance</code> — Create KRAs, meetings, action items, skills, or growth goals.</li><li><span class="pill">PATCH</span> <code>/api/performance</code> — Update progress, meeting notes, skills, or growth goals.</li><li><span class="pill">GET</span> <code>/api/board</code> — Company announcement notes.</li><li><span class="pill">POST</span> <code>/api/board</code> — Post an announcement.</li><li><span class="pill">GET</span> <code>/api/praise?scope=organization|department</code> — Praise feed and peers in the same company.</li><li><span class="pill">POST</span> <code>/api/praise</code> — Create praise, toggle a like, or add a comment.</li><li><span class="pill">GET</span> <code>/api/notifications</code> — Live notifications for both the person who applied and the approver. Covers leave, attendance, documents, salary changes, holidays, payslips, helpdesk, expenses, onboarding, and IT device-update requests. Returns an empty list when in-app notifications are turned off for the company.</li><li><span class="pill">PATCH</span> <code>/api/notifications</code> — Mark one notification or all as read.</li></ul></li><li>Administration and platform<ul><li><span class="pill">GET</span> <code>/api/users</code> — Users the actor may see, with whether each role set can be edited.</li><li><span class="pill">POST</span> <code>/api/users</code> — Create a login, or assign roles. Creating a user also creates an employee record when none is linked.</li><li><span class="pill">GET</span> <code>/api/settings</code> — Display settings, plus maintenance mode and support email.</li><li><span class="pill">PATCH</span> <code>/api/settings</code> — Update boolean display settings for every role.</li><li><span class="pill">GET</span> <code>/api/companies</code> — Tenant list with seat and billing stats.</li><li><span class="pill">POST</span> <code>/api/companies</code> — Create a company tenant.</li><li><span class="pill">GET</span> <code>/api/companies/:id</code> — One company, its employees, users, and billing.</li><li><span class="pill">PATCH</span> <code>/api/companies/:id</code> — Update company profile, GST, billing cycle, or status.</li><li><span class="pill">GET</span> <code>/api/platform/overview</code> — Platform dashboard totals.</li><li><span class="pill">GET</span> <code>/api/platform/services</code> — Service catalog and per-company enablement.</li><li><span class="pill">POST</span> <code>/api/platform/services</code> — Turn a platform service on or off for one company.</li><li><span class="pill">GET</span> <code>/api/platform/audit</code> — Platform audit events. The audit page can export the same trail as CSV.</li><li><span class="pill">GET</span> <code>/api/platform/settings</code> — Seat price, billing defaults, maintenance mode.</li><li><span class="pill">POST</span> <code>/api/platform/settings</code> — Save platform settings.</li><li><span class="pill">GET</span> <code>/api/modules/:slug</code> — Load one working module. Assets returns every company employee with their equipment list for IT Admin, and only the signed-in employee's devices for employees.</li><li><span class="pill">POST</span> <code>/api/modules/:slug</code> — Run a module action such as start onboarding, publish a job, parse a resume, save a scorecard, submit an expense, assign equipment, save device details, or ask an employee to update device details.</li><li><span class="pill">GET</span> <code>/api/workplace</code> — Shifts, overtime, leave policy, encashment, tax, loans, exit, offers, letters, reviews, calibration, timesheets, Form 24Q, and statutory returns for the signed-in company.</li><li><span class="pill">POST</span> <code>/api/workplace</code> — Run a workplace action such as save_leave_policy, request_encash, device_punch, generate_24q, issue_letter, calibrate, open_pip, save_tax, settle_exit, accept_offer, or generate_returns. Each action checks the signed-in role.</li><li><span class="pill">POST</span> <code>/api/ask</code> — Answer a question from the signed-in person's live leave, attendance, payroll, and people records.</li><li><span class="pill">GET</span> <code>/api/health/database</code> — Reports SQLite local mode, Vercel demo storage, or Supabase Postgres connectivity.</li></ul></li></ul>
+      <ul class="uitree"><li>Authentication<ul><li><span class="pill">POST</span> <code>/api/auth/login</code> — Sign in. Demo accounts work in next dev and in deployments without Supabase Auth.</li><li><span class="pill">GET</span> <code>/api/auth/demo-users</code> — Quick-pick list for the login page. Empty when demo login is off.</li><li><span class="pill">GET</span> <code>/api/auth/sso</code> — Start company Google sign-in. Redirects to Google when Supabase Auth is configured, otherwise back to login.</li><li><span class="pill">GET</span> <code>/api/auth/callback</code> — Finish Google sign-in and open the HRMS home page when the Google email matches a login.</li><li><span class="pill">GET</span> <code>/api/auth/me</code> — Current session user and linked employee record.</li><li><span class="pill">POST</span> <code>/api/auth/logout</code> — Clears the demo session cookie and signs out of Supabase when configured.</li><li><span class="pill">GET</span> <code>/api/theme</code> — Light or dark mode saved for the signed-in account. Null until that person chooses.</li><li><span class="pill">PATCH</span> <code>/api/theme</code> — Save light or dark mode for the signed-in account only.</li><li><span class="pill">POST</span> <code>/api/auth/signup</code> — Activate an HRMS account that HR already created. Password must be at least 12 characters.</li><li><span class="pill">POST</span> <code>/api/auth/otp/send</code> — While demo login is on, send a demo OTP for a linked mobile. SMS stays off until a provider is configured.</li><li><span class="pill">POST</span> <code>/api/auth/otp/verify</code> — Verify the demo OTP and start the same session as password sign-in.</li><li><span class="pill">GET</span> <code>/api/careers?company=orange-data-tech</code> — List published open jobs for a company career page.</li><li><span class="pill">POST</span> <code>/api/careers</code> — Apply to a published job. The candidate appears in Recruitment for that company.</li><li><span class="pill">GET</span> <code>/api/companies/portal?company=orange-data-tech</code> — Login-page branding for a company slug.</li></ul></li><li>People, org chart, and team<ul><li><span class="pill">GET</span> <code>/api/employees?q=&amp;department=</code> — Company roster. Super Admin sees every company; others see their own tenant.</li><li><span class="pill">GET</span> <code>/api/employees/:id</code> — One employee, manager, direct reports, and reporting chain. Other companies return 404.</li><li><span class="pill">PATCH</span> <code>/api/employees/:id</code> — Update personal and contact fields on your own profile.</li><li><span class="pill">GET</span> <code>/api/org</code> — Org chart forest for the viewer's company.</li><li><span class="pill">PATCH</span> <code>/api/org</code> — Move a person to a new manager, or to the top when managerId is null.</li><li><span class="pill">POST</span> <code>/api/org</code> — Add a person to the chart and the employee directory.</li><li><span class="pill">GET</span> <code>/api/team?month=2026-12</code> — Month calendar of attendance for the company or reporting line. Defaults to the current month.</li></ul></li><li>Attendance, leave, and holidays<ul><li><span class="pill">GET</span> <code>/api/attendance?employeeId=</code> — Current-month attendance, clock session, and requests. meta.asOf is today in Asia/Kolkata.</li><li><span class="pill">POST</span> <code>/api/attendance</code> — Clock in or out, mark WFH or on duty, or raise an attendance request.</li><li><span class="pill">PATCH</span> <code>/api/attendance</code> — Approve or reject an attendance request.</li><li><span class="pill">GET</span> <code>/api/leave?scope=all&amp;status=</code> — Available balances (pending requests reserved) plus own, team, pending-for-me, and already decided requests. meta.canApply and meta.canApprove decide which tabs the Leave page shows. scope=mine or scope=approve narrows the list.</li><li><span class="pill">POST</span> <code>/api/leave</code> — Apply for own leave. Requires workspace.create or leave.create. Weekends and holidays are skipped. Invalid types or dates, overlapping pending or approved leave, and insufficient available balance are rejected.</li><li><span class="pill">PATCH</span> <code>/api/leave</code> — Approve, reject, or cancel a pending leave request. Approvers are the direct manager, roles with leave.approve inside their scope, or Company Admin when the person has no manager. Only the requester can cancel, and nobody can decide their own leave.</li><li><span class="pill">GET</span> <code>/api/holidays</code> — Company holiday calendar. meta.asOf is today. meta.canManage is true for HR.</li><li><span class="pill">POST</span> <code>/api/holidays</code> — Add a company holiday. Leave day counts and payroll working days use the updated calendar.</li></ul></li><li>Payroll, salary, pay runs, and ACH<ul><li><span class="pill">GET</span> <code>/api/payroll?scope=mine|all</code> — Payslips from December 2025 through the current month. Latest cycle is the current month.</li><li><span class="pill">GET</span> <code>/api/payroll/:id</code> — One payslip and the employer letterhead.</li><li><span class="pill">GET</span> <code>/api/finance</code> — Pay summary, full pay history, bank, statutory, and identity documents.</li><li><span class="pill">GET</span> <code>/api/payroll/salary</code> — Salary rows, verification summary, revisions, and the caller's payroll access.</li><li><span class="pill">POST</span> <code>/api/payroll/salary</code> — Maker-checker salary changes. The proposer cannot approve their own change or their own salary.</li><li><span class="pill">GET</span> <code>/api/payroll/runs</code> — Pay runs, available months, masked ACH settings, and employee bank readiness.</li><li><span class="pill">POST</span> <code>/api/payroll/runs</code> — Create a draft pay run for one month.</li><li><span class="pill">GET</span> <code>/api/payroll/runs/:id</code> — Pay run detail.</li><li><span class="pill">POST</span> <code>/api/payroll/runs/:id</code> — approve and release need payroll.approve. generate_ach and mark_sent need payroll.export. cancel needs prepare or approve.</li><li><span class="pill">GET</span> <code>/api/payroll/runs/:id/ach</code> — Download the NACHA .ach file as text/plain.</li><li><span class="pill">GET</span> <code>/api/payroll/ach/settings</code> — Masked company ACH settings and validation issues.</li><li><span class="pill">PUT</span> <code>/api/payroll/ach/settings</code> — Save company bank originator settings. Full account numbers are never returned.</li><li><span class="pill">PUT</span> <code>/api/payroll/ach/bank</code> — Save one employee's ACH bank details. Response is masked.</li><li><span class="pill">POST</span> <code>/api/payroll/ach/sample</code> — Load sandbox bank details for trying the ACH flow.</li></ul></li><li>Documents, performance, and workspace<ul><li><span class="pill">GET</span> <code>/api/documents?status=&amp;category=&amp;q=&amp;employeeId=</code> — Documents stay on file across months. Employees see their own files.</li><li><span class="pill">POST</span> <code>/api/documents</code> — Upload metadata for a document. Employee uploads wait for HR review.</li><li><span class="pill">PATCH</span> <code>/api/documents</code> — Approve or reject a document.</li><li><span class="pill">DELETE</span> <code>/api/documents?id=</code> — Remove a document.</li><li><span class="pill">GET</span> <code>/api/documents/:id</code> — Open one document.</li><li><span class="pill">GET</span> <code>/api/performance?section=kras|meetings|skills|growth&amp;scope=me</code> — KRAs, 1:1 meetings, skills, or growth plans for the caller.</li><li><span class="pill">POST</span> <code>/api/performance</code> — Create KRAs, meetings, action items, skills, or growth goals.</li><li><span class="pill">PATCH</span> <code>/api/performance</code> — Update progress, meeting notes, skills, or growth goals.</li><li><span class="pill">GET</span> <code>/api/board</code> — Company announcement notes.</li><li><span class="pill">POST</span> <code>/api/board</code> — Post an announcement.</li><li><span class="pill">GET</span> <code>/api/praise?scope=organization|department</code> — Praise feed and peers in the same company.</li><li><span class="pill">POST</span> <code>/api/praise</code> — Create praise, toggle a like, or add a comment.</li><li><span class="pill">GET</span> <code>/api/notifications</code> — Live notifications for both the person who applied and the approver. Covers leave, attendance, documents, salary changes, holidays, payslips, helpdesk, expenses, onboarding, and IT device-update requests. Returns an empty list when in-app notifications are turned off for the company.</li><li><span class="pill">PATCH</span> <code>/api/notifications</code> — Mark one notification or all as read.</li></ul></li><li>Administration and platform<ul><li><span class="pill">GET</span> <code>/api/users</code> — Users the actor may see, with whether each role set can be edited.</li><li><span class="pill">POST</span> <code>/api/users</code> — Create a login, or assign roles. Creating a user also creates an employee record when none is linked.</li><li><span class="pill">GET</span> <code>/api/settings</code> — Display settings, plus maintenance mode and support email.</li><li><span class="pill">PATCH</span> <code>/api/settings</code> — Update boolean display settings for every role.</li><li><span class="pill">GET</span> <code>/api/companies</code> — Tenant list with seat and billing stats.</li><li><span class="pill">POST</span> <code>/api/companies</code> — Create a company tenant.</li><li><span class="pill">GET</span> <code>/api/companies/:id</code> — One company, its employees, users, and billing.</li><li><span class="pill">PATCH</span> <code>/api/companies/:id</code> — Update company profile, GST, billing cycle, or status.</li><li><span class="pill">GET</span> <code>/api/platform/overview</code> — Platform dashboard totals.</li><li><span class="pill">GET</span> <code>/api/platform/services</code> — Service catalog and per-company enablement.</li><li><span class="pill">POST</span> <code>/api/platform/services</code> — Turn a platform service on or off for one company.</li><li><span class="pill">GET</span> <code>/api/platform/audit</code> — Platform audit events. The audit page can export the same trail as CSV.</li><li><span class="pill">GET</span> <code>/api/platform/settings</code> — Seat price, billing defaults, maintenance mode.</li><li><span class="pill">POST</span> <code>/api/platform/settings</code> — Save platform settings.</li><li><span class="pill">GET</span> <code>/api/modules/:slug</code> — Load one working module. Assets returns every company employee with their equipment list for IT Admin, and only the signed-in employee's devices for employees.</li><li><span class="pill">POST</span> <code>/api/modules/:slug</code> — Run a module action such as start onboarding, publish a job, parse a resume, save a scorecard, submit an expense, assign equipment, save device details, or ask an employee to update device details.</li><li><span class="pill">GET</span> <code>/api/workplace</code> — Shifts, overtime, leave policy, encashment, tax, loans, exit, offers, letters, reviews, calibration, timesheets, Form 24Q, and statutory returns for the signed-in company.</li><li><span class="pill">POST</span> <code>/api/workplace</code> — Run a workplace action such as save_leave_policy, request_encash, device_punch, generate_24q, issue_letter, calibrate, open_pip, save_tax, settle_exit, accept_offer, or generate_returns. Each action checks the signed-in role.</li><li><span class="pill">POST</span> <code>/api/ask</code> — Answer a question from the signed-in person's live leave, attendance, payroll, and people records.</li><li><span class="pill">GET</span> <code>/api/health/database</code> — Reports SQLite local mode, Vercel demo storage, or Supabase Postgres connectivity.</li></ul></li></ul>
     </section>
 
     <section id="contracts">
@@ -771,6 +1687,39 @@
   &quot;message&quot;: &quot;Signed out.&quot;
 }</pre>
                 <p class="muted">Errors: None specific</p>
+              </details><details class="api-item" data-search="GET /api/theme Light or dark mode saved for the signed-in account. Null until that person chooses. Signed in">
+                <summary><span class="pill">GET</span> <code>/api/theme</code></summary>
+                <p>Light or dark mode saved for the signed-in account. Null until that person chooses.</p>
+                <p class="muted">Who can call it: Signed in</p>
+                
+                <h3>Request</h3>
+                <p class="muted">No request body.</p>
+                <h3>Response</h3>
+                <pre>{
+  &quot;data&quot;: {
+    &quot;userId&quot;: &quot;user-…&quot;,
+    &quot;theme&quot;: &quot;dark&quot;
+  }
+}</pre>
+                <p class="muted">Errors: 401 UNAUTHORIZED</p>
+              </details><details class="api-item" data-search="PATCH /api/theme Save light or dark mode for the signed-in account only. Signed in">
+                <summary><span class="pill">PATCH</span> <code>/api/theme</code></summary>
+                <p>Save light or dark mode for the signed-in account only.</p>
+                <p class="muted">Who can call it: Signed in</p>
+                
+                <h3>Request</h3>
+                <pre>{
+  &quot;theme&quot;: &quot;dark&quot;
+}</pre>
+                <h3>Response</h3>
+                <pre>{
+  &quot;data&quot;: {
+    &quot;userId&quot;: &quot;user-…&quot;,
+    &quot;theme&quot;: &quot;dark&quot;
+  },
+  &quot;message&quot;: &quot;Theme saved for this account.&quot;
+}</pre>
+                <p class="muted">Errors: 401 UNAUTHORIZED · 400 VALIDATION_ERROR</p>
               </details><details class="api-item" data-search="POST /api/auth/signup Activate an HRMS account that HR already created. Password must be at least 12 characters. Public, Supabase required">
                 <summary><span class="pill">POST</span> <code>/api/auth/signup</code></summary>
                 <p>Activate an HRMS account that HR already created. Password must be at least 12 characters.</p>
@@ -1745,7 +2694,7 @@
   &quot;phone&quot;: &quot;+91 98000 01028&quot;,
   &quot;roles&quot;: [
     &quot;employee&quot;,
-    &quot;performance_manager&quot;
+    &quot;hr_head&quot;
   ]
 }</pre>
                 <h3>Response</h3>
@@ -1753,8 +2702,8 @@
   &quot;user&quot;: {
     &quot;email&quot;: &quot;…&quot;,
     &quot;roleLabels&quot;: [
-      &quot;Employee&quot;,
-      &quot;Performance Manager&quot;
+      &quot;HR Head&quot;,
+      &quot;Employee&quot;
     ]
   },
   &quot;message&quot;: &quot;User created…&quot;
@@ -2070,6 +3019,29 @@
       for (const group of document.querySelectorAll(".api-group")) {
         group.hidden = ![...group.querySelectorAll(".api-item")].some((item) => !item.hidden);
       }
+    });
+    const roleInput = document.getElementById("role-filter");
+    const roleCount = document.getElementById("role-count");
+    const roleCards = [...document.querySelectorAll(".rolecard")];
+    const roleTotal = roleCards.length;
+    roleInput.addEventListener("input", () => {
+      const q = roleInput.value.trim().toLowerCase();
+      let shown = 0;
+      for (const card of roleCards) {
+        const match = q.length === 0 || card.dataset.search.toLowerCase().includes(q);
+        card.hidden = !match;
+        if (match) shown += 1;
+      }
+      for (const link of document.querySelectorAll(".rolejump a")) {
+        const card = document.getElementById(link.getAttribute("href").slice(1));
+        link.hidden = Boolean(card && card.hidden);
+      }
+      for (const row of document.querySelectorAll(".roleindex tbody tr")) {
+        const href = row.querySelector("a")?.getAttribute("href") || "";
+        const card = document.getElementById(href.slice(1));
+        row.hidden = Boolean(card && card.hidden);
+      }
+      roleCount.textContent = "Showing " + shown + " of " + roleTotal + " roles";
     });
   </script>
 </body>

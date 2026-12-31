@@ -50,7 +50,7 @@ export function WorkspacePage({
       <PageHeader
         eyebrow={eyebrow}
         title={title}
-        description={description}
+        description={hero ? undefined : description}
         breadcrumbs={crumbs}
         action={action}
         className="mb-3"

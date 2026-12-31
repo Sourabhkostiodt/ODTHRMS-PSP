@@ -88,11 +88,11 @@ export const DISPLAY_SETTING_FIELDS: {
   {
     key: "showThemeToggle",
     label: "Theme toggle",
-    help: "Show light/dark theme control in the header.",
+    help: "Show the light or dark control. Each signed-in person keeps their own mode.",
   },
   {
     key: "headerProductLabel",
     label: "Product label in header",
-    help: "Show Orange Star HRMS above department/location.",
+    help: "Kept for saved settings. The header now shows department and location once.",
   },
 ];

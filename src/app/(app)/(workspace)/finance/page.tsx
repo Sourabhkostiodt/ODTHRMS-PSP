@@ -125,11 +125,6 @@ export default function FinancePage() {
         kicker: "Self service",
         title: "Pay, bank, and statutory details",
         description: "Payroll summary, bank details, statutory accounts, and identity documents.",
-        stats: [
-          { label: "Bank", value: data.employee.bank.name || "Missing" },
-          { label: "PF", value: data.statutory.pf.status === "available" ? "On file" : "Missing" },
-          { label: "Net pay", value: data.payroll ? formatCurrency(data.payroll.netPay) : "—" },
-        ],
       }}
     >
       <div className="mb-5 inline-flex gap-1 rounded-xl border border-slate-200 bg-white/80 p-1 dark:border-slate-800 dark:bg-slate-900/80">

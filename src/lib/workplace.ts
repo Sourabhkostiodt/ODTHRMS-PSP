@@ -687,24 +687,24 @@ function capsFor(user: AuthUser) {
   const roles = roleIdsOf(user);
   const hr = isHrStaff(roles);
   return {
-    attendancePolicy: hr || roles.includes("attendance_admin") || companyScope(roles, "attendance", "configure"),
-    shifts: hr || roles.includes("attendance_admin") || companyScope(roles, "attendance", "edit"),
-    leavePolicy: hr || roles.includes("leave_admin") || companyScope(roles, "leave", "configure"),
+    attendancePolicy: hr || companyScope(roles, "attendance", "configure"),
+    shifts: hr || companyScope(roles, "attendance", "edit"),
+    leavePolicy: hr || companyScope(roles, "leave", "configure"),
     verifyTax: hr || can(roles, "payroll", "edit"),
     loans: hr || can(roles, "payroll", "edit") || can(roles, "payroll", "approve"),
     clearHr: hr,
     clearIt: roles.includes("it_admin"),
     clearFinance: roles.includes("finance_manager") || can(roles, "payroll", "approve"),
     settleExit: hr || can(roles, "payroll", "edit"),
-    offers: hr || roles.includes("recruiter") || roles.includes("recruitment_coordinator") || companyScope(roles, "recruitment", "edit"),
-    reviews: hr || roles.includes("performance_manager"),
+    offers: hr || roles.includes("recruiter") || companyScope(roles, "recruitment", "edit"),
+    reviews: hr,
     projects: hr,
     returns: hr || can(roles, "compliance", "edit") || can(roles, "payroll", "edit"),
     viewReturns: hr || companyScope(roles, "compliance", "view") || companyScope(roles, "payroll", "view"),
     encash: hr || can(roles, "payroll", "edit"),
-    device: hr || roles.includes("attendance_admin") || companyScope(roles, "attendance", "edit"),
+    device: hr || companyScope(roles, "attendance", "edit"),
     letters: hr,
-    calibrate: hr || roles.includes("performance_manager"),
+    calibrate: hr,
     rates: hr || can(roles, "payroll", "edit"),
   };
 }
@@ -712,42 +712,36 @@ function capsFor(user: AuthUser) {
 const PREFERRED_LOGINS: Record<string, Record<string, string>> = {
   "co-odt": {
     employee: "sourabh.kosti@orangedatatech.com",
-    attendance_admin: "rajat.saxena@orangedatatech.com",
-    leave_admin: "shikha.somani@orangedatatech.com",
+    hr_manager: "rajat.saxena@orangedatatech.com",
     hr_head: "shikha.somani@orangedatatech.com",
     payroll_admin: "piyush.bijwey@orangedatatech.com",
     compliance_officer: "vishakha.maamur@orangedatatech.com",
     finance_manager: "taniya.rastogi@orangedatatech.com",
     it_admin: "aditya.upadhyay@orangedatatech.com",
     recruiter: "swapna.deshmukh@orangedatatech.com",
-    performance_manager: "kritika.bansal@orangedatatech.com",
     reporting_manager: "jeet.kumar@orangedatatech.com",
+    department_head: "jeet.kumar@orangedatatech.com",
   },
   "co-northpeak": {
     employee: "tanmay.chavan@northpeak.demo",
-    attendance_admin: "shweta.desai@northpeak.demo",
-    hr_head: "sneha.joshi@northpeak.demo",
-    leave_admin: "sneha.joshi@northpeak.demo",
-    hr_manager: "sneha.joshi@northpeak.demo",
+    hr_head: "kavya.deshmukh@northpeak.demo",
+    hr_manager: "shweta.desai@northpeak.demo",
     payroll_admin: "vikram.bhosale@northpeak.demo",
     compliance_officer: "meghna.deshpande@northpeak.demo",
     finance_manager: "sanjay.more@northpeak.demo",
     it_admin: "neha.kale@northpeak.demo",
     recruiter: "rohit.gaikwad@northpeak.demo",
-    performance_manager: "ritu.salvi@northpeak.demo",
     reporting_manager: "pooja.shinde@northpeak.demo",
   },
   "co-brightwave": {
     employee: "sandeep.murthy@brightwave.demo",
-    attendance_admin: "nisha.joseph@brightwave.demo",
     hr_head: "suresh.nair@brightwave.demo",
-    leave_admin: "suresh.nair@brightwave.demo",
+    hr_manager: "nisha.joseph@brightwave.demo",
     payroll_admin: "arvind.kumar@brightwave.demo",
     compliance_officer: "preeti.kamath@brightwave.demo",
     finance_manager: "harish.gowda@brightwave.demo",
     it_admin: "kiran.rao@brightwave.demo",
     recruiter: "suresh.nair@brightwave.demo",
-    performance_manager: "suresh.nair@brightwave.demo",
     reporting_manager: "naveen.shetty@brightwave.demo",
   },
 };
@@ -794,30 +788,30 @@ export async function workplacePayload(user: AuthUser) {
     checks: [
       {
         scenario: "Selfie and geofence",
-        role: "Employee, then Attendance Admin",
+        role: "Employee, then HR Manager",
         login: loginForRole(companyId, "employee"),
-        steps: "Clock in on Attendance with the camera and location. Then the Attendance Admin saves the office point on Workplace.",
+        steps: "Clock in on Attendance with the camera and location. Then the HR Manager saves the office point on Workplace.",
         logins: [
           checkLogin(companyId, "Clock in with selfie and location", "Employee", "employee"),
-          checkLogin(companyId, "Save the office point and radius", "Attendance Admin", "attendance_admin", "hr_head", "hr_manager"),
+          checkLogin(companyId, "Save the office point and radius", "HR Manager", "hr_manager", "hr_head"),
         ],
       },
       {
         scenario: "Shifts and overtime",
-        role: "Attendance Admin, then Reporting Manager",
-        login: loginForRole(companyId, "attendance_admin") || loginForRole(companyId, "hr_head"),
+        role: "HR Manager, then Reporting Manager",
+        login: loginForRole(companyId, "hr_manager") || loginForRole(companyId, "hr_head"),
         steps: "Add a shift and assign it. After clock-out past the shift, the manager approves overtime.",
         logins: [
-          checkLogin(companyId, "Add a shift and assign it", "Attendance Admin", "attendance_admin", "hr_head", "hr_manager"),
-          checkLogin(companyId, "Approve the overtime", "Reporting Manager", "reporting_manager"),
+          checkLogin(companyId, "Add a shift and assign it", "HR Manager", "hr_manager", "hr_head"),
+          checkLogin(companyId, "Approve the overtime", "Reporting Manager", "reporting_manager", "department_head"),
         ],
       },
       {
         scenario: "Leave policy",
-        role: "Leave Admin",
-        login: loginForRole(companyId, "leave_admin") || loginForRole(companyId, "hr_head") || loginForRole(companyId, "hr_manager"),
+        role: "HR Head",
+        login: loginForRole(companyId, "hr_head") || loginForRole(companyId, "hr_manager"),
         steps: "Set casual, sick, and earned days, choose annual or monthly, and save. Open Leave and confirm the balances.",
-        logins: [checkLogin(companyId, "Save the leave policy", "Leave Admin", "leave_admin", "hr_head", "hr_manager")],
+        logins: [checkLogin(companyId, "Save the leave policy", "HR Head", "hr_head", "hr_manager")],
       },
       {
         scenario: "Statutory returns",
@@ -871,42 +865,42 @@ export async function workplacePayload(user: AuthUser) {
       },
       {
         scenario: "360 reviews",
-        role: "Performance Manager, then Employee",
-        login: loginForRole(companyId, "performance_manager") || loginForRole(companyId, "hr_head"),
+        role: "HR Head, then Employee",
+        login: loginForRole(companyId, "hr_head"),
         steps: "Open a review cycle. Each person submits the pending self, manager, or peer score.",
         logins: [
-          checkLogin(companyId, "Open the review cycle", "Performance Manager", "performance_manager", "hr_head", "hr_manager"),
+          checkLogin(companyId, "Open the review cycle", "HR Head", "hr_head", "hr_manager"),
           checkLogin(companyId, "Submit the pending score", "Employee", "employee"),
         ],
       },
       {
         scenario: "Timesheets",
         role: "Employee, then Reporting Manager",
-        login: loginForRole(companyId, "reporting_manager"),
+        login: loginForRole(companyId, "reporting_manager") || loginForRole(companyId, "department_head"),
         steps: "The employee logs hours. The manager approves the entry.",
         logins: [
           checkLogin(companyId, "Log hours on a project", "Employee", "employee"),
-          checkLogin(companyId, "Approve the time entry", "Reporting Manager", "reporting_manager"),
+          checkLogin(companyId, "Approve the time entry", "Reporting Manager", "reporting_manager", "department_head"),
         ],
       },
       {
         scenario: "Leave groups and encashment",
-        role: "Leave Admin, then Employee, then Payroll Admin",
-        login: loginForRole(companyId, "leave_admin") || loginForRole(companyId, "hr_head"),
+        role: "HR Head, then Employee, then Payroll Admin",
+        login: loginForRole(companyId, "hr_head"),
         steps: "Save the office or field policy, including maternity, paternity, and comp off. The employee requests earned-leave encashment. Payroll Admin approves it.",
         logins: [
-          checkLogin(companyId, "Save the office or field leave policy", "Leave Admin", "leave_admin", "hr_head", "hr_manager"),
+          checkLogin(companyId, "Save the office or field leave policy", "HR Head", "hr_head", "hr_manager"),
           checkLogin(companyId, "Request encashment", "Employee", "employee"),
           checkLogin(companyId, "Approve encashment", "Payroll Admin", "payroll_admin"),
         ],
       },
       {
         scenario: "Device punch and shift rotation",
-        role: "Attendance Admin, then Employee",
-        login: loginForRole(companyId, "attendance_admin") || loginForRole(companyId, "hr_head"),
+        role: "HR Manager, then Employee",
+        login: loginForRole(companyId, "hr_manager") || loginForRole(companyId, "hr_head"),
         steps: "Record a biometric device punch. Save a weekly rotation and assign it. The employee shares a field location.",
         logins: [
-          checkLogin(companyId, "Record the device punch and assign the rotation", "Attendance Admin", "attendance_admin", "hr_head", "hr_manager"),
+          checkLogin(companyId, "Record the device punch and assign the rotation", "HR Manager", "hr_manager", "hr_head"),
           checkLogin(companyId, "Share field location", "Employee", "employee"),
         ],
       },
@@ -923,12 +917,12 @@ export async function workplacePayload(user: AuthUser) {
       },
       {
         scenario: "Calibration, 9-box, and PIP",
-        role: "Performance Manager, then Reporting Manager",
-        login: loginForRole(companyId, "performance_manager") || loginForRole(companyId, "hr_head"),
+        role: "HR Head, then Reporting Manager",
+        login: loginForRole(companyId, "hr_head"),
         steps: "Place the person on the 9-box. The manager opens a PIP with a goal and closes it when the goal is met.",
         logins: [
-          checkLogin(companyId, "Save the 9-box calibration", "Performance Manager", "performance_manager", "hr_head", "hr_manager"),
-          checkLogin(companyId, "Open the PIP", "Reporting Manager", "reporting_manager"),
+          checkLogin(companyId, "Save the 9-box calibration", "HR Head", "hr_head", "hr_manager"),
+          checkLogin(companyId, "Open the PIP", "Reporting Manager", "reporting_manager", "department_head"),
         ],
       },
       {
@@ -1008,7 +1002,7 @@ export async function runWorkplaceAction(user: AuthUser, body: Record<string, un
   const employee = findEmployee(user.employeeId);
 
   if (action === "save_policy") {
-    if (!capsFor(user).attendancePolicy) throw new Error("Only HR or the Attendance Admin can change attendance policy.");
+    if (!capsFor(user).attendancePolicy) throw new Error("Only HR can change attendance policy.");
     const policy = policyFor(companyId);
     policy.latitude = Number(body.latitude);
     policy.longitude = Number(body.longitude);
@@ -1022,7 +1016,7 @@ export async function runWorkplaceAction(user: AuthUser, body: Record<string, un
   }
 
   if (action === "add_shift") {
-    if (!capsFor(user).shifts) throw new Error("Only HR or the Attendance Admin can add a shift.");
+    if (!capsFor(user).shifts) throw new Error("Only HR can add a shift.");
     const name = text(body.name);
     const start = text(body.start);
     const end = text(body.end);
@@ -1034,7 +1028,7 @@ export async function runWorkplaceAction(user: AuthUser, body: Record<string, un
   }
 
   if (action === "assign_shift") {
-    if (!capsFor(user).shifts) throw new Error("Only HR or the Attendance Admin can assign a shift.");
+    if (!capsFor(user).shifts) throw new Error("Only HR can assign a shift.");
     const target = findEmployee(text(body.employeeId));
     const shift = store.shifts.find((row) => row.id === text(body.shiftId) && row.companyId === companyId);
     if (!target || !canAccessEmployee(user, target.id) || !shift) throw new Error("Choose an employee and a shift.");
@@ -1054,7 +1048,7 @@ export async function runWorkplaceAction(user: AuthUser, body: Record<string, un
   }
 
   if (action === "save_leave_policy") {
-    if (!capsFor(user).leavePolicy) throw new Error("Only HR or the Leave Admin can change leave policy.");
+    if (!capsFor(user).leavePolicy) throw new Error("Only HR can change leave policy.");
     const group = text(body.group) === "field" ? "field" : "office";
     const policy = store.leavePolicies.find((row) => row.companyId === companyId && row.group === group);
     if (!policy) throw new Error("Leave policy not found.");
@@ -1486,7 +1480,7 @@ export async function runWorkplaceAction(user: AuthUser, body: Record<string, un
   }
 
   if (action === "add_rotation") {
-    if (!capsFor(user).shifts) throw new Error("Only HR or the Attendance Admin can add a rotation.");
+    if (!capsFor(user).shifts) throw new Error("Only HR can add a rotation.");
     const name = text(body.name);
     const shiftIds = text(body.shiftIds).split(",").map((item) => item.trim()).filter(Boolean);
     if (!name || shiftIds.length < 2) throw new Error("Enter a rotation name and at least two shift ids.");
@@ -1498,7 +1492,7 @@ export async function runWorkplaceAction(user: AuthUser, body: Record<string, un
   }
 
   if (action === "assign_rotation") {
-    if (!capsFor(user).shifts) throw new Error("Only HR or the Attendance Admin can assign a rotation.");
+    if (!capsFor(user).shifts) throw new Error("Only HR can assign a rotation.");
     const target = findEmployee(text(body.employeeId));
     const rotation = store.rotations.find((row) => row.id === text(body.rotationId) && row.companyId === companyId);
     if (!target || !canAccessEmployee(user, target.id) || !rotation) throw new Error("Choose an employee and a rotation.");
@@ -1508,7 +1502,7 @@ export async function runWorkplaceAction(user: AuthUser, body: Record<string, un
   }
 
   if (action === "device_punch") {
-    if (!capsFor(user).device) throw new Error("Only HR or the Attendance Admin can record a device punch.");
+    if (!capsFor(user).device) throw new Error("Only HR can record a device punch.");
     const target = findEmployee(text(body.employeeId));
     const punch = text(body.punch) === "clock_out" ? "clock_out" : "clock_in";
     if (!target || !canAccessEmployee(user, target.id)) throw new Error("Choose an employee in your company.");
@@ -1586,7 +1580,7 @@ export async function runWorkplaceAction(user: AuthUser, body: Record<string, un
   }
 
   if (action === "calibrate") {
-    if (!capsFor(user).calibrate) throw new Error("Only HR or the Performance Manager can calibrate.");
+    if (!capsFor(user).calibrate) throw new Error("Only HR can calibrate.");
     const target = findEmployee(text(body.employeeId));
     const performance = Math.round(Number(body.performance));
     const potential = Math.round(Number(body.potential));
@@ -1616,7 +1610,7 @@ export async function runWorkplaceAction(user: AuthUser, body: Record<string, un
     const goal = text(body.goal);
     if (!target || !canAccessEmployee(user, target.id)) throw new Error("Choose an employee.");
     const manager = target.managerId === user.employeeId;
-    if (!capsFor(user).calibrate && !manager) throw new Error("Only the manager, HR, or the Performance Manager can open a PIP.");
+    if (!capsFor(user).calibrate && !manager) throw new Error("Only the manager or HR can open a PIP.");
     if (goal.length < 5) throw new Error("Enter the improvement goal.");
     store.pips.unshift({ id: nextId("pip"), companyId, employeeId: target.id, employeeName: nameOf(target), goal, status: "open" });
     return "PIP opened.";

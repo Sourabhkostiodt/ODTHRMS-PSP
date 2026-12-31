@@ -87,7 +87,7 @@ assert.equal(salary.verificationFor(preet.employeeId).state, "verified");
 // Roles that break maker-checker cannot be combined; harmless combinations can.
 const shikha = demoAccounts.find((a) => a.email === "shikha.somani@orangedatatech.com");
 assert.throws(() => assignManagedRoles(shikha, { userId: piyush.id, roles: ["payroll_admin", "payroll_approver"] }), /cannot be held by the same person/);
-const updated = assignManagedRoles(shikha, { userId: piyush.id, roles: ["payroll_admin", "employee", "leave_admin"] });
+const updated = assignManagedRoles(shikha, { userId: piyush.id, roles: ["payroll_admin", "employee", "hr_head"] });
 assert.equal(updated.roles.length, 3);
 assignManagedRoles(shikha, { userId: piyush.id, roles: ["payroll_admin", "employee"] });
 

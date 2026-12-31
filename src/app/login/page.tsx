@@ -3,6 +3,7 @@
 import {
   Suspense,
   useEffect,
+  useRef,
   useState,
   type CSSProperties,
   type SyntheticEvent,
@@ -11,7 +12,7 @@ import {
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight } from "lucide-react";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { clearThemeUser, prepareThemeUser, ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { apiFetch, ApiRequestError, switchSession } from "@/lib/client-api";
@@ -73,6 +74,9 @@ function LoginForm() {
   const [otp, setOtp] = useState("");
   const [otpHint, setOtpHint] = useState<string | null>(null);
   const [authMode, setAuthMode] = useState<AuthMode>("sign_in");
+  const [showOtp, setShowOtp] = useState(false);
+  const [showDemo, setShowDemo] = useState(false);
+  const demoRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [demo, setDemo] = useState<DemoUsersResponse | null>(null);
@@ -83,6 +87,10 @@ function LoginForm() {
     const t = window.setTimeout(() => setReady(true), 30);
     return () => window.clearTimeout(t);
   }, []);
+
+  useEffect(() => {
+    if (showDemo) demoRef.current?.scrollIntoView({ block: "nearest" });
+  }, [showDemo]);
 
   useEffect(() => {
     if (window.location.hostname === "0.0.0.0" || window.location.hostname === "::") {
@@ -117,6 +125,10 @@ function LoginForm() {
     glowX: (pointer.x - 0.5) * 40,
     glowY: (pointer.y - 0.5) * 28,
   };
+
+  useEffect(() => {
+    clearThemeUser();
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -168,6 +180,7 @@ function LoginForm() {
   const theme = PORTAL_THEMES[activeCompany?.slug ?? "default"] ?? PORTAL_THEMES.default;
 
   function goHome(user: AuthUser, homePath?: string) {
+    prepareThemeUser(user.id);
     const fallback = homePathForUser(user);
     const next = searchParams.get("next") || homePath || fallback;
     switchSession(next);
@@ -227,7 +240,7 @@ function LoginForm() {
 
   return (
     <div
-      className="relative min-h-screen overflow-hidden"
+      className="relative h-dvh overflow-hidden"
       style={stageStyle}
       onMouseMove={onStageMove}
     >
@@ -390,34 +403,35 @@ function LoginForm() {
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
 
       <div
-        className="relative z-10 mx-auto flex min-h-screen max-w-5xl flex-col justify-center gap-8 px-5 py-10 md:px-8 lg:flex-row lg:items-center lg:gap-16"
+        className="relative z-10 mx-auto flex h-full min-h-0 max-w-5xl flex-col justify-center gap-2 px-4 py-2 md:px-8 lg:flex-row lg:items-center lg:gap-10 lg:py-6"
       >
         {/* Brand */}
         <section
-          className={cn("max-w-md shrink-0 lg:w-[42%]", ready && "login-rise")}
+          className={cn("max-w-md shrink-0 lg:flex lg:w-[42%] lg:flex-col lg:justify-center", ready && "login-rise")}
           style={{
             transform: `translate3d(${parallax.cardX * -0.08}px, ${parallax.cardY * -0.06}px, 0)`,
             transition: "transform 180ms ease-out",
           }}
         >
-          <p className="text-[11px] font-medium uppercase tracking-[0.26em] text-white/60">
-            {brand.product}
-          </p>
           <h1
-            key={brand.hub}
-            className="mt-3 text-4xl font-semibold tracking-tight text-white md:text-5xl"
+            key={activeCompany ? brand.hub : brand.product}
+            className="text-2xl font-semibold tracking-tight text-white sm:text-3xl lg:text-5xl"
             style={{ animation: ready ? "login-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both" : undefined }}
           >
-            {brand.hub}
+            {activeCompany ? brand.hub : brand.product}
           </h1>
-          <p className="mt-3 text-base text-white/85">{brand.company}</p>
-          <p className="mt-3 text-sm leading-relaxed text-white/60">
-            {activeCompany
-              ? `${activeCompany.shortName} portal · @${activeCompany.domain}`
-              : "Sign in with your company account."}
-          </p>
+          {activeCompany ? (
+            <p className="mt-1 text-sm text-white/85 sm:text-base">
+              {brand.company}
+              <span className="text-white/50"> · @{activeCompany.domain}</span>
+            </p>
+          ) : (
+            <p className="mt-1 text-sm leading-relaxed text-white/60">
+              Sign in with your company account.
+            </p>
+          )}
 
-          <div className="mt-5 flex flex-wrap gap-2 text-[11px] text-white/55">
+          <div className="mt-4 hidden flex-wrap gap-2 text-[11px] text-white/55 lg:mt-5 lg:flex">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 backdrop-blur">
               <span className="relative flex h-1.5 w-1.5">
                 <span className="login-pulse-ring absolute inline-flex h-full w-full rounded-full bg-emerald-400" />
@@ -430,7 +444,7 @@ function LoginForm() {
             </span>
           </div>
 
-          <div className="mt-7 flex flex-wrap gap-2">
+          <div className="mt-2 flex flex-wrap gap-2 lg:mt-7">
             <Link
               href="/login"
               className={cn(
@@ -466,26 +480,26 @@ function LoginForm() {
 
         {/* Sign-in panel */}
         <section
-          className={cn("w-full max-w-md lg:ml-auto", ready && "login-rise")}
+          className={cn("flex min-h-0 w-full max-w-md flex-1 flex-col lg:ml-auto lg:max-h-[calc(100dvh-3rem)] lg:flex-none", ready && "login-rise")}
           style={{
             animationDelay: "140ms",
             transform: `translate3d(${parallax.cardX * 0.12}px, ${parallax.cardY * 0.1}px, 0)`,
             transition: "transform 180ms ease-out",
           }}
         >
-          <div className="rounded-3xl border border-white/15 bg-black/45 p-5 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.75)] backdrop-blur-xl transition duration-500 hover:border-white/25 sm:p-6">
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-3xl border border-white/15 bg-black/45 p-3 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.75)] backdrop-blur-xl transition duration-500 hover:border-white/25 sm:p-4">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-lg font-medium text-white">
                 {authMode === "sign_in" ? "Sign in" : "Activate your account"}
               </h2>
-              <p className="text-[11px] text-white/45">Secure company access</p>
+              <p className="hidden text-[11px] text-white/45 sm:block">Secure company access</p>
             </div>
 
-            <p className="mt-3 text-xs leading-relaxed text-white/55">
-              Accounts must be confirmed by email and linked to an active employee record.
+            <p className="mt-1 hidden text-xs leading-relaxed text-white/55 lg:block">
+              Use a confirmed email linked to an active employee record.
             </p>
 
-            <form className="mt-4 space-y-3 border-t border-white/10 pt-4" onSubmit={onSubmit}>
+            <form className="mt-2 shrink-0 space-y-1.5 border-t border-white/10 pt-2" onSubmit={onSubmit}>
                   <label className="block">
                     <span className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-white/40">
                       Email
@@ -494,7 +508,7 @@ function LoginForm() {
                       type="email"
                       value={email}
                       onChange={(event) => setEmail(event.target.value)}
-                      className="h-10 border-white/12 bg-white/5 text-white transition focus-visible:ring-[color:var(--accent)]"
+                      className="h-9 border-white/12 bg-white/5 text-white transition focus-visible:ring-[color:var(--accent)]"
                       required
                     />
                   </label>
@@ -506,7 +520,7 @@ function LoginForm() {
                       type="password"
                       value={password}
                       onChange={(event) => setPassword(event.target.value)}
-                      className="h-10 border-white/12 bg-white/5 text-white transition focus-visible:ring-[color:var(--accent)]"
+                      className="h-9 border-white/12 bg-white/5 text-white transition focus-visible:ring-[color:var(--accent)]"
                       minLength={authMode === "create_account" ? 12 : undefined}
                       required
                     />
@@ -521,81 +535,100 @@ function LoginForm() {
               <Button
                 type="submit"
                 disabled={loading}
-                className="group h-11 w-full rounded-xl bg-orange-600 text-white transition hover:bg-orange-500 hover:shadow-[0_0_0_4px_rgba(251,146,60,0.25)]"
+                className="group h-10 w-full rounded-xl bg-orange-600 text-white transition hover:bg-orange-500 hover:shadow-[0_0_0_4px_rgba(251,146,60,0.25)]"
               >
                 {loading ? (
                   "Checking account…"
                 ) : (
                   <span className="inline-flex items-center gap-2">
-                    {authMode === "sign_in" ? `Enter ${brand.hub}` : "Create account"}
+                    {authMode === "sign_in" ? (activeCompany ? `Enter ${brand.hub}` : "Sign in") : "Create account"}
                     <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
                   </span>
                 )}
               </Button>
               <a
                 href="/api/auth/sso"
-                className="block w-full text-center text-xs text-orange-200 underline-offset-4 hover:underline"
+                className="block w-full text-center text-[11px] text-orange-200 underline-offset-4 hover:underline"
               >
                 Continue with company Google sign-in
               </a>
               {demo?.enabled && authMode === "sign_in" ? (
-                <div className="space-y-2 rounded-xl border border-white/10 bg-white/5 p-3">
-                  <p className="text-[10px] uppercase tracking-[0.14em] text-white/40">Mobile OTP</p>
-                  <Input
-                    value={phone}
-                    onChange={(event) => setPhone(event.target.value)}
-                    placeholder="10-digit mobile"
-                    className="h-10 border-white/12 bg-white/5 text-white"
-                  />
-                  <Button
+                showOtp ? (
+                  <div className="space-y-2 rounded-xl border border-white/10 bg-white/5 p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[10px] uppercase tracking-[0.14em] text-white/40">Mobile OTP</p>
+                      <button
+                        type="button"
+                        className="text-[11px] text-orange-200 underline-offset-4 hover:underline"
+                        onClick={() => setShowOtp(false)}
+                      >
+                        Hide
+                      </button>
+                    </div>
+                    <Input
+                      value={phone}
+                      onChange={(event) => setPhone(event.target.value)}
+                      placeholder="10-digit mobile"
+                      className="h-10 border-white/12 bg-white/5 text-white"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={loading}
+                      className="w-full border-white/20 bg-transparent text-white hover:bg-white/10"
+                      onClick={() => {
+                        setLoading(true);
+                        setError(null);
+                        void apiFetch<{ demoCode?: string; phone: string; message: string }>("/api/auth/otp/send", {
+                          method: "POST",
+                          body: JSON.stringify({ phone }),
+                        })
+                          .then((response) => setOtpHint(`${response.message} ${response.phone}${response.demoCode ? ` · OTP ${response.demoCode}` : ""}`))
+                          .catch((err) => setError(err instanceof ApiRequestError ? err.message : "Could not send the OTP."))
+                          .finally(() => setLoading(false));
+                      }}
+                    >
+                      Send OTP
+                    </Button>
+                    <Input
+                      value={otp}
+                      onChange={(event) => setOtp(event.target.value)}
+                      placeholder="OTP"
+                      className="h-10 border-white/12 bg-white/5 text-white"
+                    />
+                    <Button
+                      type="button"
+                      disabled={loading}
+                      className="w-full"
+                      onClick={() => {
+                        setLoading(true);
+                        setError(null);
+                        void apiFetch<{ user: AuthUser; homePath?: string }>("/api/auth/otp/verify", {
+                          method: "POST",
+                          body: JSON.stringify({ phone, code: otp }),
+                        })
+                          .then((response) => goHome(response.user, response.homePath))
+                          .catch((err) => {
+                            setError(err instanceof ApiRequestError ? err.message : "Could not verify the OTP.");
+                            setLoading(false);
+                          });
+                      }}
+                    >
+                      Sign in with OTP
+                    </Button>
+                    {otpHint ? <p className="text-[11px] text-white/60">{otpHint}</p> : null}
+                  </div>
+                ) : (
+                  <button
                     type="button"
-                    variant="outline"
-                    disabled={loading}
-                    className="w-full border-white/20 bg-transparent text-white hover:bg-white/10"
-                    onClick={() => {
-                      setLoading(true);
-                      setError(null);
-                      void apiFetch<{ demoCode?: string; phone: string; message: string }>("/api/auth/otp/send", {
-                        method: "POST",
-                        body: JSON.stringify({ phone }),
-                      })
-                        .then((response) => setOtpHint(`${response.message} ${response.phone}${response.demoCode ? ` · OTP ${response.demoCode}` : ""}`))
-                        .catch((err) => setError(err instanceof ApiRequestError ? err.message : "Could not send the OTP."))
-                        .finally(() => setLoading(false));
-                    }}
+                    onClick={() => setShowOtp(true)}
+                    className="w-full text-center text-[11px] text-orange-200 underline-offset-4 hover:underline"
                   >
-                    Send OTP
-                  </Button>
-                  <Input
-                    value={otp}
-                    onChange={(event) => setOtp(event.target.value)}
-                    placeholder="OTP"
-                    className="h-10 border-white/12 bg-white/5 text-white"
-                  />
-                  <Button
-                    type="button"
-                    disabled={loading}
-                    className="w-full"
-                    onClick={() => {
-                      setLoading(true);
-                      setError(null);
-                      void apiFetch<{ user: AuthUser; homePath?: string }>("/api/auth/otp/verify", {
-                        method: "POST",
-                        body: JSON.stringify({ phone, code: otp }),
-                      })
-                        .then((response) => goHome(response.user, response.homePath))
-                        .catch((err) => {
-                          setError(err instanceof ApiRequestError ? err.message : "Could not verify the OTP.");
-                          setLoading(false);
-                        });
-                    }}
-                  >
-                    Sign in with OTP
-                  </Button>
-                  {otpHint ? <p className="text-[11px] text-white/60">{otpHint}</p> : null}
-                </div>
+                    Sign in with mobile OTP
+                  </button>
+                )
               ) : null}
-              <a href="/careers" className="block w-full text-center text-xs text-orange-200 underline-offset-4 hover:underline">
+              <a href="/careers" className="block w-full text-center text-[11px] text-orange-200 underline-offset-4 hover:underline">
                 Open career page
               </a>
               <button
@@ -604,42 +637,53 @@ function LoginForm() {
                   setAuthMode(authMode === "sign_in" ? "create_account" : "sign_in");
                   setError(null);
                 }}
-                className="w-full text-center text-xs text-orange-200 underline-offset-4 hover:underline"
+                className="w-full text-center text-[11px] text-orange-200 underline-offset-4 hover:underline"
               >
                 {authMode === "sign_in" ? "Activate an existing HRMS account" : "Back to sign in"}
               </button>
             </form>
 
             {demo && demoUsers.length > 0 ? (
-              <div className="mt-4 border-t border-white/10 pt-4">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-[10px] uppercase tracking-[0.14em] text-white/40">
+              <div ref={demoRef} className="mt-2 flex shrink-0 flex-col border-t border-white/10 pt-2">
+                <button
+                  type="button"
+                  className="flex w-full items-center justify-between gap-2 text-left"
+                  onClick={() => setShowDemo((open) => !open)}
+                >
+                  <span className="text-[10px] uppercase tracking-[0.14em] text-white/40">
                     Demo users
-                  </p>
-                  <p className="text-[11px] text-white/45">
-                    Password: <span className="font-medium text-white/80">{demo.password}</span>
-                  </p>
-                </div>
-                <ul className="mt-2 max-h-56 space-y-1 overflow-y-auto pr-1">
-                  {demoUsers.map((user) => (
-                    <li key={user.email}>
-                      <button
-                        type="button"
-                        disabled={loading}
-                        onClick={() => void signIn(user.email, demo.password ?? "")}
-                        className="flex w-full items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-left transition hover:border-white/30 hover:bg-white/10 disabled:opacity-60"
-                      >
-                        <span className="min-w-0">
-                          <span className="block truncate text-xs font-medium text-white">{user.name}</span>
-                          <span className="block truncate text-[11px] text-white/45">{user.email}</span>
-                        </span>
-                        <span className="shrink-0 rounded-full border border-white/15 px-2 py-0.5 text-[10px] text-orange-200">
-                          {user.roles.map(roleLabel).join(" + ")}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                  </span>
+                  <span className="text-[11px] text-orange-200">
+                    {showDemo ? "Hide" : `Show ${demoUsers.length}`}
+                  </span>
+                </button>
+                {showDemo ? (
+                  <>
+                    <p className="mt-2 text-[11px] text-white/45">
+                      Password: <span className="font-medium text-white/80">{demo.password}</span>
+                    </p>
+                    <ul className="mt-2 max-h-36 shrink-0 space-y-1 overflow-y-auto pr-1">
+                      {demoUsers.map((user) => (
+                        <li key={user.email}>
+                          <button
+                            type="button"
+                            disabled={loading}
+                            onClick={() => void signIn(user.email, demo.password ?? "")}
+                            className="flex w-full items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-left transition hover:border-white/30 hover:bg-white/10 disabled:opacity-60"
+                          >
+                            <span className="min-w-0">
+                              <span className="block truncate text-xs font-medium text-white">{user.name}</span>
+                              <span className="block truncate text-[11px] text-white/45">{user.email}</span>
+                            </span>
+                            <span className="shrink-0 rounded-full border border-white/15 px-2 py-0.5 text-[10px] text-orange-200">
+                              {user.roles.map(roleLabel).join(" + ")}
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                ) : null}
               </div>
             ) : null}
           </div>

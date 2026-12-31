@@ -124,7 +124,7 @@ export function FeatureHero({
           />
           <FeatureArt
             variant={variant}
-            stats={artStats ?? stats}
+            stats={artStats}
             className="relative w-full rounded-2xl border border-slate-200 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.28)] dark:border-white/10 dark:shadow-[0_24px_60px_-28px_rgba(0,0,0,0.75)]"
           />
         </div>

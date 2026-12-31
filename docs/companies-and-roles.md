@@ -2,6 +2,8 @@
 
 Every company is its own tenant. **Roles decide what a person may do; the company decides whose data it applies to.** A Company Admin, HR Head or Payroll Admin only ever sees and changes people and records of their own company. Only the platform **Super Admin** works across companies.
 
+The complete list of roles available in this application, and the permissions each role holds, is in [roles-and-permissions.md](roles-and-permissions.md) and in the app guide at `/docs` under **Roles available in this application**.
+
 ## Demo companies and logins
 
 Demo mode: `next dev`, or any deployment without Supabase Auth configured. Password for every demo login is shown on the login page (`password`). Pick the company with `?company=<slug>` on the login URL, or use the quick-pick list.
@@ -28,9 +30,9 @@ Demo mode: `next dev`, or any deployment without Supabase Auth configured. Passw
 | nikhil.patwardhan | Team Lead + Employee |
 | rohit.gaikwad | Recruiter + Employee |
 | meghna.deshpande | Compliance Officer + Employee |
-| ritu.salvi | Performance Manager + Employee |
-| shweta.desai | HR Executive + Attendance Admin + Employee |
-| divya.rao | Expense Approver + Employee |
+| ritu.salvi | HR Head + Employee |
+| shweta.desai | HR Manager + Employee |
+| divya.rao | Department Head + Employee |
 | arjun.patil, tanmay.chavan, isha.naik, yash.wagh, karan.sawant | Employee |
 
 ### Brightwave (19 people)
@@ -47,21 +49,23 @@ Demo mode: `next dev`, or any deployment without Supabase Auth configured. Passw
 | divya.bhat | Department Head + Employee |
 | naveen.shetty | Reporting Manager + Employee |
 | pallavi.hegde | Team Lead + Employee |
-| nisha.joseph | Attendance Admin + Employee |
+| nisha.joseph | HR Manager + Employee |
 | preeti.kamath | Compliance Officer + Employee |
 | rakesh.pai | Auditor + Employee |
-| tarun.rao | Helpdesk Admin + Employee |
+| tarun.rao | HR Head + Employee |
 | rohan.shetty, sandeep.murthy, ananya.krishnan, varun.prabhu, mohan.das | Employee |
 
 ### Orange Star (38 people)
 
-The original 27 plus 10 more (and Gaurav Yadav, added through Users & roles): HR Business Partner (anjali.verma), Attendance Admin (rajat.saxena), Performance Manager (kritika.bansal), Compensation Specialist (mohit.agrawal), Expense Approver (ritu.chouhan), Helpdesk Admin (deepak.rathore), Recruitment Coordinator (pallavi.tiwari) and three employees (nitin.solanki, komal.jain, arpit.goyal).
+The original 27 plus 10 more (and Gaurav Yadav, added through Users & roles): HR Manager + Employee (anjali.verma, rajat.saxena), HR Head + Employee (kritika.bansal, deepak.rathore), Payroll Admin + Employee (mohit.agrawal), Department Head + Employee (ritu.chouhan), Recruiter + Employee (pallavi.tiwari) and three employees (nitin.solanki, komal.jain, arpit.goyal).
 
 Every person has their own employee record, so they appear in the company's employee list, org chart, My Team and payroll.
 
 ## Logins created in Users & roles
 
-Creating a user also creates their sign-in. In demo mode they sign in with the work email and password `password`, and they appear in the login page quick-pick list. The menu, pages and actions use **every** assigned role together: Employee + Performance Manager sees employee self-service and the performance pages. A page outside those roles shows "This page is not part of your roles". The sidebar and profile menu list every assigned role.
+Creating a user also creates their sign-in. In demo mode they sign in with the work email and password `password`, and they appear in the login page quick-pick list. The menu, pages and actions use **every** assigned role together: Employee + HR Head sees employee self-service and the HR pages. A page outside those roles shows "This page is not part of your roles". The sidebar and profile menu list every assigned role.
+
+The application has **16 roles**. Custom templates that repeated a system role's permissions were removed. A saved login that still names a retired role is rewritten onto the role that now owns that work: Attendance Administrator to HR Manager, Leave Administrator and Performance Manager and Helpdesk Administrator to HR Head, Recruitment Coordinator to Recruiter, Expense Approver to Department Head, Branch HR to HR Executive, HR Business Partner to HR Manager, Compensation Specialist to Payroll Admin.
 
 ## IT equipment
 
@@ -80,7 +84,7 @@ The Leave page shows only the tabs a person can use. The rules live in `src/lib/
 A pending request can be approved or rejected by:
 
 - the person's direct manager, whatever roles that manager holds;
-- a role with `leave.approve`, inside that role's own scope: HR Head, HR Manager and Leave Administrator (company), Department Head and HR Business Partner (department), Team Lead (department), Reporting Manager (direct reports), Branch HR (location);
+- a role with `leave.approve`, inside that role's own scope: HR Head and HR Manager (company), Department Head (department), Team Lead (department), Reporting Manager (direct reports);
 - Company Admin, only when the person has no manager.
 
 Nobody can decide their own leave. Seeing the company leave register (for example Payroll Admin or HR Executive) does not allow approving it.
@@ -95,38 +99,38 @@ Open the app at `http://localhost:3847`. `0.0.0.0` is only the server bind addre
 
 | Scenario | Role that checks it |
 | --- | --- |
-| Selfie and geofence | Employee clocks in. Attendance Admin or HR saves the office policy. |
-| Shifts and overtime | Attendance Admin assigns the shift. Reporting Manager approves overtime. |
-| Leave policy | Leave Admin or HR saves the policy. |
+| Selfie and geofence | Employee clocks in. HR Manager or HR Head saves the office policy. |
+| Shifts and overtime | HR Manager assigns the shift. Reporting Manager approves overtime. |
+| Leave policy | HR Head or HR Manager saves the policy. |
 | Statutory returns | Payroll Admin or Compliance Officer generates and files the return. |
 | Tax and Form 16 | Employee submits. Payroll Admin verifies. |
 | Loans | Employee requests. Finance Manager approves. |
 | Exit and full and final | Employee requests. HR clears HR, IT Admin clears IT, Finance Manager clears finance. HR or Payroll Admin settles. |
 | Hiring through offer | Recruiter issues and accepts the offer. |
-| 360 reviews | Performance Manager or HR opens the cycle. Each reviewer submits a score. |
+| 360 reviews | HR Head or HR Manager opens the cycle. Each reviewer submits a score. |
 | Timesheets | Employee logs hours. Reporting Manager approves. |
-| Leave groups and encashment | Leave Admin saves office or field policy. Employee requests encashment. Payroll Admin approves. |
-| Device punch and shift rotation | Attendance Admin records the device punch and assigns the rotation. Employee shares a field location. |
+| Leave groups and encashment | HR Head saves office or field policy. Employee requests encashment. Payroll Admin approves. |
+| Device punch and shift rotation | HR Manager records the device punch and assigns the rotation. Employee shares a field location. |
 | Form 24Q and letters | Payroll Admin generates Form 24Q. HR issues the letter. Employee signs it. |
-| Calibration, 9-box, and PIP | Performance Manager saves the 9-box. Reporting Manager opens the PIP. |
+| Calibration, 9-box, and PIP | HR Head saves the 9-box. Reporting Manager opens the PIP. |
 | Ask HR | Any signed-in employee. |
 
 | Scenario | What works |
 | --- | --- |
-| Selfie and geofence | Office clock-in and clock-out need a camera selfie and a location inside the company radius. Work from home skips the geofence. The Attendance Admin or HR sets the office point, radius, and whether each check is required. |
-| Shifts and overtime | The Attendance Admin or HR adds shifts and assigns them. Hours past the shift become overtime. A manager or HR approves it, and approved overtime is paid on the current payslip. |
-| Leave policy | The Leave Admin or HR sets office and field entitlements, including maternity, paternity, and comp off. Annual accrual writes the full entitlement. Monthly accrual credits one twelfth each month. Maternity leave is for women and paternity leave is for men. |
+| Selfie and geofence | Office clock-in and clock-out need a camera selfie and a location inside the company radius. Work from home skips the geofence. HR sets the office point, radius, and whether each check is required. |
+| Shifts and overtime | HR adds shifts and assigns them. Hours past the shift become overtime. A manager or HR approves it, and approved overtime is paid on the current payslip. |
+| Leave policy | HR sets office and field entitlements, including maternity, paternity, and comp off. Annual accrual writes the full entitlement. Monthly accrual credits one twelfth each month. Maternity leave is for women and paternity leave is for men. |
 | Statutory returns | Payroll Admin or the Compliance Officer generates PF, ESI, PT, and TDS files for the month, downloads the CSV, and marks the return filed. |
 | Tax and Form 16 | An employee submits 80C, 80D, and rent. Payroll Admin verifies it, payroll tax is recalculated, and Form 16 downloads from the same page. |
 | Loans | An employee requests a loan. Finance Manager, Payroll, or HR approves or rejects it. The EMI is deducted on the payslip, and the balance falls when the pay run is released. |
 | Exit and full and final | The employee requests exit. HR Head clears HR, IT Admin clears IT, and Finance Manager clears finance. HR or Payroll Admin settles unused leave and salary minus any loan. The person is marked exited and can no longer sign in. |
 | Hiring through offer | The Recruiter or HR publishes a job to `/careers`, parses a pasted resume, saves a 1 to 5 scorecard, and issues an offer. Accepting writes the salary from the CTC, creates a login, opens onboarding, and leaves an offer letter on Workplace. |
-| 360 reviews | The Performance Manager or HR opens a cycle. Self, manager, and one peer each submit a score from 1 to 5. The page shows the average and can close the cycle. |
+| 360 reviews | HR opens a cycle. Self, manager, and one peer each submit a score from 1 to 5. The page shows the average and can close the cycle. |
 | Timesheets | People log hours on a project. A manager approves the entry. HR or Payroll Admin sets the hourly rate. Utilisation shows approved hours and billed value for the people the viewer can see. |
 | Leave encashment | An employee requests earned-leave encashment within the policy limit. HR or Payroll Admin approves it, the balance falls, and the amount is paid on this month's payslip. |
-| Device punch and rotation | Attendance Admin or HR records a biometric device punch without a selfie. A weekly rotation cycles the assigned shifts. An employee can share a field location from Attendance or Workplace. |
+| Device punch and rotation | HR records a biometric device punch without a selfie. A weekly rotation cycles the assigned shifts. An employee can share a field location from Attendance or Workplace. |
 | Form 24Q and letters | Payroll Admin or the Compliance Officer generates a quarterly Form 24Q CSV and marks it filed. HR issues an experience letter, or a relieving letter after exit. The employee types their name to sign. Tax verification needs a proof note when 80C, 80D, or rent is declared. |
-| Calibration and PIP | Performance Manager or HR places a person on the 9-box. The manager, HR, or Performance Manager opens a PIP with a goal and closes it later. |
+| Calibration and PIP | HR places a person on the 9-box. The manager or HR opens a PIP with a goal and closes it later. |
 | Mobile | The site can be installed from the browser. Pages stay usable on a phone-width screen. Demo OTP sign-in works while demo login is on. |
 | SSO | Google sign-in starts when Supabase Auth is configured and the Google email matches an HRMS login. |
 | Ask HR | A question about leave, attendance, payroll, encashment, letters, PIP, Form 24Q, or people is answered from the signed-in person's live records. |
@@ -148,7 +152,7 @@ Private employee fields (PAN, bank, salary and so on) are only unlocked by an ad
 - You can only grant roles **below your own level**. Company Admin cannot grant Company Admin or Super Admin.
 - You can only manage users of your own company, and only accounts below your own level.
 - A new login can only be linked to an employee of your own company.
-- Maker–checker pairs cannot sit with one person (Payroll Admin with Payroll Approver or Finance Manager; Compensation Specialist with Payroll Approver or Finance Manager). See [payroll.md](payroll.md).
+- Maker–checker pairs cannot sit with one person (Payroll Admin with Payroll Approver or Finance Manager). See [payroll.md](payroll.md).
 
 ## Verifying
 

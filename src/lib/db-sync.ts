@@ -7,19 +7,24 @@ import {
   writeCollection,
   writeMeta,
 } from "@/lib/db";
-import { restoreHrData, snapshotHrData } from "@/lib/data";
+import { restoreHrData, rewriteRetiredAccountRoles, snapshotHrData } from "@/lib/data";
 import {
   DEFAULT_COMPANY_ID,
   restoreCompanies,
   snapshotCompanies,
   type TenantCompany,
 } from "@/lib/companies";
-import { ALL_ROLE_DEFINITIONS } from "@/lib/permissions/catalog";
+import { ALL_ROLE_DEFINITIONS, RETIRED_ROLE_MAP } from "@/lib/permissions/catalog";
 import {
   restoreDisplaySettings,
   snapshotDisplaySettings,
   type DisplaySettings,
 } from "@/lib/display-settings";
+import {
+  restoreUserThemes,
+  snapshotUserThemes,
+  type ThemeMode,
+} from "@/lib/user-theme";
 import { restoreDocuments, snapshotDocuments } from "@/lib/documents";
 import { restoreNotes, snapshotNotes, type BoardNote } from "@/lib/board";
 import { restorePraises, snapshotPraises } from "@/lib/praise";
@@ -63,6 +68,7 @@ type SnapshotSet = {
   extraAccounts: AuthUser[];
   companies: TenantCompany[];
   displaySettings: DisplaySettings;
+  userThemes: Record<string, ThemeMode>;
   documents: ReturnType<typeof snapshotDocuments>;
   notes: BoardNote[];
   praises: ReturnType<typeof snapshotPraises>;
@@ -81,6 +87,7 @@ function snapshots(): SnapshotSet {
     extraAccounts: snapshotExtraAccounts(),
     companies: snapshotCompanies(),
     displaySettings: snapshotDisplaySettings(),
+    userThemes: snapshotUserThemes(),
     documents: snapshotDocuments(),
     notes: snapshotNotes(),
     praises: snapshotPraises(),
@@ -97,8 +104,10 @@ function snapshots(): SnapshotSet {
 function restoreSnapshots(data: Partial<SnapshotSet>) {
   if (data.hr) restoreHrData(data.hr);
   if (data.extraAccounts) restoreExtraAccounts(data.extraAccounts);
+  rewriteRetiredAccountRoles();
   if (data.companies) restoreCompanies(data.companies);
   if (data.displaySettings) restoreDisplaySettings(data.displaySettings);
+  if (data.userThemes) restoreUserThemes(data.userThemes);
   if (data.documents) restoreDocuments(data.documents);
   if (data.notes) restoreNotes(data.notes);
   if (data.praises) restorePraises(data.praises);
@@ -310,6 +319,7 @@ async function mirrorIdentity(client: PoolClient, state: SnapshotSet, accounts: 
       [JSON.stringify(assignments)],
     );
   }
+  await client.query("delete from public.roles where id = any($1::text[])", [Object.keys(RETIRED_ROLE_MAP)]);
 
   await client.query(
     `update public.profiles profile set company_id = account.company_id, employee_id = account.employee_id,
@@ -620,6 +630,7 @@ function hydrateFromSqlite() {
     extraAccounts: readCollection<AuthUser[]>("extraAccounts") ?? undefined,
     companies: readCollection<TenantCompany[]>("companies") ?? undefined,
     displaySettings: readCollection<DisplaySettings>("displaySettings") ?? undefined,
+    userThemes: readCollection<Record<string, ThemeMode>>("userThemes") ?? undefined,
     documents: readCollection<ReturnType<typeof snapshotDocuments>>("documents") ?? undefined,
     notes: readCollection<BoardNote[]>("notes") ?? undefined,
     praises: readCollection<ReturnType<typeof snapshotPraises>>("praises") ?? undefined,

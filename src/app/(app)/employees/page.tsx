@@ -85,7 +85,6 @@ export default function EmployeesPage() {
       <PageHeader
         eyebrow="Directory"
         title="Peoples"
-        description="Search people in your company by name, role, department, location, or email."
         breadcrumbs={[
           { label: "Home", href: "/dashboard" },
           { label: "Peoples" },
@@ -100,7 +99,6 @@ export default function EmployeesPage() {
         title="Find people across the company"
         description="Search the company directory by name, role, department, location, or email."
         stats={[
-          { label: "People", value: loading ? "…" : employees.length },
           { label: "Depts", value: loading ? "…" : departments.length },
           {
             label: "On leave",

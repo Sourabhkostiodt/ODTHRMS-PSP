@@ -61,7 +61,6 @@ export default function PlatformSettingsPage() {
       <PageHeader
         eyebrow="Platform"
         title="System settings"
-        description="Global seat pricing, trial policy, maintenance mode, and support contact."
         breadcrumbs={[
           { label: "Home", href: "/dashboard" },
           { label: "System settings" },
@@ -75,11 +74,6 @@ export default function PlatformSettingsPage() {
         kicker="Platform"
         title="Pricing, trials, and maintenance"
         description="Global seat pricing, trial policy, maintenance mode, and support contact."
-        stats={[
-          { label: "Seat price", value: settings ? settings.seatPriceInr : "…" },
-          { label: "Trials", value: settings?.allowNewTrials ? "Open" : "Closed" },
-          { label: "Maintenance", value: settings?.maintenanceMode ? "On" : "Off" },
-        ]}
       />
 
       {loading ? <LoadingState label="Loading settings…" /> : null}

@@ -486,7 +486,7 @@ export const ODT_LOGIN = {
     email: "shikha.somani@orangedatatech.com",
     name: "Shikha Somani",
     employeeId: "emp-021",
-    roles: ["hr_head", "leave_admin"] as const,
+    roles: ["hr_head"] as const,
   },
   hrManager: {
     email: "neha.kumari@orangedatatech.com",
@@ -535,7 +535,7 @@ export const ODT_LOGIN = {
     email: "jeet.kumar@orangedatatech.com",
     name: "Jeet Kumar Narekar",
     employeeId: "emp-002",
-    roles: ["reporting_manager", "expense_approver"] as const,
+    roles: ["reporting_manager"] as const,
   },
   teamLead: {
     email: "aman.soni@orangedatatech.com",

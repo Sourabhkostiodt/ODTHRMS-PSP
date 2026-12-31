@@ -223,11 +223,6 @@ export default function DocumentsPage() {
         description: data.canManageAll
           ? "Approve or reject pending uploads and keep identity files organised."
           : "Upload identity, education, and payroll documents for HR review.",
-        stats: [
-          { label: "Files", value: data.stats.total },
-          { label: "Pending", value: data.stats.pending },
-          { label: "Approved", value: data.stats.approved },
-        ],
       }}
       breadcrumbs={[
         { label: "Home", href: "/dashboard" },
@@ -565,10 +560,7 @@ export default function DocumentsPage() {
               <div className="rounded-2xl border border-slate-200 bg-[linear-gradient(180deg,#f8faf9_0%,#ffffff_40%)] p-5 dark:border-slate-700 dark:bg-[linear-gradient(180deg,#0f1715_0%,#111827_45%)]">
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-dashed border-slate-300 pb-4 dark:border-slate-600">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-orange-800 dark:text-orange-300">
-                      Orange Star HRMS
-                    </p>
-                    <h4 className="mt-2 text-xl font-semibold text-slate-900 dark:text-slate-50">
+                    <h4 className="text-xl font-semibold text-slate-900 dark:text-slate-50">
                       {viewer.preview.heading}
                     </h4>
                     <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">

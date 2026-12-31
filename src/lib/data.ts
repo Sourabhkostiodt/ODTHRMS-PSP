@@ -18,7 +18,7 @@ import type {
 import { DEFAULT_COMPANY_ID, findCompany } from "@/lib/companies";
 import { ODT_LOGIN, ODT_PEOPLE, type OdtPerson } from "@/lib/odt-people";
 import { EXTRA_PEOPLE, accountIdFor, tdsFor, type ExtraPerson } from "@/lib/tenant-people";
-import type { RoleId } from "@/lib/permissions/catalog";
+import { RETIRED_ROLE_MAP, canonicalizeRoles, type RoleId } from "@/lib/permissions/catalog";
 import {
   formatPhone,
   isValidMobile,
@@ -831,6 +831,37 @@ function topUpSeedRecords() {
   }
 }
 
+/** Saved logins may still name a retired custom role. Rewrite those onto the role that owns the work. */
+export function rewriteRetiredAccountRoles() {
+  for (let i = 0; i < demoAccounts.length; i += 1) {
+    const account = demoAccounts[i];
+    const raw = account.roles?.length ? account.roles : [account.role];
+    const seed = SEED_ACCOUNTS.find(
+      (row) => row.id === account.id || row.email.toLowerCase() === account.email.toLowerCase(),
+    );
+    const source =
+      seed && raw.some((role) => role in RETIRED_ROLE_MAP)
+        ? [...seed.roles, ...raw.filter((role) => !(role in RETIRED_ROLE_MAP))]
+        : raw;
+    let roles = canonicalizeRoles(source) as UserRole[];
+    const seedRoles = seed ? (canonicalizeRoles(seed.roles) as UserRole[]) : [];
+    if (
+      seed &&
+      seedRoles.includes("reporting_manager") &&
+      !seedRoles.includes("department_head") &&
+      roles.length === 1 &&
+      roles[0] === "department_head"
+    ) {
+      roles = seedRoles;
+    }
+    demoAccounts[i] = {
+      ...account,
+      roles,
+      role: primaryRole(roles as RoleId[]) as UserRole,
+    };
+  }
+}
+
 export function restoreHrData(snapshot: HrDataSnapshot) {
   if (snapshot.demoAccounts?.length) {
     replaceArray(demoAccounts, snapshot.demoAccounts);
@@ -839,6 +870,7 @@ export function restoreHrData(snapshot: HrDataSnapshot) {
     replaceArray(employees, snapshot.employees);
   }
   topUpSeedRecords();
+  rewriteRetiredAccountRoles();
   if (snapshot.leaveBalancesByEmployee) {
     for (const key of Object.keys(leaveBalancesByEmployee)) {
       delete leaveBalancesByEmployee[key];

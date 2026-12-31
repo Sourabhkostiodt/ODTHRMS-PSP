@@ -182,7 +182,6 @@ export default function ModulePage() {
       <PageHeader
         eyebrow="Module"
         title={meta.label}
-        description={meta.description}
         breadcrumbs={[
           { label: "Home", href: "/dashboard" },
           { label: meta.label },
@@ -203,7 +202,7 @@ export default function ModulePage() {
         kicker="Live"
         title={hero.title}
         description={meta.description}
-        stats={data?.stats ?? []}
+        stats={slug === "reports" ? undefined : data?.stats}
       />
 
       {notice ? <p className="text-sm text-orange-800 dark:text-orange-200">{notice}</p> : null}

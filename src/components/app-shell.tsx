@@ -37,7 +37,7 @@ import type { LucideIcon } from "lucide-react";
 import { CommandSearch } from "@/components/command-search";
 import { DatabaseStatus } from "@/components/database-status";
 import { NotificationBell } from "@/components/notification-bell";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { activateUserTheme, ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { UserProfileMenu, useDisplaySettings } from "@/components/user-profile-menu";
 import { apiFetch } from "@/lib/client-api";
@@ -102,6 +102,10 @@ export function AppShell({
   const allowed = canAccessPath(pathname, user);
   const tenant = useMemo(() => companyForUser(user), [user]);
   const brand = useMemo(() => portalBrand(tenant), [tenant]);
+
+  useEffect(() => {
+    void activateUserTheme(user.id);
+  }, [user.id]);
 
   useEffect(() => {
     let cancelled = false;
@@ -182,10 +186,7 @@ export function AppShell({
       <div className="flex min-h-screen w-full">
         <aside className="no-print hidden w-60 shrink-0 border-r border-slate-200/80 bg-white/90 backdrop-blur dark:border-neutral-800 dark:bg-neutral-950/95 md:flex md:flex-col">
           <div className="border-b border-slate-200/80 px-5 py-5 dark:border-neutral-800">
-            <p className="text-xs font-light uppercase tracking-[0.22em] text-slate-500 dark:text-orange-300">
-              {brand.short}
-            </p>
-            <h1 className="mt-1 text-lg font-light tracking-wide text-slate-900 dark:text-slate-100">
+            <h1 className="text-lg font-light tracking-wide text-slate-900 dark:text-slate-100">
               {brand.hub}
             </h1>
             <p className="mt-1 text-xs font-light text-slate-500 dark:text-slate-400">
@@ -219,12 +220,10 @@ export function AppShell({
                 <Menu className="h-4 w-4" />
               </Button>
               <div className="min-w-0">
-                {settings.headerProductLabel ? (
-                  <p className="text-xs font-light uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
-                    {brand.product}
-                  </p>
-                ) : null}
-                <p className="truncate text-sm font-light text-slate-800 dark:text-slate-200">
+                <p className="truncate text-sm font-light text-slate-800 dark:text-slate-200 md:hidden">
+                  {brand.hub}
+                </p>
+                <p className="truncate text-xs font-light text-slate-500 dark:text-slate-400 md:text-sm md:text-slate-800 md:dark:text-slate-200">
                   {headerSubtitle}
                 </p>
               </div>
@@ -238,13 +237,12 @@ export function AppShell({
               <DatabaseStatus />
               <div className="flex items-center gap-1 rounded-xl border border-slate-200/70 bg-slate-50/80 p-1 dark:border-neutral-800 dark:bg-neutral-900/70">
                 <NotificationBell />
-                {settings.showThemeToggle ? <ThemeToggle /> : null}
+                {settings.showThemeToggle ? <ThemeToggle userId={user.id} /> : null}
               </div>
               <UserProfileMenu
                 user={user}
                 employee={employee}
                 settings={settings}
-                tenantName={tenant.shortName}
                 showRbacHint={settings.showRbacBadge}
               />
             </div>
@@ -286,9 +284,6 @@ export function AppShell({
           <aside className="absolute inset-y-0 left-0 flex w-[82%] max-w-xs flex-col bg-white shadow-xl dark:bg-neutral-950">
             <div className="flex items-center justify-between border-b border-slate-200 px-4 py-4 dark:border-neutral-800">
               <div>
-                <p className="text-xs font-light uppercase tracking-[0.22em] text-orange-700 dark:text-orange-300">
-                  {brand.short}
-                </p>
                 <p className="text-sm font-light text-slate-900 dark:text-slate-100">{brand.hub}</p>
                 <p className="text-xs font-light text-slate-500 dark:text-slate-400">{tenant.legalName}</p>
                 <p className="mt-1 text-[11px] font-medium text-orange-800 dark:text-orange-200">
@@ -310,7 +305,6 @@ export function AppShell({
                 employee={employee}
                 settings={settings}
                 compact
-                tenantName={tenant.shortName}
                 showRbacHint={settings.showRbacBadge}
               />
             </div>

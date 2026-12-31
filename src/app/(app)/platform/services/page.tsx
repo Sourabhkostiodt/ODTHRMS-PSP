@@ -74,7 +74,6 @@ export default function PlatformServicesPage() {
       <PageHeader
         eyebrow="Platform"
         title="Services"
-        description="Turn email, notifications, SMS, WhatsApp, SSO, and integrations on or off per company."
         breadcrumbs={[
           { label: "Home", href: "/dashboard" },
           { label: "Services" },

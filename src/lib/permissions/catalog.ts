@@ -65,18 +65,67 @@ export type SystemRoleId =
   | "compliance_officer"
   | "auditor";
 
-export type CustomRoleTemplateId =
-  | "attendance_admin"
-  | "leave_admin"
-  | "expense_approver"
-  | "performance_manager"
-  | "recruitment_coordinator"
-  | "branch_hr"
-  | "hr_business_partner"
-  | "compensation_specialist"
-  | "helpdesk_admin";
+export type RoleId = SystemRoleId | (string & {});
 
-export type RoleId = SystemRoleId | CustomRoleTemplateId | (string & {});
+/**
+ * Older custom templates repeated a system role's grants. Saved accounts that
+ * still carry a retired id are rewritten onto the role that now owns that work.
+ */
+export const RETIRED_ROLE_MAP: Record<string, SystemRoleId> = {
+  attendance_admin: "hr_manager",
+  leave_admin: "hr_head",
+  expense_approver: "department_head",
+  performance_manager: "hr_head",
+  recruitment_coordinator: "recruiter",
+  branch_hr: "hr_executive",
+  hr_business_partner: "hr_manager",
+  compensation_specialist: "payroll_admin",
+  helpdesk_admin: "hr_head",
+};
+
+export function canonicalRoleId(id: string): RoleId {
+  return (RETIRED_ROLE_MAP[id] ?? id) as RoleId;
+}
+
+/** Surviving roles that already own the work a retired role used to do. */
+const RETIRED_COVERED_BY: Record<string, SystemRoleId[]> = {
+  attendance_admin: ["hr_head", "hr_manager"],
+  leave_admin: ["hr_head"],
+  expense_approver: ["hr_head", "hr_manager", "finance_manager", "department_head", "reporting_manager"],
+  performance_manager: ["hr_head", "hr_manager"],
+  recruitment_coordinator: ["hr_head", "hr_manager", "recruiter"],
+  branch_hr: ["hr_head", "hr_manager", "hr_executive"],
+  hr_business_partner: ["hr_head", "hr_manager"],
+  compensation_specialist: ["payroll_admin"],
+  helpdesk_admin: ["hr_head"],
+};
+
+export function canonicalizeRoles(ids: readonly string[]): RoleId[] {
+  const kept = new Set<RoleId>();
+  const retired: string[] = [];
+  for (const id of ids) {
+    if (!id) continue;
+    if (RETIRED_ROLE_MAP[id]) retired.push(id);
+    else kept.add(id as RoleId);
+  }
+  for (const id of retired) {
+    const covered = RETIRED_COVERED_BY[id]?.some((role) => kept.has(role));
+    if (!covered) kept.add(RETIRED_ROLE_MAP[id]);
+  }
+  if (kept.has("hr_head")) {
+    kept.delete("hr_manager");
+    kept.delete("hr_executive");
+  } else if (kept.has("hr_manager")) {
+    kept.delete("hr_executive");
+  }
+  if (kept.has("department_head")) {
+    kept.delete("reporting_manager");
+    kept.delete("team_lead");
+  } else if (kept.has("reporting_manager")) {
+    kept.delete("team_lead");
+  }
+  return [...kept];
+}
 
 export type ModulePermission = {
   actions: Partial<Record<PermissionAction, boolean>>;
@@ -322,7 +371,7 @@ export const SYSTEM_ROLES: RoleDefinition[] = [
       people: full("organization"),
       recruitment: full("organization"),
       onboarding: full("organization"),
-      attendance: ops("organization"),
+      attendance: full("organization"),
       leave: full("organization"),
       payroll: viewOnly("organization"),
       expenses: ops("organization"),
@@ -349,7 +398,7 @@ export const SYSTEM_ROLES: RoleDefinition[] = [
       people: ops("organization"),
       recruitment: ops("organization"),
       onboarding: ops("organization"),
-      attendance: ops("organization"),
+      attendance: full("organization"),
       leave: allow(["view", "create", "edit", "approve", "reject", "export"], "organization"),
       expenses: approveTeam("organization"),
       performance: ops("organization"),
@@ -570,128 +619,7 @@ export const SYSTEM_ROLES: RoleDefinition[] = [
   },
 ];
 
-export const CUSTOM_ROLE_TEMPLATES: RoleDefinition[] = [
-  {
-    id: "attendance_admin",
-    label: "Attendance Administrator",
-    blurb: "Configure and correct organization attendance.",
-    category: "custom",
-    rank: 55,
-    modules: {
-      dashboard: viewOnly("organization"),
-      workspace: ops("own"),
-      attendance: full("organization"),
-      reports: allow(["view", "export"], "organization"),
-    },
-  },
-  {
-    id: "leave_admin",
-    label: "Leave Administrator",
-    blurb: "Leave policies and organization leave administration.",
-    category: "custom",
-    rank: 55,
-    modules: {
-      dashboard: viewOnly("organization"),
-      workspace: ops("own"),
-      leave: full("organization"),
-      reports: allow(["view", "export"], "organization"),
-    },
-  },
-  {
-    id: "expense_approver",
-    label: "Expense Approver",
-    blurb: "Approve reimbursements within assigned scope.",
-    category: "custom",
-    rank: 45,
-    modules: {
-      workspace: ops("own"),
-      expenses: approveTeam("department"),
-    },
-  },
-  {
-    id: "performance_manager",
-    label: "Performance Manager",
-    blurb: "Goals, reviews, and performance cycles.",
-    category: "custom",
-    rank: 55,
-    modules: {
-      workspace: ops("own"),
-      performance: full("organization"),
-      reports: viewOnly("organization"),
-    },
-  },
-  {
-    id: "recruitment_coordinator",
-    label: "Recruitment Coordinator",
-    blurb: "Coordinate interviews and offers.",
-    category: "custom",
-    rank: 48,
-    modules: {
-      workspace: ops("own"),
-      recruitment: ops("organization"),
-      onboarding: viewOnly("organization"),
-    },
-  },
-  {
-    id: "branch_hr",
-    label: "Branch HR",
-    blurb: "Location-scoped HR operations.",
-    category: "custom",
-    rank: 58,
-    modules: {
-      dashboard: viewOnly("location"),
-      workspace: ops("own"),
-      people: ops("location"),
-      onboarding: ops("location"),
-      attendance: ops("location"),
-      leave: approveTeam("location"),
-      helpdesk: ops("location"),
-    },
-  },
-  {
-    id: "hr_business_partner",
-    label: "HR Business Partner",
-    blurb: "Department partner for people decisions.",
-    category: "custom",
-    rank: 62,
-    modules: {
-      dashboard: viewOnly("department"),
-      people: ops("department"),
-      performance: ops("department"),
-      leave: approveTeam("department"),
-      reports: allow(["view", "export"], "department"),
-    },
-  },
-  {
-    id: "compensation_specialist",
-    label: "Compensation Specialist",
-    blurb: "Salary structures and revision workflows.",
-    category: "custom",
-    rank: 68,
-    modules: {
-      workspace: ops("own"),
-      people: viewOnly("organization"),
-      payroll: ops("organization"),
-      reports: allow(["view", "export"], "organization"),
-    },
-  },
-  {
-    id: "helpdesk_admin",
-    label: "Helpdesk Administrator",
-    blurb: "Route and resolve employee HR tickets.",
-    category: "custom",
-    rank: 42,
-    modules: {
-      workspace: ops("own"),
-      helpdesk: full("organization"),
-    },
-  },
-];
-
-export const ALL_ROLE_DEFINITIONS: RoleDefinition[] = [
-  ...SYSTEM_ROLES,
-  ...CUSTOM_ROLE_TEMPLATES,
-];
+export const ALL_ROLE_DEFINITIONS: RoleDefinition[] = [...SYSTEM_ROLES];
 
 export function getRoleDefinition(id: RoleId): RoleDefinition | undefined {
   return ALL_ROLE_DEFINITIONS.find((role) => role.id === id);
@@ -706,6 +634,4 @@ export type RoleConflict = { a: RoleId; b: RoleId; reason: string };
 export const ROLE_CONFLICTS: RoleConflict[] = [
   { a: "payroll_admin", b: "payroll_approver", reason: "prepares and approves payroll" },
   { a: "payroll_admin", b: "finance_manager", reason: "prepares and approves payroll" },
-  { a: "compensation_specialist", b: "payroll_approver", reason: "proposes and approves salaries" },
-  { a: "compensation_specialist", b: "finance_manager", reason: "proposes and approves salaries" },
 ];

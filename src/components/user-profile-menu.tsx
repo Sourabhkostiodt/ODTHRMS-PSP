@@ -12,6 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { clearThemeUser } from "@/components/theme-toggle";
 import { apiFetch, switchSession } from "@/lib/client-api";
 import type { DisplaySettings } from "@/lib/display-settings";
 import { canManageUsers, roleIdsOf } from "@/lib/permissions/engine";
@@ -56,6 +57,7 @@ export function UserProfileMenu({
     setSigningOut(true);
     try {
       await apiFetch("/api/auth/logout", { method: "POST" });
+      clearThemeUser();
       switchSession("/login");
     } catch {
       setSigningOut(false);

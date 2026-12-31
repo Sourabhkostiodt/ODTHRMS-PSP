@@ -52,7 +52,6 @@ export default function PlatformBillingPage() {
       <PageHeader
         eyebrow="Platform"
         title="Billing"
-        description="Seat-based revenue by company, billing cycles, and plan tiers across the platform."
         breadcrumbs={[
           { label: "Home", href: "/dashboard" },
           { label: "Billing" },
@@ -66,11 +65,6 @@ export default function PlatformBillingPage() {
         kicker="Seats"
         title="Seat pricing across tenants"
         description="Seat-based revenue by company, billing cycles, and plan tiers across the platform."
-        stats={[
-          { label: "Monthly", value: data ? formatCurrency(data.totals.monthlyRevenueInr) : "…" },
-          { label: "Annual", value: data ? formatCurrency(data.totals.annualRevenueInr) : "…" },
-          { label: "Companies", value: data?.totals.companies ?? "…" },
-        ]}
       />
 
       {loading ? <LoadingState label="Loading billing…" /> : null}

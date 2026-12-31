@@ -118,7 +118,6 @@ export default function HolidaysPage() {
       <PageHeader
         eyebrow="Leave"
         title="Holiday calendar"
-        description={`${upcoming} holidays still ahead on the company calendar.`}
         breadcrumbs={[
           { label: "Home", href: "/dashboard" },
           { label: "Leave", href: "/leave" },

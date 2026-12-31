@@ -1,6 +1,6 @@
 # Supabase database setup
 
-The initial PostgreSQL schema is in `migrations/20261218000100_initial_schema.sql`. It creates separate tables for tenants, employee records, accounts, RBAC roles/permissions, leave, attendance, payroll, documents, notifications, performance, platform configuration, audit, and supporting data. Row-level security is enabled with default-deny policies. The schema and policies have been applied to the configured Supabase project; its Table Editor lists 37 public tables. The existing app permission catalog is also seeded: 25 roles, 19 modules, 225 permissions, 626 allowed grants, and 69 RLS policies.
+The initial PostgreSQL schema is in `migrations/20261218000100_initial_schema.sql`. It creates separate tables for tenants, employee records, accounts, RBAC roles/permissions, leave, attendance, payroll, documents, notifications, performance, platform configuration, audit, and supporting data. Row-level security is enabled with default-deny policies. The schema and policies have been applied to the configured Supabase project; its Table Editor lists 37 public tables. The existing app permission catalog is also seeded: 16 roles, 19 modules, 502 allowed grants, and 69 RLS policies. Saved accounts that still name a retired custom role are rewritten onto the system role that now owns that work.
 
 ## Required setup
 

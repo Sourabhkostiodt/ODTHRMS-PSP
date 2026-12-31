@@ -4,6 +4,7 @@ import {
   MODULE_META,
   ROLE_CONFLICTS,
   SIDEBAR_EXTRAS,
+  canonicalizeRoles,
   getRoleDefinition,
   type DataScope,
   type ModuleId,
@@ -138,7 +139,7 @@ function expandLegacy(role: string): RoleId[] {
 
 export function roleIdsOf(user: { role: string; roles?: string[] }): RoleId[] {
   const list = user.roles?.length ? user.roles : [user.role];
-  return [...new Set(list.flatMap(expandLegacy).filter(Boolean))];
+  return canonicalizeRoles(list.flatMap(expandLegacy).filter(Boolean));
 }
 
 /** Role pairs in this list that break separation of duties (maker + checker in one person). */
@@ -154,7 +155,7 @@ export function isSuperAdmin(roleIds: RoleId[]): boolean {
 
 export function isHrStaff(roleIds: RoleId[]): boolean {
   return roleIds.some((role) =>
-    ["super_admin", "company_admin", "hr_head", "hr_manager", "hr_executive", "branch_hr"].includes(
+    ["super_admin", "company_admin", "hr_head", "hr_manager", "hr_executive"].includes(
       role,
     ),
   );
@@ -232,7 +233,7 @@ export function canSeeMyTeam(roleIds: RoleId[]): boolean {
   // Company Admin uses Peoples directory for org-wide view, not manager "My Team".
   if (isManagerLike(roleIds)) return true;
   return roleIds.some((role) =>
-    ["hr_head", "hr_manager", "hr_executive", "branch_hr"].includes(role),
+    ["hr_head", "hr_manager", "hr_executive"].includes(role),
   );
 }
 

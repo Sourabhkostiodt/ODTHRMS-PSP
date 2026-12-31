@@ -192,7 +192,7 @@ export default function KrasPage() {
         <div className={`${card} py-16 text-center`}>
           <Target className="mx-auto h-10 w-10 text-orange-700 dark:text-orange-300" />
           <h4 className="mt-4 text-base font-semibold text-slate-900 dark:text-slate-100">
-            Welcome to Orange Star KRAs
+            No KRAs yet
           </h4>
           <p className="mx-auto mt-2 max-w-md text-sm text-slate-600 dark:text-slate-400">
             There are no KRAs available. Add KRAs to align and track progress.

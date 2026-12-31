@@ -16,10 +16,7 @@ export function PayslipSheet({
     <article className="payslip-sheet rounded-2xl border p-5 shadow-soft md:p-6">
       <header className="slip-line flex flex-wrap items-start justify-between gap-4 border-b pb-4">
         <div>
-          <p className="slip-brand text-xs font-semibold uppercase tracking-[0.16em]">
-            Orange Star
-          </p>
-          <h3 className="slip-strong mt-1 text-lg font-semibold">
+          <h3 className="slip-strong text-lg font-semibold">
             {company.legalName}
           </h3>
           <p className="slip-muted mt-1 max-w-md text-xs leading-relaxed">
